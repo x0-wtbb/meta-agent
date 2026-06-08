@@ -1,0 +1,214 @@
+- id: threshold_source
+  name: 阈值/规则的来源
+  description: 决定分支阈值来自静态配置、逐条模型判断,还是历史反馈学习。
+  plain_explanation: 明确判断标准到底是人预先写好的规则、模型逐条判断,还是系统从历史结果里学出来。
+  applies_to_patterns:
+    - structured_data_pipeline
+    - guarded_business_workflow
+    - autonomous_loop
+  arch_impact: 该决策决定主 pattern 是否保持确定性配置,是否必须叠加 calibrated modifier,以及是否引入反馈学习子流程。
+  options:
+    - choice: human_configured_rules
+      implication: 简单、可控、可版本化,运行期不引入学习或模型判断。
+      arch_impact: 不改变主 pattern; 实现为 versioned config、deterministic validator 和规则变更审计。
+      required_modifiers: []
+      incompatible_modifiers:
+        - calibrated
+    - choice: llm_judgment_per_record
+      implication: 灵活,但每条记录的判断存在分布不稳定和阈值漂移。
+      arch_impact: 必须叠加 calibrated modifier; 增加 confidence score、低置信度分支和阈值版本。
+      required_modifiers:
+        - calibrated
+      incompatible_modifiers: []
+    - choice: learned_from_history
+      implication: 阈值由历史结果、标签或反馈数据更新,需要持续评估。
+      arch_impact: 引入 feedback_loop、label_store、offline_eval 和 threshold_release 流程,显著加重架构。
+      required_modifiers:
+        - calibrated
+      incompatible_modifiers: []
+  discriminating_question: "你期望阈值如何随时间变化: 保持稳定可审核、跟随单条输入语义动态调整,还是随历史结果自动学习?"
+
+- id: information_completion
+  name: 信息缺失时的补全策略
+  description: 决定必需信息缺失时是阻塞、标记继续、检索补齐,还是允许带置信度推断。
+  plain_explanation: 当资料不完整时,先决定是停下来补、带缺口继续、去查更多信息,还是让模型谨慎推断。
+  applies_to_patterns:
+    - observe_act_loop
+    - plan_retrieve_synthesize
+    - structured_data_pipeline
+    - rag_tool_workflow_platform
+  arch_impact: 该决策决定是否新增 missing_input 状态、不完整性元数据、检索子步骤、推断标记、置信度字段和人工升级路径。
+  options:
+    - choice: require_explicit_input
+      implication: 缺失字段阻塞执行,直到上游输入或人工补充完成。
+      arch_impact: 增加 required_field_validation、missing_input 状态和重入入口; 主 pattern 保持确定性。
+      required_modifiers: []
+      incompatible_modifiers: []
+    - choice: flag_and_continue
+      implication: 标记缺失字段并打 incomplete 标签,继续后续处理流程,由下游分支或人工决定是否补齐。
+      arch_impact: 增加 incomplete_record 标记字段和 downstream conditional handling; 主 pattern 保持确定性,但输出 schema 必须包含完整性元数据。
+      required_modifiers: []
+      incompatible_modifiers: []
+    - choice: retrieve_before_decide
+      implication: 缺失信息先通过受控工具或来源补齐,再进入后续判断。
+      arch_impact: 增加 retrieval_step、source_freshness_check、coverage_check 和 provenance_attachment。
+      required_modifiers: []
+      incompatible_modifiers: []
+    - choice: infer_with_confidence
+      implication: 允许系统估计缺失值,但必须暴露不确定性和可回退路径。
+      arch_impact: 必须叠加 calibrated modifier; 增加 inferred_field 标记、confidence score 和 abstain/escalate 分支。
+      required_modifiers:
+        - calibrated
+      incompatible_modifiers: []
+  discriminating_question: "信息缺失时,你希望流程如何退让: 停下来补齐、标记不完整但继续、主动查证补齐,还是在可标注不确定性时推断?"
+
+- id: observation_channel
+  name: 观察-动作循环的观察通道
+  description: 决定 observe_act_loop 每轮观察什么状态,以及动作落到哪类执行面。
+  plain_explanation: 同样是观察后行动,先分清观察的是网页、代码、对话状态、游戏状态还是传感器。
+  applies_to_patterns:
+    - observe_act_loop
+  arch_impact: 该决策决定状态快照、动作执行器、失败恢复和安全边界的具体工程实现。
+  options:
+    - choice: gui_visual_and_dom
+      implication: 观察来自截图、DOM 或控件状态,动作是点击、输入、滚动或上传下载。
+      arch_impact: 需要 stable_locator_strategy、selector_fallback、vision_fallback、session_state_capture 和 human_takeover_checkpoint。
+      required_modifiers:
+        - sandboxed
+      incompatible_modifiers: []
+    - choice: code_text_and_test_output
+      implication: 观察来自代码、diff、命令输出和测试结果,动作是文件编辑、命令执行或回滚。
+      arch_impact: 需要 test_driven_iteration、version_control_safety_net、syntax_aware_diff、command_sandbox 和 rollback_checkpoint。
+      required_modifiers:
+        - sandboxed
+      incompatible_modifiers: []
+    - choice: conversation_state_and_api_results
+      implication: 观察来自多轮对话、意图状态和工具/API 返回,动作是回复、查询、路由或升级。
+      arch_impact: 需要 conversation_state_store、intent_shift_detection、tool_result_grounding、handoff_checkpoint 和 response_policy_gate。
+      required_modifiers: []
+      incompatible_modifiers: []
+    - choice: game_state
+      implication: 观察来自角色、场景、目标和世界状态,动作是选择行为、对白或状态更新。
+      arch_impact: 需要 game_state_snapshot、character_state_consistency、action_validity_check 和 narrative_memory_guard。
+      required_modifiers: []
+      incompatible_modifiers: []
+    - choice: physical_sensor
+      implication: 观察来自传感器或物理环境状态,动作会影响真实设备或物理世界。
+      arch_impact: 需要 sensor_fusion、actuation_safety_check、latency_budget、emergency_stop 和 physical_boundary_guard。
+      required_modifiers:
+        - guarded
+        - sandboxed
+      incompatible_modifiers: []
+  discriminating_question: "这个 observe-act loop 每轮主要观察什么: GUI/DOM、代码和测试结果、对话/API 状态、游戏状态,还是物理传感器?"
+
+- id: evidence_contract
+  name: 证据交付契约
+  description: 决定取证综合类流程最终如何呈现依据,以及依据链需要多强。
+  plain_explanation: 同样是查资料后给结论,先决定要逐条引用、内部来源追踪,还是只给来源摘要。
+  applies_to_patterns:
+    - plan_retrieve_synthesize
+    - rag_tool_workflow_platform
+  arch_impact: 该决策决定检索排序、来源追踪、claim-evidence 映射、覆盖率检查和人工核查 gate 的强度。
+  options:
+    - choice: claim_level_citations
+      implication: 每个关键结论都必须能追到具体来源或证据片段。
+      arch_impact: 需要 source_ranking、citation_backtrace、claim_evidence_mapping、coverage_check 和 fact_check_gate。
+      required_modifiers: []
+      incompatible_modifiers: []
+    - choice: source_summary_trace
+      implication: 输出附来源清单和来源质量说明,但不要求每句话逐条绑定证据。
+      arch_impact: 需要 source_quality_scoring、source_list_snapshot、recency_check 和 unsupported_claim_flag。
+      required_modifiers: []
+      incompatible_modifiers: []
+    - choice: internal_record_trace
+      implication: 依据来自内部记录、知识库对象或工具返回,需要记录对象 ID 和版本。
+      arch_impact: 需要 record_id_trace、knowledge_version_pin、tool_result_snapshot 和 permission_scope_check。
+      required_modifiers: []
+      incompatible_modifiers: []
+  discriminating_question: "输出里的依据链需要多强: 每个关键结论逐条绑定来源、只给来源摘要,还是追踪内部记录/知识库对象?"
+
+- id: pipeline_output_mode
+  name: 结构化管道的输出形态
+  description: 决定 structured_data_pipeline 最终产物是表格报告、动作队列、数据同步还是人工审核清单。
+  plain_explanation: 同样是批处理流水线,先决定最终是出表、推动作、同步系统,还是交给人审。
+  applies_to_patterns:
+    - structured_data_pipeline
+  arch_impact: 该决策决定版本管理、幂等性、行级状态、回滚路径和人工审核入口。
+  options:
+    - choice: table_or_report_artifact
+      implication: 输出是表格、报告或导出文件,主要供人查看。
+      arch_impact: 需要 schema_validation、row_level_status、batch_retry、report_versioning 和 export_integrity_check。
+      required_modifiers: []
+      incompatible_modifiers: []
+    - choice: action_queue
+      implication: 输出是待执行动作或待处理任务队列,后续会改变外部状态。
+      arch_impact: 需要 schema_validation、row_level_status、idempotency_key、approval_gate_binding 和 action_replay_log。
+      required_modifiers:
+        - guarded
+      incompatible_modifiers: []
+    - choice: system_sync
+      implication: 输出会同步到数据库、CRM、ERP 或其他系统记录。
+      arch_impact: 需要 schema_validation、row_level_status、transaction_boundary、rollback_plan 和 sync_audit_log。
+      required_modifiers:
+        - guarded
+      incompatible_modifiers: []
+    - choice: review_queue
+      implication: 输出是人工审核列表,系统只给分类、原因和建议。
+      arch_impact: 需要 schema_validation、row_level_status、review_state_machine、reason_codes 和 reviewer_assignment。
+      required_modifiers:
+        - guarded
+      incompatible_modifiers: []
+  discriminating_question: "这个结构化管道最终输出是什么: 表格/报告、待执行动作队列、同步到外部系统,还是人工审核清单?"
+
+- id: rag_composition_surface
+  name: RAG 工作流的组合入口
+  description: 决定 RAG 工具工作流是由低代码界面、代码框架、API 服务还是嵌入式配置来组合。
+  plain_explanation: 同样是把知识库和工具串起来,先决定是给运营拖节点、给开发者写代码,还是作为 API 被调用。
+  applies_to_patterns:
+    - rag_tool_workflow_platform
+  arch_impact: 该决策决定版本管理、权限模型、工具健康检查、发布流程和使用者配置能力。
+  options:
+    - choice: low_code_builder
+      implication: 使用者通过可视化节点、插件和发布入口组合能力。
+      arch_impact: 需要 workflow_versioning、plugin_health_check、permission_scoping、node_config_validation 和 publish_rollback。
+      required_modifiers: []
+      incompatible_modifiers: []
+    - choice: code_first_framework
+      implication: 开发者用代码组合 retriever、tool、store 和 workflow。
+      arch_impact: 需要 typed_config、integration_tests、dependency_version_lock、tool_contract_tests 和 deployment_config_review。
+      required_modifiers: []
+      incompatible_modifiers: []
+    - choice: api_service_runtime
+      implication: 工作流作为 API 或服务被其他系统调用。
+      arch_impact: 需要 request_schema_validation、authz_scope_check、rate_limit、service_health_check 和 trace_id_propagation。
+      required_modifiers: []
+      incompatible_modifiers: []
+  discriminating_question: "这个 RAG 工作流由谁来组合和调用: 低代码用户、开发者代码,还是外部系统 API?"
+
+- id: loop_termination_policy
+  name: 循环终止策略
+  description: 决定循环型 agent 在什么条件下停止、重试、回滚、升级或放弃。
+  plain_explanation: 只要 agent 会反复观察和行动,就要先规定什么时候算完成、什么时候必须停。
+  applies_to_patterns:
+    - observe_act_loop
+    - autonomous_loop
+    - multi_agent_graph_runtime
+  arch_impact: 该决策决定 max_iterations、timeout、no_progress 检测、验证通过条件、回滚检查点和人工接管触发。
+  options:
+    - choice: validation_goal_with_retry_cap
+      implication: 循环以明确验证条件为目标,例如测试通过、页面状态达成或任务单完成;失败可重试但有上限。
+      arch_impact: 需要 success_predicate、max_retry_count、rollback_checkpoint、failure_summary 和 no_progress_detector。
+      required_modifiers: []
+      incompatible_modifiers: []
+    - choice: fixed_budget_cap
+      implication: 循环按时间、步数、成本或工具调用预算停止,即使目标未完全达成也要输出阶段结果。
+      arch_impact: 需要 max_iterations、max_runtime、budget_meter、partial_result_contract 和 limit_reached_status。
+      required_modifiers: []
+      incompatible_modifiers: []
+    - choice: human_checkpointed_long_run
+      implication: 循环可长时间运行,但到阶段性检查点必须暂停给人审阅或接管。
+      arch_impact: 需要 checkpoint_schedule、pause_resume_state、review_snapshot、handoff_reason 和 continuation_policy。
+      required_modifiers:
+        - guarded
+      incompatible_modifiers: []
+  discriminating_question: "循环何时必须停止: 验证条件达成且重试有上限、达到固定时间/成本/步数预算,还是到阶段检查点交给人决定?"

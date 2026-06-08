@@ -1,0 +1,70 @@
+- id: guarded
+  name: 人工 gate
+  description: 在关键状态转移、外部副作用或高不确定性分支前插入可中断的人工审核点。
+  plain_explanation: 机器先把结果准备好,但关键决定或高风险动作必须让人看过再继续。
+  typical_when:
+    - 主 pattern 会产生外部副作用、发布输出或责任边界转移
+    - 动作具有外部副作用或难以自动回滚
+    - 错误代价高且方向不对称
+    - 低置信度分支需要人工选择继续、修改或终止
+  gate_positions:
+    - position: pre_action_gate
+      arch_impact: 在高风险工具调用或外部写入前暂停; 增加动作预览、审批状态和拒绝后的替代路径。
+    - position: post_loop_gate
+      arch_impact: 在循环或生成完成后统一审核结果; 主循环可保持自动执行,但输出发布需要审核状态。
+    - position: exception_gate
+      arch_impact: 仅在低置信度、异常检测或策略命中时升级; 增加分支判断和人工接管入口。
+  arch_impact: 引入 gate_position 设计点、pending_review 状态、审批结果状态转移、人工 reviewer 角色、暂停/恢复机制和可追溯的审核上下文。
+  required_engineering_practices:
+    - approval_state_machine
+    - audit_log
+    - low_confidence_escalation
+    - reviewer_context_snapshot
+    - pause_resume_checkpoint
+  related_anti_patterns:
+    - 不可逆副作用动作无确认
+    - 边界外缺少人工接管和审核路径
+    - 缺少推理轨迹、审计日志和可解释路径
+
+- id: calibrated
+  name: 置信度校准
+  description: 将模型判断、分类、抽取或路由结果转换为可治理的置信度信号,并绑定阈值策略。
+  plain_explanation: 不只让模型给结论,还要给可信度,并规定低可信度时怎么处理。
+  typical_when:
+    - 模型评分会决定路由、拒答、升级或执行
+    - 同一输出 schema 下存在不可忽略的判断不确定性
+    - 阈值需要随评估集、反馈或运行分布调整
+  arch_impact: 引入 confidence schema、校准评估集、阈值版本、低置信度 fallback 分支和分布漂移监控。
+  required_engineering_practices:
+    - confidence_schema
+    - calibration_eval_set
+    - threshold_versioning
+    - low_confidence_fallback
+    - score_distribution_monitoring
+  related_anti_patterns:
+    - 评估和 validation 缺位
+    - 沉默失败和可观测性不足
+    - 边界外缺少人工接管和审核路径
+
+- id: sandboxed
+  name: 执行隔离
+  description: 将文件、命令、浏览器、代码执行或设备动作限制在可控边界内,避免越权影响真实环境。
+  plain_explanation: 让 agent 可以动手执行,但只能在规定的文件、凭证、网络和工具范围里动。
+  typical_when:
+    - agent 会读写文件、运行 shell、执行代码或修改工作区
+    - agent 会操作带登录态、cookie、凭证或用户数据的界面
+    - agent 会调用高权限工具、外部系统或真实设备
+    - 输入内容可能不可信,但会影响工具调用或执行环境
+  arch_impact: 引入执行边界、资源配额、凭证作用域、文件/网络 allowlist、隔离日志、kill switch 和隔离产物导出流程。
+  required_engineering_practices:
+    - execution_boundary
+    - scoped_credentials
+    - filesystem_allowlist
+    - network_egress_policy
+    - kill_switch
+    - sandbox_audit_log
+  related_anti_patterns:
+    - 安全边界漏洞和攻击面暴露
+    - 高权限沙箱和本地执行隔离不足
+    - 不可逆副作用动作无确认
+    - 底层接口、协议和连接稳定性问题

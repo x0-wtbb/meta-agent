@@ -1,0 +1,184 @@
+- id: observe_act_loop
+  name: 观察-动作循环
+  control_flow: |
+    观察状态→执行动作→再观察。
+    循环到完成、失败或人工接管。
+  when_to_use: |
+    - 每一步动作后环境状态会变化,必须重新观察。
+    - 路径不能完全预编排,需要按反馈选择下一步。
+    - 输入包含可观察状态快照,输出是动作日志、状态变更或任务结果。
+    - 需要会话状态、失败复盘和人工接管点。
+  when_not_to_use: |
+    - 如果步骤序列固定且只处理结构化记录,用 structured_data_pipeline。
+    - 如果目标开放且需要自发拆任务,用 autonomous_loop。
+    - 如果核心是检索证据并综合文本,用 plan_retrieve_synthesize。
+  required_engineering_practices: []
+  related_anti_patterns:
+    - 底层接口、协议和连接稳定性问题
+    - 上下文和记忆丢失或污染
+    - 沉默失败和可观测性不足
+    - 高权限沙箱和本地执行隔离不足
+  business_pattern_examples:
+    - P-03
+    - P-01
+    - P-13
+
+- id: plan_retrieve_synthesize
+  name: 规划检索与证据综合
+  control_flow: |
+    先定检索计划。
+    再取证、综合、核查依据。
+  when_to_use: |
+    - 任务边界是只读结论、brief、决策输入或回答,路径由信息缺口决定。
+    - 需要多源取证、来源筛选和证据合成。
+    - 输出必须保留依据链,并允许人工核查支撑关系。
+    - 工具可动态选择,但最终动作只读。
+  when_not_to_use: |
+    - 如果要操作外部界面并受反馈驱动,用 observe_act_loop。
+    - 如果输入输出已有严格 schema,用 structured_data_pipeline。
+    - 如果目标开放且长期自跑,用 autonomous_loop。
+  required_engineering_practices: []
+  related_anti_patterns:
+    - 引用和来源不能支撑结论
+    - 成本、额度和循环用量不可预期
+    - 缺少推理轨迹、审计日志和可解释路径
+    - 评估和 validation 缺位
+  business_pattern_examples:
+    - P-05
+
+- id: structured_data_pipeline
+  name: 结构化数据管道
+  control_flow: |
+    固定阶段流水线。
+    抽取→处理→校验→输出。
+  when_to_use: |
+    - 输入是批量记录或文件,输出是结构化结果。
+    - 步骤可枚举,分支主要来自校验结果。
+    - 需要字段级状态、schema 校验和批处理重试。
+    - 工具调用预先确定,数据源多为 API、数据库或解析器。
+  when_not_to_use: |
+    - 如果路径依赖界面反馈,用 observe_act_loop。
+    - 如果核心是不确定检索路径,用 plan_retrieve_synthesize。
+    - 如果多角色协作和可恢复图状态是核心,用 multi_agent_graph_runtime。
+  required_engineering_practices: []
+  related_anti_patterns:
+    - 知识库和业务数据未治理
+    - 底层接口、协议和连接稳定性问题
+    - 缺少推理轨迹、审计日志和可解释路径
+    - 沉默失败和可观测性不足
+    - 评估和 validation 缺位
+  business_pattern_examples:
+    - P-08
+
+- id: multi_agent_graph_runtime
+  name: 多智能体图运行时
+  control_flow: |
+    显式状态图驱动。
+    多角色和工具按边转移。
+  when_to_use: |
+    - 需要多个角色、工具或子流程以状态图协作。
+    - 中断、恢复、检查点和 handoff 是一等需求。
+    - 工具集合由开发者定义,运行时需管理副作用。
+    - 任务可分支并行,但必须有终止语义。
+  when_not_to_use: |
+    - 如果只是固定批处理,用 structured_data_pipeline。
+    - 如果只有单 agent 观察动作循环,用 observe_act_loop。
+    - 如果只是开放目标演示,用 autonomous_loop。
+  required_engineering_practices:
+    - typed_state
+    - checkpoint_resume
+    - termination_policy
+    - tool_permission_boundary
+    - trace_store
+  related_anti_patterns:
+    - 自治循环和长流程无法收敛
+    - 上下文和记忆丢失或污染
+    - 安全边界漏洞和攻击面暴露
+    - 高权限沙箱和本地执行隔离不足
+    - 缺少推理轨迹、审计日志和可解释路径
+  business_pattern_examples:
+    - P-09
+
+- id: autonomous_loop
+  name: 开放目标自主循环
+  control_flow: |
+    开放目标→拆任务→执行。
+    记忆结果后再规划。
+  when_to_use: |
+    - 任务边界开放,用户只给目标和约束。
+    - 路径无法预先枚举,agent 需自建任务队列。
+    - 需要预算、时间、循环次数和无进展上限。
+    - 结果必须经过阶段性复核而非默认可信。
+  when_not_to_use: |
+    - 如果步骤和输出 schema 明确,用 structured_data_pipeline。
+    - 如果核心是证据检索与引用,用 plan_retrieve_synthesize。
+    - 如果需要强审计的固定流程,用 guarded_business_workflow。
+  required_engineering_practices:
+    - loop_limit
+    - budget_cap
+    - no_progress_detector
+    - task_queue_state
+    - review_checkpoint
+  related_anti_patterns:
+    - 自治循环和长流程无法收敛
+    - 成本、额度和循环用量不可预期
+    - 上下文和记忆丢失或污染
+    - 高权限沙箱和本地执行隔离不足
+    - 评估和 validation 缺位
+  business_pattern_examples:
+    - P-10
+
+- id: rag_tool_workflow_platform
+  name: RAG 工具工作流平台
+  control_flow: |
+    文档入库→检索→节点编排。
+    发布后被调用。
+  when_to_use: |
+    - 需要把知识源、retriever、工具和节点组合成应用。
+    - 多数据源、模型或插件要可配置和复用。
+    - 状态在知识源、流程版本和调用入口中流转。
+    - 任务边界是平台化构建,不是一次性回答。
+  when_not_to_use: |
+    - 如果只需单次证据综合,用 plan_retrieve_synthesize。
+    - 如果只是结构化数据校验和报表,用 structured_data_pipeline。
+    - 如果要底层 agent runtime,用 multi_agent_graph_runtime。
+  required_engineering_practices: []
+  related_anti_patterns:
+    - 知识库和业务数据未治理
+    - 底层接口、协议和连接稳定性问题
+    - 企业级配置、集成和权限配置成本
+    - 安全边界漏洞和攻击面暴露
+    - 沉默失败和可观测性不足
+  business_pattern_examples:
+    - P-06
+
+- id: guarded_business_workflow
+  name: 受控审查工作流
+  control_flow: |
+    事件触发→规则处理。
+    人工 gate 后记录结果。
+  when_to_use: |
+    - 步骤相对固定,但低置信度分支需人工 gate。
+    - 输出或动作影响外部记录、关系或责任边界。
+    - 需要审计日志、权限控制和升级路径。
+    - 状态沿任务单、记录或审批流转。
+  when_not_to_use: |
+    - 如果只是只读研究 brief,用 plan_retrieve_synthesize。
+    - 如果没有外部副作用且仅批量报表,用 structured_data_pipeline。
+    - 如果目标开放、自主探索为主,用 autonomous_loop。
+  required_engineering_practices:
+    - approval_gate
+    - audit_log
+    - escalation_policy
+    - confidence_threshold
+    - idempotency_guard
+  related_anti_patterns:
+    - 不可逆副作用动作无确认
+    - 边界外缺少人工接管和审核路径
+    - 缺少推理轨迹、审计日志和可解释路径
+    - 评估和 validation 缺位
+    - 知识库和业务数据未治理
+  business_pattern_examples:
+    - P-04
+    - P-11
+    - P-12
