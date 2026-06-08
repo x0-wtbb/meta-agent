@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import argparse, collections, concurrent.futures, json, os, time
+import argparse, collections, concurrent.futures, json, time
 from pathlib import Path
 
 import yaml
@@ -124,13 +124,7 @@ def predicted_base_patterns(result):
 
 def run_one(case, business_by_case):
     prompt = case_prompt(case)
-    result = advisor.call_deepseek(advisor.build_prompt(
-        prompt,
-        advisor.load_architecture_patterns(),
-        advisor.load_architecture_modifiers(),
-        advisor.load_architecture_modules(),
-        advisor.load_anti_patterns(),
-    ))
+    result = advisor.run_advisor(prompt)
     predicted = predicted_base_patterns(result)
     business_pattern = business_by_case[case["id"]]
     expected = expected_architecture_for_case(case["id"], business_pattern)
@@ -213,8 +207,6 @@ def main():
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--resume", action="store_true")
     args = parser.parse_args()
-    if not os.environ.get("DEEPSEEK_API_KEY") and (ROOT / ".deepseek_api_key").exists():
-        os.environ["DEEPSEEK_API_KEY"] = (ROOT / ".deepseek_api_key").read_text().strip()
     cases = yaml.safe_load((ROOT / "agents_db_full_100.yaml").read_text())[:args.limit]
     business_by_case = load_case_to_business_pattern()
     done = {}
@@ -223,6 +215,8 @@ def main():
             row = json.loads(line)
             done[row["case_id"]] = refresh_match_fields(row)
     todo = [c for c in cases if c["id"] not in done]
+    if todo:
+        advisor.get_api_key()
     rows = list(done.values())
     with RESULTS_PATH.open("a" if args.resume else "w") as out:
         with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:

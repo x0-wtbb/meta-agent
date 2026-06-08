@@ -4,27 +4,29 @@ An agent architecture advisor that recommends design patterns from your requirem
 
 This is not a generic business-label classifier. The advisor first reasons about architecture shape, then returns a specification that can be handed to an implementation agent or used as an architecture review checklist.
 
-## Install
+## Quick Start
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+git clone <repo>
+cd <repo>
 pip install -r requirements.txt
 ```
 
-Set a DeepSeek API key:
+Set your API key:
 
 ```bash
-export DEEPSEEK_API_KEY="sk-..."
+export DEEPSEEK_API_KEY=your_key_here
 ```
 
 You can also store the key in `.deepseek_api_key`; that file is ignored by git.
 
-## Run
+Run the advisor:
 
 ```bash
-python3 advisor.py "We need an invoice review agent. It extracts invoice fields from PDFs, matches purchase orders, flags exceptions, and exports an Excel report."
+python advisor.py
 ```
+
+You'll be prompted to describe the agent you want to build. The advisor will analyze your requirements, ask clarifying questions if needed, and output a complete architecture specification.
 
 The advisor returns JSON with:
 
@@ -34,16 +36,40 @@ The advisor returns JSON with:
 - `tentative_specification` or `final_specification`: the implementation-facing spec.
 - `anti_patterns`: risks that must be handled.
 
-## Answering Clarifying Questions
+## Saving The Specification
 
-If the advisor asks questions, answer by rerunning it with the original requirement plus your answers:
+At the end of an interactive session, the advisor asks:
 
 ```bash
-python3 advisor.py "Original requirement...
+Save this specification? [Y/n]
+```
 
-Answers:
-1. Missing fields should be flagged and processing should continue.
-2. Rules should be configured by humans and versioned."
+If you accept, it writes both machine-readable JSON and human-readable Markdown to `./specs/spec_<timestamp>.json` and `./specs/spec_<timestamp>.md`.
+
+## Scripted One-Shot Mode
+
+For automation or evaluation, you can still pass a requirement directly:
+
+```bash
+python advisor.py "We need an invoice review agent. It extracts invoice fields from PDFs, matches purchase orders, flags exceptions, and exports an Excel report."
+```
+
+This prints the same human-readable architecture summary and exits.
+
+## Model Provider
+
+DeepSeek is the default provider. You can override the default model with:
+
+```bash
+export DEEPSEEK_MODEL=deepseek-chat
+```
+
+Anthropic is still supported if you prefer it:
+
+```bash
+export ADVISOR_PROVIDER=anthropic
+export ANTHROPIC_API_KEY=your_key_here
+export ANTHROPIC_MODEL=claude-sonnet-4-5
 ```
 
 ## Using The Specification

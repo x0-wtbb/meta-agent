@@ -2,3 +2,4 @@
 .deepseek_api_key
 reverse_case_eval_results.jsonl
 *.jsonl
+specs/
