@@ -3,6 +3,20 @@ name: "高风险专业判断辅助"
 cluster_id: 11
 size: 8
 
+architecture_mapping:
+  base_candidates:
+    - plan_retrieve_synthesize
+    - structured_data_pipeline
+    - observe_act_loop
+  required_modifiers:
+    - guarded
+  optional_modifiers:
+    - calibrated
+  mapping_notes:
+    - "法律、医疗或专业研究草稿需要多源依据和可复核结论时,用 plan_retrieve_synthesize + guarded。"
+    - "候选人评分、财务关账、审计准备或批量记录判断时,用 structured_data_pipeline + guarded。"
+    - "嵌入 Word、EHR、ATS、ERP 等专业系统并随状态逐步动作时,用 observe_act_loop + guarded。"
+
 defining_constraints:
   - constraint: "输出会影响法律、医疗、招聘或财务判断,错误后果不是普通 UX 损失,而是责任、合规、安全、公平或审计风险"
     evidence_cases: ["021", "050", "066", "067", "070", "072", "073"]

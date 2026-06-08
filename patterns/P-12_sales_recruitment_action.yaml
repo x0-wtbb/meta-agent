@@ -3,6 +3,19 @@ name: "销售、招聘与地产运营动作代理"
 cluster_id: 12
 size: 7
 
+architecture_mapping:
+  base_candidates:
+    - observe_act_loop
+    - structured_data_pipeline
+  required_modifiers:
+    - guarded
+  optional_modifiers:
+    - calibrated
+  mapping_notes:
+    - "候选人、客户、租客或线索会话驱动下一步动作时,用 observe_act_loop + guarded。"
+    - "线索 enrich、外联队列、候选人筛选或 CRM/ATS/PMS 同步是批处理时,用 structured_data_pipeline + guarded。"
+    - "对外发送、排期、状态更新和最终业务判断都必须通过 guarded 的审批、审计或升级路径处理。"
+
 defining_constraints:
   - constraint: "任务不是回答问题,而是围绕邮件、日历、CRM、ATS、PMS、短信或表格触发真实业务动作,因此控制流必须是 event/scheduled workflow"
     evidence_cases: ["010", "022", "068", "069", "071", "074", "075"]

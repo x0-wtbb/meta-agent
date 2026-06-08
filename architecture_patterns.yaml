@@ -22,6 +22,9 @@
     - P-03
     - P-01
     - P-13
+    - P-04
+    - P-07
+    - P-12
 
 - id: plan_retrieve_synthesize
   name: 规划检索与证据综合
@@ -45,6 +48,7 @@
     - 评估和 validation 缺位
   business_pattern_examples:
     - P-05
+    - P-11
 
 - id: structured_data_pipeline
   name: 结构化数据管道
@@ -69,6 +73,9 @@
     - 评估和 validation 缺位
   business_pattern_examples:
     - P-08
+    - P-07
+    - P-11
+    - P-12
 
 - id: multi_agent_graph_runtime
   name: 多智能体图运行时
@@ -112,7 +119,7 @@
   when_not_to_use: |
     - 如果步骤和输出 schema 明确,用 structured_data_pipeline。
     - 如果核心是证据检索与引用,用 plan_retrieve_synthesize。
-    - 如果需要强审计的固定流程,用 guarded_business_workflow。
+    - 如果只是需要人工审查或强审计,在合适主 pattern 上叠加 guarded。
   required_engineering_practices:
     - loop_limit
     - budget_cap
@@ -151,34 +158,3 @@
     - 沉默失败和可观测性不足
   business_pattern_examples:
     - P-06
-
-- id: guarded_business_workflow
-  name: 受控审查工作流
-  control_flow: |
-    事件触发→规则处理。
-    人工 gate 后记录结果。
-  when_to_use: |
-    - 步骤相对固定,但低置信度分支需人工 gate。
-    - 输出或动作影响外部记录、关系或责任边界。
-    - 需要审计日志、权限控制和升级路径。
-    - 状态沿任务单、记录或审批流转。
-  when_not_to_use: |
-    - 如果只是只读研究 brief,用 plan_retrieve_synthesize。
-    - 如果没有外部副作用且仅批量报表,用 structured_data_pipeline。
-    - 如果目标开放、自主探索为主,用 autonomous_loop。
-  required_engineering_practices:
-    - approval_gate
-    - audit_log
-    - escalation_policy
-    - confidence_threshold
-    - idempotency_guard
-  related_anti_patterns:
-    - 不可逆副作用动作无确认
-    - 边界外缺少人工接管和审核路径
-    - 缺少推理轨迹、审计日志和可解释路径
-    - 评估和 validation 缺位
-    - 知识库和业务数据未治理
-  business_pattern_examples:
-    - P-04
-    - P-11
-    - P-12

@@ -98,6 +98,15 @@ recommendation_rules:
 - pattern_id: P-04
   name: 客服流水线与人工升级
   source_file: patterns/P-04_customer_support_pipeline.yaml
+  architecture_mapping:
+    base_candidates:
+    - observe_act_loop
+    - structured_data_pipeline
+    - plan_retrieve_synthesize
+    required_modifiers:
+    - guarded
+    optional_modifiers:
+    - calibrated
   when_to_recommend:
     user_signals:
     - 用户说 '减少客服工单'、'自动回答客户问题'、'提高 self-serve solve/deflection'
@@ -165,6 +174,15 @@ recommendation_rules:
 - pattern_id: P-07
   name: 写作与营销内容控制流
   source_file: patterns/P-07_writing_marketing_content.yaml
+  architecture_mapping:
+    base_candidates:
+    - observe_act_loop
+    - structured_data_pipeline
+    - plan_retrieve_synthesize
+    required_modifiers:
+    - guarded
+    optional_modifiers:
+    - calibrated
   when_to_recommend:
     user_signals:
     - 用户说 '写/改/润色/重写文案、文章、邮件、小说、章节或 campaign 内容'
@@ -254,6 +272,15 @@ recommendation_rules:
 - pattern_id: P-11
   name: 高风险专业判断辅助
   source_file: patterns/P-11_high_stakes_professional.yaml
+  architecture_mapping:
+    base_candidates:
+    - plan_retrieve_synthesize
+    - structured_data_pipeline
+    - observe_act_loop
+    required_modifiers:
+    - guarded
+    optional_modifiers:
+    - calibrated
   when_to_recommend:
     user_signals:
     - 用户提到法律、合同、case law、医疗、临床、患者、AI interview、财务关账、审计或会计判断
@@ -276,6 +303,14 @@ recommendation_rules:
 - pattern_id: P-12
   name: 销售、招聘与地产运营动作代理
   source_file: patterns/P-12_sales_recruitment_action.yaml
+  architecture_mapping:
+    base_candidates:
+    - observe_act_loop
+    - structured_data_pipeline
+    required_modifiers:
+    - guarded
+    optional_modifiers:
+    - calibrated
   when_to_recommend:
     user_signals:
     - 用户说 'AI SDR'、'自动找线索/外联/跟进'、'更新 CRM'、'做 lead enrichment'

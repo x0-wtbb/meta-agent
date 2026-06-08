@@ -4,7 +4,6 @@
   plain_explanation: 明确判断标准到底是人预先写好的规则、模型逐条判断,还是系统从历史结果里学出来。
   applies_to_patterns:
     - structured_data_pipeline
-    - guarded_business_workflow
     - autonomous_loop
   arch_impact: 该决策决定主 pattern 是否保持确定性配置,是否必须叠加 calibrated modifier,以及是否引入反馈学习子流程。
   options:

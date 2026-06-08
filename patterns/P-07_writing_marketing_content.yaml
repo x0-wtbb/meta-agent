@@ -3,6 +3,20 @@ name: "写作与营销内容控制流"
 cluster_id: 7
 size: 6
 
+architecture_mapping:
+  base_candidates:
+    - observe_act_loop
+    - structured_data_pipeline
+    - plan_retrieve_synthesize
+  required_modifiers:
+    - guarded
+  optional_modifiers:
+    - calibrated
+  mapping_notes:
+    - "在编辑器或创作会话中逐步改写、续写、采纳时,用 observe_act_loop + guarded。"
+    - "批量生成多版本文案、打分、筛选和交付资产时,用 structured_data_pipeline + guarded。"
+    - "内容必须依据外部事实或来源时,用 plan_retrieve_synthesize + guarded。"
+
 defining_constraints:
   - constraint: "写作和营销内容必须贴合文档、故事、品牌语气、campaign 或 GTM 上下文,开放式通用生成容易产出通用、重复或跑调文本"
     evidence_cases: ["014", "046", "047", "054", "055", "056"]

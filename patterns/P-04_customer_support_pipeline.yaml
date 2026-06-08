@@ -3,6 +3,20 @@ name: "客服流水线与人工升级"
 cluster_id: 4
 size: 8
 
+architecture_mapping:
+  base_candidates:
+    - observe_act_loop
+    - structured_data_pipeline
+    - plan_retrieve_synthesize
+  required_modifiers:
+    - guarded
+  optional_modifiers:
+    - calibrated
+  mapping_notes:
+    - "客户对话、工单状态和工具/API 结果会随每轮消息变化时,用 observe_act_loop + guarded。"
+    - "批量工单分类、质检、总结或报表时,用 structured_data_pipeline + guarded。"
+    - "只读知识库问答且重点是依据核查时,用 plan_retrieve_synthesize + guarded。"
+
 defining_constraints:
   - constraint: "客服 agent 的回答直接面对客户,错误、幻觉或语气不当会损害品牌与支持成本,因此必须锚定知识库、流程、品牌语气和升级规则"
     evidence_cases: ["008", "035", "036", "037", "038", "077", "078"]
