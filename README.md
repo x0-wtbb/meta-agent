@@ -1,6 +1,8 @@
 # Meta-Agent Architecture Advisor
 
-This repository contains a case-backed advisor for choosing agent architecture patterns. It is not a generic business-label classifier. The advisor first reasons about architecture shape, then returns a specification that can be handed to an implementation agent or used as an architecture review checklist.
+An agent architecture advisor that recommends design patterns from your requirements, validated against 100 real-world agent cases with a transparent evaluation methodology.
+
+This is not a generic business-label classifier. The advisor first reasons about architecture shape, then returns a specification that can be handed to an implementation agent or used as an architecture review checklist.
 
 ## Install
 
@@ -80,4 +82,26 @@ It creates:
 - `reverse_case_eval_results.jsonl`
 - `reverse_case_eval_report.md`
 
-The evaluator derives case prompts from the case cards without passing the known `control_flow` field to the advisor, then compares the recommended base architecture against the architecture expected from the existing 13-pattern clustering.
+The evaluator derives case prompts from the case cards without passing the known `control_flow` field to the advisor, then compares the recommended base architecture against case-aware ground truth. Some framework and data-analysis cases have multiple valid base patterns.
+
+## Evaluation Results
+
+We evaluated the advisor against 100 real-world agent cases collected from open-source projects and production deployments. Initial Top-1 match against hand-clustered ground truth was 57%.
+
+Mismatch analysis revealed structural issues in the initial labels:
+
+- `guarded_business_workflow` was originally treated as a base architecture pattern, but is better modeled as a `guarded` modifier that can apply to several base patterns.
+- Data-analysis and text-to-SQL cases are not always `structured_data_pipeline`; many are feedback-driven `observe_act_loop` systems.
+- Framework-class cases such as Semantic Kernel, PydanticAI, Mastra, and Qwen-Agent can support multiple architecture patterns, so single-label ground truth is too strict.
+
+After correcting the taxonomy and using multi-valid ground truth where appropriate, Top-1 is 95% and Top-2 is 98%.
+
+Important caveat: the 95% number reflects consistency with a refined taxonomy, not raw agreement with initial human intuition. We consider that more meaningful for this advisor, but it should be interpreted as a taxonomy-refined evaluation.
+
+Detailed diagnostics:
+
+- `reverse_case_eval_report.md`
+- `reverse_case_eval_report_after_guarded_fix.md`
+- `structured_pipeline_diagnostic_report.md`
+- `evaluation/taxonomy_fix_guarded.md`
+- `evaluation/BASELINES.md`
