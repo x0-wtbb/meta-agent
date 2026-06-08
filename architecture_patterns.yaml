@@ -7,9 +7,10 @@
     - 每一步动作后环境状态会变化,必须重新观察。
     - 路径不能完全预编排,需要按反馈选择下一步。
     - 输入包含可观察状态快照,输出是动作日志、状态变更或任务结果。
+    - 工具调用结果会影响下一步,失败后可能重试、改写 query、换工具或追问。
     - 需要会话状态、失败复盘和人工接管点。
   when_not_to_use: |
-    - 如果步骤序列固定且只处理结构化记录,用 structured_data_pipeline。
+    - 如果步骤序列固定、每条记录独立处理且不需要观察工具反馈改策略,用 structured_data_pipeline。
     - 如果目标开放且需要自发拆任务,用 autonomous_loop。
     - 如果核心是检索证据并综合文本,用 plan_retrieve_synthesize。
   required_engineering_practices: []
@@ -56,12 +57,14 @@
     固定阶段流水线。
     抽取→处理→校验→输出。
   when_to_use: |
-    - 输入是批量记录或文件,输出是结构化结果。
-    - 步骤可枚举,分支主要来自校验结果。
-    - 需要字段级状态、schema 校验和批处理重试。
-    - 工具调用预先确定,数据源多为 API、数据库或解析器。
+    - 输入是批量记录、文件或表格,输出是结构化结果。
+    - 步骤固定且可枚举,例如抽取、转换、规则校验、分类、导出。
+    - 每条记录基本独立处理,分支主要来自 schema、规则或字段级校验。
+    - 需要字段级状态、schema 校验、批处理重试和结构化报告。
+    - 工具调用预先确定,不依赖工具结果动态改写整体策略。
   when_not_to_use: |
-    - 如果路径依赖界面反馈,用 observe_act_loop。
+    - 如果需要生成 SQL/Python 后执行、观察结果或错误、再改写 query,用 observe_act_loop。
+    - 如果路径依赖界面、notebook、数据库执行反馈或用户多轮追问,用 observe_act_loop。
     - 如果核心是不确定检索路径,用 plan_retrieve_synthesize。
     - 如果多角色协作和可恢复图状态是核心,用 multi_agent_graph_runtime。
   required_engineering_practices: []

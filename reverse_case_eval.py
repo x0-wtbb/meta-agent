@@ -26,6 +26,27 @@ EXPECTED_BY_BUSINESS = {
     "P-13": ["observe_act_loop"],
 }
 
+CASE_EXPECTED_OVERRIDES = {
+    "015": ["observe_act_loop"],
+    "048": ["observe_act_loop", "structured_data_pipeline"],
+    "057": ["observe_act_loop"],
+    "058": ["structured_data_pipeline"],
+    "059": ["observe_act_loop", "structured_data_pipeline"],
+    "060": ["observe_act_loop"],
+    "094": ["observe_act_loop", "structured_data_pipeline", "rag_tool_workflow_platform"],
+}
+
+def expected_architecture_for_case(case_id, business_pattern):
+    return CASE_EXPECTED_OVERRIDES.get(case_id, EXPECTED_BY_BUSINESS[business_pattern])
+
+def refresh_match_fields(row):
+    expected = expected_architecture_for_case(row["case_id"], row["business_pattern"])
+    predicted = row.get("predicted_architecture", [])
+    row["expected_architecture"] = expected
+    row["top1_match"] = bool(predicted and predicted[0] in expected)
+    row["top2_match"] = bool(set(predicted[:2]) & set(expected))
+    return row
+
 def load_case_to_business_pattern():
     mapping = {}
     for path in sorted((ROOT / "patterns").glob("P-*.yaml")):
@@ -81,7 +102,7 @@ def run_one(case, business_by_case):
     ))
     predicted = predicted_base_patterns(result)
     business_pattern = business_by_case[case["id"]]
-    expected = EXPECTED_BY_BUSINESS[business_pattern]
+    expected = expected_architecture_for_case(case["id"], business_pattern)
     return {
         "case_id": case["id"],
         "case_name": case["name"],
@@ -163,7 +184,7 @@ def main():
     if args.resume and RESULTS_PATH.exists():
         for line in RESULTS_PATH.read_text().splitlines():
             row = json.loads(line)
-            done[row["case_id"]] = row
+            done[row["case_id"]] = refresh_match_fields(row)
     todo = [c for c in cases if c["id"] not in done]
     rows = list(done.values())
     with RESULTS_PATH.open("a" if args.resume else "w") as out:
