@@ -1,0 +1,150 @@
+pattern_id: P-05
+name: "研究检索、证据综合与引用核查"
+cluster_id: 5
+size: 8
+
+defining_constraints:
+  - constraint: "用户选择这类 agent 是为了获得带来源的研究答案,显式引用、可点击来源和检索 grounding 是区分普通聊天模型的核心约束"
+    evidence_cases: ["011", "012", "013", "043", "045", "051", "052", "053"]
+  - constraint: "引用本身不等于事实核验,来源可能不权威、漏检、不能支撑答案或被模型编造,所以必须保留来源复核和信任判断路径"
+    evidence_cases: ["011", "012", "013", "043", "045", "051", "052", "053"]
+  - constraint: "研究任务通常需要规划、检索、筛选、综合、写作或表格抽取,单次搜索结果列表不足以满足用户的研究工作流"
+    evidence_cases: ["011", "012", "013", "043", "045", "051", "052", "053"]
+  - constraint: "不同研究场景会把结果带入报告、Sparkpage、PDF 阅读、文献表格或外部知识库,输出必须可追溯到原文而不是只给摘要"
+    evidence_cases: ["012", "013", "043", "045", "051", "052"]
+  - constraint: "学术、医疗健康或专业研究问题不能由 AI 摘要替代审稿、系统综述、证据质量评价或专业决策"
+    evidence_cases: ["011", "012", "045", "051", "052", "053"]
+
+typical_design_choices:
+  control_flow:
+    primary: "plan_then_execute"
+    primary_distribution: "plan_then_execute 5/8, multi_agent 2/8, workflow 1/8"
+    common_features: ["retrieval", "citation"]
+  trigger: "user_chat"
+  memory:
+    main_pattern: "conversation + retrieval/document/paper context"
+    notes: "通用搜索产品多为 conversation memory; 长报告和论文工具会引入 vector_db、document_context 或 paper_collection 来保存检索集合和引用轨迹。"
+  tools:
+    count_range: "8/8 cases tools.built_in_count=-1; research SaaS and open-source systems expose provider-dependent retrieval/scraping/citation tools rather than public fixed counts"
+    skeleton:
+      - "web or paper search"
+      - "source reader and scraper"
+      - "retrieval ranking and filtering"
+      - "citation and source trace"
+      - "answer/report/page synthesis"
+      - "structured extraction or evidence table"
+
+canonical_examples:
+  - case_id: "011"
+    name: "Perplexity"
+    why_canonical: "把搜索结果、答案和引用作为核心交互,代表 AI 搜索答案形态"
+  - case_id: "012"
+    name: "GPT Researcher"
+    why_canonical: "把长报告研究拆成规划、检索、写作和引用管理"
+  - case_id: "013"
+    name: "STORM"
+    why_canonical: "用多视角提问和检索生成综述大纲与文章"
+  - case_id: "051"
+    name: "Elicit"
+    why_canonical: "把论文检索结果转成字段抽取和证据表格,代表系统综述辅助"
+  - case_id: "052"
+    name: "Consensus"
+    why_canonical: "用 evidence synthesis 和 Consensus Meter 显示论文结论分布"
+
+variants_within_cluster:
+  - variant_name: "通用网页答案综合型"
+    cases: ["011", "043", "053"]
+    differentiator: "从网页来源综合答案、页面或多模式搜索结果"
+    additional_constraints:
+      - "必须证明比传统搜索更稳定,并让用户能打开来源复核"
+  - variant_name: "长报告研究写作型"
+    cases: ["012", "013"]
+    differentiator: "把研究拆成规划、检索、提问、大纲、写作和引用"
+    additional_constraints:
+      - "外部 search provider 和 citation manager 的稳定性会直接影响报告可信度"
+  - variant_name: "学术文献证据型"
+    cases: ["045", "051", "052"]
+    differentiator: "围绕论文 PDF、paper collection、证据表格和结论分布工作"
+    additional_constraints:
+      - "不能替代文献纳排、质量评价、同行评审或医学专业判断"
+
+anti_patterns:
+  - issue: "把引用当成答案已经可信的证明"
+    consequence: "来源可能不支撑结论、被编造或质量不足,用户仍要逐条核查"
+    evidence_cases:
+      - case_id: "011"
+        quote: "用户抱怨引用有时并不能支撑答案，需要逐条打开来源核查。"
+      - case_id: "012"
+        quote: "Report Generator Halluzinates Sources，用户报告生成报告会编造来源。"
+      - case_id: "043"
+        quote: "HN Genspark AI Browser 讨论质疑浏览器式 AI 搜索会放大来源质量和事实核查问题。"
+      - case_id: "052"
+        quote: "Product Hunt 用户反馈 Consensus 的答案仍要打开论文核查，不能只看 AI 摘要。"
+      - case_id: "053"
+        quote: "Product Hunt 用户反馈搜索答案质量依赖来源，复杂问题仍要自己核查网页。"
+  - issue: "用 AI 摘要替代专业阅读、系统综述或证据质量评价"
+    consequence: "研究者会漏文献、误判相关性或忽略研究设计限制,高风险问题还会越界到专业决策"
+    evidence_cases:
+      - case_id: "045"
+        quote: "G2 用户反馈 SciSpace 对复杂论文解释仍需要人工核对，不能替代专业阅读。"
+      - case_id: "051"
+        quote: "G2 用户反馈 Elicit 能找论文，但结果仍会漏文献或需要人工检查相关性。"
+      - case_id: "052"
+        quote: "G2 用户反馈检索覆盖和过滤条件会影响答案质量，细分领域不一定够全。"
+      - case_id: "012"
+        quote: "用户提出需要 trust layer 来评估自动研究来源可信度。"
+  - issue: "忽略外部检索 provider 和搜索模块的不稳定"
+    consequence: "报告结构没有问题,但底层搜索失效会让结果覆盖和引用质量直接崩掉"
+    evidence_cases:
+      - case_id: "013"
+        quote: "GoogleSearch class 在用户环境里持续 TypeError，安装和 provider 适配容易出错。"
+      - case_id: "013"
+        quote: "DuckDuckGoSearchRM is not working，外部检索模块变动会影响结果。"
+  - issue: "输出停留在产品内部,没有考虑研究者后续整理、导出和深度工作流"
+    consequence: "用户需要额外迁移、格式整理或付费解锁,研究闭环被打断"
+    evidence_cases:
+      - case_id: "043"
+        quote: "HN 用户讨论批量导出 Genspark 到 Obsidian，反映生成内容需要再迁移和整理。"
+      - case_id: "045"
+        quote: "Product Hunt 用户反馈论文工作流有用，但导出、格式和跨文献整理仍有摩擦。"
+      - case_id: "051"
+        quote: "Product Hunt 用户评论提到免费额度和高级功能限制会影响深度研究工作流。"
+
+edge_cases: []
+
+when_to_recommend:
+  user_signals:
+    - "用户说 '帮我查资料/找来源/带引用/给出处/做 deep research'"
+    - "用户想要论文综述、证据表、Consensus、PDF 解释、文献筛选或研究报告"
+    - "用户担心引用不支撑答案、来源会编造、检索覆盖不全或需要 fact check"
+    - "用户需要把搜索结果综合成答案、报告、Sparkpage、表格或可导出的资料"
+    - "用户问的是当前网页、论文、政策、市场、产品或技术资料,模型记忆可能过期"
+  task_signals:
+    - "任务核心是 retrieval、source ranking、citation、answer synthesis 或 evidence extraction"
+    - "输入是问题、主题、PDF、论文集合、网页范围或研究方向"
+    - "输出必须可追溯到来源,并允许用户打开原文核查"
+    - "任务需要筛选、比较、总结多个来源,不是单个答案"
+    - "用户愿意保留人工事实核查和专业判断边界"
+
+  quality_metadata:
+    version: "v1_draft"
+    source: "codex_inferred_from_db_2026_05"
+    known_issues:
+      - "Some signals derived from defining_constraints rather than raw user_complaints quotes"
+      - "Multiple judgment points may be packed in single signal lines (separated by /)"
+      - "Missing per-signal evidence_cases backtrace to specific case_id + complaint quote"
+    iteration_plan: "Update signals based on real user matching failures after meta-agent v1 deployment, not now"
+    next_review_trigger: "After 10-20 real user runs through meta-agent reveal matching mismatches"
+
+when_NOT_to_recommend:
+  - "用户要改本地代码仓库或运行测试,优先考虑 P-01"
+  - "用户要法律、医疗、财务等可签字专业判断,优先考虑 P-11"
+  - "用户要分析自己的数据库/CSV 并生成 SQL 或图表,优先考虑 P-08"
+  - "用户要搭建企业内部 RAG/知识库应用,优先考虑 P-06"
+  - "用户要操作网页表单或自动执行浏览器动作,优先考虑 P-03"
+  - quality_metadata:
+      version: "v1_draft"
+      known_issues:
+        - "Each redirect is a single-line string, lacks structured redirect_reason and evidence_cases subfields"
+        - "Redirect targets verified to exist in P-01 to P-13 but redirect logic not validated by real cases"
+      iteration_plan: "Restructure to {condition, redirect_to, redirect_reason, evidence_cases} schema when refactoring based on real user feedback"

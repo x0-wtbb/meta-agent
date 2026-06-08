@@ -1,0 +1,163 @@
+pattern_id: P-09
+name: "多 agent 与工具编排框架"
+cluster_id: 9
+size: 12
+
+defining_constraints:
+  - constraint: "这些案例面向开发者构建 agent 系统而不是交付单一终端应用,框架必须让用户自行定义 agent、tools、workflow、memory、runtime 和业务边界"
+    evidence_cases: ["016", "017", "049", "061", "063", "064", "088", "089", "090", "091", "092", "093"]
+  - constraint: "工具和模型由用户动态接入,固定内置工具数量没有意义,框架价值在 tool calling、function、MCP、toolkit、plugin 或自定义 tool 协议"
+    evidence_cases: ["016", "017", "049", "061", "063", "064", "088", "089", "090", "091", "092", "093"]
+  - constraint: "多 agent 或长流程需要显式控制角色、消息、图状态、handoff、team、planner、interrupt 或 termination,否则会循环、重复执行或丢失状态"
+    evidence_cases: ["016", "017", "049", "061", "063", "064", "088", "090", "091", "092", "093"]
+  - constraint: "框架抽象必须处理真实副作用,包括工具重试、代码执行、并行挂起、权限边界、审计策略和 unsafe runtime; 只约束 prompt 或类型不够"
+    evidence_cases: ["016", "017", "061", "063", "064", "088", "089", "090", "091"]
+  - constraint: "开发者采用框架时最常见的失败不只是模型答错,还包括 tracing 不足、工具协议失败、provider 不兼容、Docker/安装问题和 memory API 变化"
+    evidence_cases: ["016", "017", "049", "063", "064", "088", "089", "090", "091", "092", "093"]
+
+typical_design_choices:
+  control_flow:
+    primary: "multi_agent"
+    primary_distribution: "multi_agent 5/12, hybrid 3/12, react_loop 2/12, workflow 1/12, plan_then_execute 1/12"
+    common_features: ["memory"]
+  trigger: "api_call, except research/demo systems that also expose user_chat"
+  memory:
+    main_pattern: "conversation + user_defined memory, often with vector_db or checkpointing"
+    notes: "框架通常不假设统一 memory; CrewAI/CAMEL/Agno/Mastra/Qwen-Agent 等常见 vector_db + user_defined, LangGraph 强调 checkpoint, Swarm 保持 stateless/minimal conversation。"
+  tools:
+    count_range: "10/12 cases tools.built_in_count=-1; 2/12 report 0 because business tools are entirely user-supplied functions,主导工具类别如下"
+    skeleton:
+      - "agent, team, role, or message abstractions"
+      - "tool/function/plugin/MCP binding"
+      - "workflow, graph, planner, or handoff control"
+      - "memory, checkpoint, or state persistence"
+      - "code execution or external runtime integration"
+      - "tracing, evaluation, policy, and permission hooks"
+
+canonical_examples:
+  - case_id: "017"
+    name: "AutoGen"
+    why_canonical: "把 agent 协作建模为可编程消息协议和 group chat"
+  - case_id: "049"
+    name: "LangGraph"
+    why_canonical: "把 agent 控制流显式建模为状态图,checkpoint/interrupt 是一等概念"
+  - case_id: "016"
+    name: "CrewAI"
+    why_canonical: "强制建模角色、目标、任务和流程,代表角色化协作框架"
+  - case_id: "089"
+    name: "PydanticAI"
+    why_canonical: "用类型系统约束 agent 输入输出和依赖,代表 typed agent SDK 方向"
+  - case_id: "090"
+    name: "Mastra"
+    why_canonical: "把 agents、workflows、RAG、evals 和部署打包进 TypeScript-native 框架"
+
+variants_within_cluster:
+  - variant_name: "角色/消息/社会协作型"
+    cases: ["016", "017", "063", "064", "093"]
+    differentiator: "以角色、group chat、society、team、message 或 pipeline 表达多 agent 协作"
+    additional_constraints:
+      - "协作路径更长,需要 termination、tracing、权限隔离和工具调用格式适配"
+  - variant_name: "图状态/工作流运行时型"
+    cases: ["049", "090", "092"]
+    differentiator: "把 agent loop 显式化为状态图、workflow、planner/tool server 或可恢复 runtime"
+    additional_constraints:
+      - "interrupt、并行挂起、resume 和子图输出复用必须有可预测语义"
+  - variant_name: "函数/插件 SDK 编排型"
+    cases: ["061", "088", "091"]
+    differentiator: "以 function calling、plugin、MCP 或模型生态 SDK 组织工具接入"
+    additional_constraints:
+      - "框架要清楚标注边界,否则示例库或 SDK 容易被误用为生产运行时"
+
+anti_patterns:
+  - issue: "把教学示例或研究框架当作生产级 agent 平台"
+    consequence: "持久化、监控、权限、评估、部署和治理缺口会在真实业务中暴露"
+    evidence_cases:
+      - case_id: "061"
+        quote: "HN 讨论强调 Swarm 是 experimental educational framework，不应直接当生产框架。"
+      - case_id: "061"
+        quote: "HN 后续讨论认为很多人误用 Swarm，handoff/routine 需要更明确的生产约束。"
+      - case_id: "092"
+        quote: "多台机器 docker compose 出现 mysql 问题，部署复杂。"
+  - issue: "工具重试、代码执行或团队工具没有权限和幂等保护"
+    consequence: "agent 可能重复付款、发邮件、执行交易、运行未批准代码或调用不该暴露的团队工具"
+    evidence_cases:
+      - case_id: "016"
+        quote: "Tool re-execution on task retry has no idempotency guard，重试可能重复付款、发邮件或交易。"
+      - case_id: "063"
+        quote: "CodeExecutionToolkit can run model-produced Python code without an approval boundary。"
+      - case_id: "064"
+        quote: "Inner member agents have access to delegate_task_to_member Team-tool，导致幻觉式工具调用。"
+      - case_id: "089"
+        quote: "Proposal 要求 tool execution policy/audit layer，说明工具执行权限需要治理。"
+      - case_id: "090"
+        quote: "Self-hosted Studio requires unsafe-eval CSP，影响自托管安全策略。"
+  - issue: "长流程状态、interrupt、resume 和多工具历史语义不清"
+    consequence: "流程会循环、重复恢复、丢失 prior outputs 或在并行工具挂起时失败"
+    evidence_cases:
+      - case_id: "017"
+        quote: "用户提出 deterministic loop-breaking，因为 GroupChat/agent 编排可能陷入循环。"
+      - case_id: "049"
+        quote: "Interrupt() in a loop will cause extra resumes，循环中断恢复语义容易踩坑。"
+      - case_id: "049"
+        quote: "Resuming after interrupt doesn't reuse prior task outputs when interrupt is in subgraph。"
+      - case_id: "088"
+        quote: "ChatHistory 在一次消息多工具调用时 broken，工具调用历史处理会出错。"
+      - case_id: "090"
+        quote: "same-tool parallel suspends always fail on the second resume，并行工具挂起恢复会失败。"
+  - issue: "低估工具协议、MCP、provider 和安装环境的不稳定"
+    consequence: "开发者会卡在工具无法调用、模型协议 400、SyntaxError、Docker 或 memory 示例报错上"
+    evidence_cases:
+      - case_id: "063"
+        quote: "Failed to connect DLL MCP tool，MCP 工具连接会失败。"
+      - case_id: "089"
+        quote: "GoogleModelSettings cached_content 在 Vertex 上仍发送 system_instruction/tools 导致 400。"
+      - case_id: "091"
+        quote: "MCP tools 初始化日志 f-string 出现 unmatched '[' SyntaxError。"
+      - case_id: "092"
+        quote: "自定义添加的工具无法正确调用，工具扩展稳定性有问题。"
+      - case_id: "093"
+        quote: "tool use not success in ReActAgent，工具调用在 ReActAgent 中失败。"
+      - case_id: "093"
+        quote: "short_term_memory_example 报错 unexpected keyword argument exclude_mark。"
+
+edge_cases:
+  - case_id: "089"
+    name: "PydanticAI"
+    note: "它看起来更像 typed structured-output SDK,不是典型多 agent 框架; 但它面对的核心约束仍是开发者自定义工具、依赖注入、模型 provider 差异和工具执行审计,所以落在本簇。"
+
+when_to_recommend:
+  user_signals:
+    - "用户说 '我要构建 agent 框架/SDK/运行时'、'需要 multi-agent orchestration'"
+    - "用户提到 tools/function calling/MCP/plugin、state graph、handoff、team、role、message passing 或 workflow runtime"
+    - "用户关心 tracing、audit、policy、typed output、dependency injection、checkpoint、interrupt/resume"
+    - "用户要把自定义工具、模型 provider、memory、RAG、evals 和部署接入自己的应用"
+    - "用户是开发者/平台团队,愿意在代码里显式定义 agent、状态和工具"
+  task_signals:
+    - "任务产物是框架、SDK、orchestration layer、agent runtime 或开发者 API"
+    - "工具由用户动态接入,不需要固定业务工具清单"
+    - "需要管理多 agent 协作、工具调用、副作用、权限、状态和可观测性"
+    - "调用方式主要是 api_call 或应用内集成,不是终端用户 UI"
+    - "项目更关注抽象边界和可扩展性,而不是一个垂直业务成品"
+
+  quality_metadata:
+    version: "v1_draft"
+    source: "codex_inferred_from_db_2026_05"
+    known_issues:
+      - "Some signals derived from defining_constraints rather than raw user_complaints quotes"
+      - "Multiple judgment points may be packed in single signal lines (separated by /)"
+      - "Missing per-signal evidence_cases backtrace to specific case_id + complaint quote"
+    iteration_plan: "Update signals based on real user matching failures after meta-agent v1 deployment, not now"
+    next_review_trigger: "After 10-20 real user runs through meta-agent reveal matching mismatches"
+
+when_NOT_to_recommend:
+  - "用户要直接可用的内部知识库/低代码平台,优先考虑 P-06"
+  - "用户要本地代码协作助手,优先考虑 P-01"
+  - "用户要云端生成 app 或 PR 交付,优先考虑 P-02"
+  - "用户要客服、销售、招聘、地产等业务成品流程,优先考虑 P-04 或 P-12"
+  - "用户只是想体验早期 AutoGPT 式开放目标循环,优先考虑 P-10"
+  - quality_metadata:
+      version: "v1_draft"
+      known_issues:
+        - "Each redirect is a single-line string, lacks structured redirect_reason and evidence_cases subfields"
+        - "Redirect targets verified to exist in P-01 to P-13 but redirect logic not validated by real cases"
+      iteration_plan: "Restructure to {condition, redirect_to, redirect_reason, evidence_cases} schema when refactoring based on real user feedback"

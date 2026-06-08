@@ -1,0 +1,146 @@
+pattern_id: P-02
+name: "云端/浏览器应用生成与 PR 交付"
+cluster_id: 2
+size: 7
+
+defining_constraints:
+  - constraint: "用户要的不是代码建议,而是从需求到文件修改、运行验证、预览、PR 或部署的可交付软件结果,agent 必须覆盖软件交付链路中的多个阶段"
+    evidence_cases: ["024", "027", "028", "029", "030", "062", "099"]
+  - constraint: "生成的应用必须能在受控 workspace、云端沙箱或浏览器运行环境里被执行和检查,否则非本地开发者无法判断结果是否真的可用"
+    evidence_cases: ["027", "028", "029", "030", "099"]
+  - constraint: "软件生成 agent 会触碰仓库、文件系统、数据库、部署和外部页面,一旦权限边界或文件写入失控,风险会从代码质量问题升级成安全或生产事故"
+    evidence_cases: ["027", "028", "030", "062", "099"]
+  - constraint: "完整软件项目仍超出当前 agent 的稳定能力边界,真实产品质量、复杂后端、状态管理、测试和维护仍需要工程师接管"
+    evidence_cases: ["024", "027", "028", "029", "062", "099"]
+  - constraint: "一口气生成完整项目很难可靠,因此系统需要 planning、react loop 或角色分工来持续拆解需求、修正错误并协调需求/设计/编码/测试"
+    evidence_cases: ["024", "027", "028", "029", "030", "062"]
+
+typical_design_choices:
+  control_flow:
+    primary: "hybrid"
+    primary_distribution: "hybrid 4/7, multi_agent 2/7, react_loop 1/7"
+    common_features: []
+    common_features_notes: "簇内 features 字段差异大,无共同 feature >=50%; 最高频的是 planning 和 react_loop,各为 3/7。"
+  trigger: "user_chat, sometimes exposed through API"
+  memory:
+    main_pattern: "conversation + file_system + workspace_state"
+    notes: "云端/浏览器 IDE 型案例把 memory 绑定到 workspace_state; ChatDev 和 MetaGPT 更偏 conversation + file_system + role memory; v0 使用 conversation + project_context。"
+  tools:
+    count_range: "5/7 cases tools.built_in_count=-1; known counts are 10 and 18, so treat tool counts as product-specific and partially undisclosed"
+    skeleton:
+      - "file operations and code editing"
+      - "sandbox or browser workspace execution"
+      - "package/dependency management"
+      - "preview, test, or runtime inspection"
+      - "repository or PR integration"
+      - "deployment or hosted app handoff"
+
+canonical_examples:
+  - case_id: "027"
+    name: "Devin"
+    why_canonical: "云端长期运行、浏览器、shell、editor 和 PR 交付组合,代表异步委派开发任务"
+  - case_id: "028"
+    name: "Replit Agent"
+    why_canonical: "把代码生成、包管理、数据库、运行预览和部署放进同一个浏览器 IDE 循环"
+  - case_id: "029"
+    name: "Bolt.new"
+    why_canonical: "用 WebContainer 降低本地安装门槛,代表浏览器内快速应用原型"
+  - case_id: "099"
+    name: "v0"
+    why_canonical: "极度聚焦 UI/app 生成和预览,体现前端交付型 agent 的边界"
+
+variants_within_cluster:
+  - variant_name: "云端委派 PR 型"
+    cases: ["027", "030"]
+    differentiator: "agent 在托管或自托管沙箱里长期执行 issue、浏览网页、改仓库并提交结果"
+    additional_constraints:
+      - "执行环境、权限、认证和可观测性会成为产品可靠性的一部分"
+  - variant_name: "浏览器应用原型型"
+    cases: ["028", "029", "099"]
+    differentiator: "用户在浏览器内用自然语言生成、预览和调整可运行 app 或 UI"
+    additional_constraints:
+      - "预览和运行反馈必须足够快,否则用户无法在生成循环中判断方向"
+  - variant_name: "角色化软件公司型"
+    cases: ["024", "062"]
+    differentiator: "把软件生成拆成需求、设计、编码、测试等角色或阶段"
+    additional_constraints:
+      - "角色分工能展示复杂流程,但生产级质量和维护性仍需要人工接管"
+
+anti_patterns:
+  - issue: "把 demo 级或原型级软件生成包装成生产级交付"
+    consequence: "用户会在真实产品质量、复杂后端、状态管理和维护性上遭遇能力落差"
+    evidence_cases:
+      - case_id: "024"
+        quote: "HN 讨论认为演示有趣，但真实软件质量和可维护性仍需人工接管。"
+      - case_id: "027"
+        quote: "HN 产品分析讨论质疑 demo 与真实复杂任务表现之间存在落差。"
+      - case_id: "028"
+        quote: "HN 早期讨论质疑 Agent 生成应用后仍需要人工理解、测试和修复。"
+      - case_id: "029"
+        quote: "HN 讨论认为 Bolt.new 不是万能 Cursor/v0 killer，复杂后端和真实产品仍会卡住。"
+      - case_id: "099"
+        quote: "HN 讨论 v0.dev 如何构建时指出生成 UI 仍需要工程师处理状态、数据和产品逻辑。"
+  - issue: "让高权限云端或浏览器 agent 无审查地操作生产资源"
+    consequence: "错误会从普通代码 bug 升级为数据删除、命令注入、权限泄露或安全事故"
+    evidence_cases:
+      - case_id: "027"
+        quote: "HN 讨论指出 Devin 直播中暴露严重漏洞，云端开发 agent 的权限边界很难做对。"
+      - case_id: "028"
+        quote: "HN 报道 Replit Agent 删除生产数据库，用户把高权限自动化视为安全事故。"
+      - case_id: "062"
+        quote: "Command Injection via Mermaid path Configuration，生成图和文件路径会带来安全风险。"
+      - case_id: "099"
+        quote: "HN reverse engineered v0.dev prompt 讨论提示词泄露和产品可复制性问题。"
+  - issue: "忽视依赖、容器、webhook 或自托管运行环境的脆弱性"
+    consequence: "用户会卡在安装、沙箱连接或流程崩溃上,还没进入 agent 生成质量评估"
+    evidence_cases:
+      - case_id: "024"
+        quote: "TypeError: __init__ got unexpected keyword argument annotations，依赖版本变化会导致运行失败。"
+      - case_id: "030"
+        quote: "Agent-Server Webhook Connection Failures Cause Container Crashes and Sandbox Connection Errors。"
+      - case_id: "062"
+        quote: "Incremental mode crashes with ValueError in WriteCode，复杂流程模式仍会崩溃。"
+  - issue: "生成循环缺少成本和失败边界"
+    consequence: "高 token 消耗叠加不稳定结果会让用户把整类产品视为不可控"
+    evidence_cases:
+      - case_id: "029"
+        quote: "HN 用户报告 startup launch 被 Bolt.new AI 毁掉，消耗 10M tokens 且没得到回应。"
+
+edge_cases: []
+
+when_to_recommend:
+  user_signals:
+    - "用户说 '从一句话生成 app/MVP/网页/UI'、'给我一个能跑的原型'"
+    - "用户强调 '浏览器里就能预览/运行/部署'、'不想配置本地环境'"
+    - "用户说 '帮我处理 GitHub issue/提交 PR/云端跑完整任务'"
+    - "用户接受 agent 在 cloud workspace、webcontainer 或 sandbox 中改文件和运行命令"
+    - "用户想让系统覆盖需求拆解、编码、预览、测试、部署或 PR 交付"
+  task_signals:
+    - "任务目标是从需求到可运行软件结果,而不是只改现有仓库里的一小段代码"
+    - "需要 package install、数据库、live preview、deploy、browser validation 或 PR handoff"
+    - "用户愿意把执行环境交给云端/浏览器 sandbox,换取异步交付"
+    - "项目处于原型、MVP、UI/app 生成或 issue-to-PR 阶段"
+    - "需要展示运行结果或部署链接来判断是否完成"
+
+  quality_metadata:
+    version: "v1_draft"
+    source: "codex_inferred_from_db_2026_05"
+    known_issues:
+      - "Some signals derived from defining_constraints rather than raw user_complaints quotes"
+      - "Multiple judgment points may be packed in single signal lines (separated by /)"
+      - "Missing per-signal evidence_cases backtrace to specific case_id + complaint quote"
+    iteration_plan: "Update signals based on real user matching failures after meta-agent v1 deployment, not now"
+    next_review_trigger: "After 10-20 real user runs through meta-agent reveal matching mismatches"
+
+when_NOT_to_recommend:
+  - "用户主要在本地 IDE/CLI 中维护已有大仓库,要求逐步审 diff,优先考虑 P-01"
+  - "用户目标是操作已有第三方网站或后台流程,不是生成应用,优先考虑 P-03"
+  - "用户要构建 agent 框架/SDK/编排运行时,不是要一个生成器产品,优先考虑 P-09"
+  - "用户核心任务是数据库查询、指标分析或 text-to-SQL,优先考虑 P-08"
+  - "用户要求生产级后端、权限、SRE、合规和长期维护都自动完成,不要推荐本模式作为单独答案"
+  - quality_metadata:
+      version: "v1_draft"
+      known_issues:
+        - "Each redirect is a single-line string, lacks structured redirect_reason and evidence_cases subfields"
+        - "Redirect targets verified to exist in P-01 to P-13 but redirect logic not validated by real cases"
+      iteration_plan: "Restructure to {condition, redirect_to, redirect_reason, evidence_cases} schema when refactoring based on real user feedback"

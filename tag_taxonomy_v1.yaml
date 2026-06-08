@@ -1,0 +1,1172 @@
+---
+canonical_tags:
+- name: reliability
+  description: agent 在真实任务、真实环境或长流程中稳定完成工作的约束。
+  merged_from:
+  - agent_orchestration
+  - agent_os
+  - analytics
+  - answer_synthesis
+  - backward_compatibility
+  - chinese_locale
+  - cloud_ai
+  - commercial_use
+  - component_graph
+  - composability
+  - concept_complexity
+  - config_driven
+  - connectors
+  - customization
+  - customization_limit
+  - deliverable_oriented
+  - diff_application
+  - document_store
+  - documentation_need
+  - engineering_quality
+  - enrichment
+  - era_2023
+  - evals
+  - evaluation
+  - explainability
+  - extraction
+  - guardrails
+  - high_stakes
+  - human_feedback
+  - hybrid_product
+  - infra_product
+  - interaction_limit
+  - job_matching
+  - legacy_system
+  - lightweight_architecture
+  - marketplace
+  - mode_selection
+  - mode_separation
+  - modular_architecture
+  - multi_channel
+  - multi_channel_publish
+  - multi_trigger
+  - open_ended_task
+  - patch_reliability
+  - perspective_coverage
+  - platform_complexity
+  - platform_distribution
+  - plugin_ecosystem
+  - plugin_ux
+  - plugin_versioning
+  - plugins
+  - reconciliation
+  - reflection
+  - reliability
+  - repo_search
+  - reproducibility
+  - runtime_abstraction
+  - scenario_planning
+  - scheduler
+  - scheduling
+  - sdk
+  - self_correction
+  - sms
+  - state_machine
+  - technical_accuracy
+  - value_proof
+  - vector_db
+  occurrence_after_merge: 129
+- name: scope_limit
+  description: 产品或 agent 明确不能覆盖的任务边界、责任边界或适用范围。
+  merged_from:
+  - scope_limit
+  occurrence_after_merge: 47
+- name: existing_workflow
+  description: agent 必须嵌入用户已有工作流、工具面或协作习惯。
+  merged_from:
+  - developer_workflow
+  - existing_project
+  - existing_workflow
+  - gui
+  - idempotency
+  - integrated_workspace
+  - notebook_workflow
+  - page_editing
+  - recruiting_workflow
+  - scoped_tools
+  - team_wiki
+  - training_required
+  - workspace_context
+  - workspace_state
+  occurrence_after_merge: 31
+- name: workflow
+  description: 任务需要流程化、多步骤或状态化执行，而不是一次性回答。
+  merged_from:
+  - agent_workflow
+  - approval_workflow
+  - backoffice_workflow
+  - cross_app_workflow
+  - event_driven
+  - leasing_workflow
+  - meeting_workflow
+  - not_workflow_automation
+  - pipeline
+  - python_workflow
+  - scheduled_task
+  - scheduled_workflow
+  - workflow
+  - workflow_blocks
+  - workflow_limit
+  - workflow_state
+  occurrence_after_merge: 29
+- name: developer_framework
+  description: 面向开发者搭建 agent 的框架、SDK 或研究工具约束。
+  merged_from:
+  - developer_api
+  - developer_framework
+  - educational_framework
+  - enterprise_sdk
+  - general_agent
+  - minimal_framework
+  - not_general_agent
+  - not_workflow_agent
+  - proactive_agent
+  - production_agent
+  - prototype_tooling
+  - python_framework
+  - react_agent
+  - research_framework
+  - research_tooling
+  - typescript_framework
+  occurrence_after_merge: 27
+- name: ux_friction
+  description: 用户在配置、使用、理解反馈或操作流程中遇到的体验摩擦。
+  merged_from:
+  - ux_friction
+  occurrence_after_merge: 27
+- name: human_review
+  description: 输出或动作需要人类复核、编辑、判断或接管后才能安全采用。
+  merged_from:
+  - document_review
+  - human_review
+  occurrence_after_merge: 25
+- name: safety
+  description: 广义安全风险，包括误伤用户、合规风险、敏感场景风险和不可接受行为。
+  merged_from:
+  - compliance_risk
+  - consumer_safety
+  - copyright_risk
+  - hallucination_risk
+  - misuse_risk
+  - safety
+  occurrence_after_merge: 25
+- name: user_group
+  description: 目标用户特征、技能水平、组织角色或采用偏好造成的约束。
+  merged_from:
+  - broad_user_group
+  - chinese_user
+  - consumer_expectation
+  - consumer_product
+  - consumer_scale
+  - developer_search
+  - founder_workflow
+  - knowledge_work
+  - non_developer
+  - user_expectation
+  - user_group
+  occurrence_after_merge: 25
+- name: action_safety
+  description: 会产生真实副作用的动作、编辑、部署、付款、数据库操作等需要安全边界。
+  merged_from:
+  - action_safety
+  - approval_boundary
+  - business_side_effects
+  - calendar_risk
+  - crm_risk
+  - deployment_risk
+  - edit_safety
+  - local_side_effects
+  - outreach_risk
+  - payment_risk
+  - production_risk
+  - retry_risk
+  - tool_execution
+  - tool_safety
+  occurrence_after_merge: 22
+- name: data_analysis
+  description: 自然语言数据分析、图表、统计、notebook 和可复现分析相关约束。
+  merged_from:
+  - analyst_workflow
+  - chart_generation
+  - charting
+  - data_analysis
+  - data_apps
+  - data_cleaning
+  - data_extraction
+  - data_framework
+  - enterprise_data
+  - error_correction
+  - executable_reasoning
+  - execution_feedback
+  - interpretability
+  - statistical_correctness
+  - statistics_judgment
+  - table_workflow
+  occurrence_after_merge: 21
+- name: structured_output
+  description: 表格、JSON、文件、score、variants 或可机读输出约束。
+  merged_from:
+  - controlled_output
+  - file_output
+  - page_generation
+  - report_generation
+  - structured_actions
+  - structured_data
+  - structured_extraction
+  - structured_output
+  - summary_generation
+  - typed_outputs
+  - variant_generation
+  - variants
+  occurrence_after_merge: 21
+- name: high_stakes_domain
+  description: 医疗、招聘、财务等高风险垂直领域中的责任、安全和信号质量约束。
+  merged_from:
+  - accounting_workflow
+  - ai_interview
+  - bias_risk
+  - candidate_assessment
+  - candidate_experience
+  - candidate_profile
+  - care_team
+  - clinical_reasoning
+  - clinical_responsibility
+  - clinical_safety
+  - financial_analysis
+  - financial_control
+  - financial_model
+  - financial_planning
+  - healthcare
+  - healthcare_workflow
+  - hiring
+  - hiring_decision
+  - hiring_workflow
+  - medical_risk
+  - medical_workflow
+  - non_diagnostic
+  - startup_finance
+  occurrence_after_merge: 20
+- name: cost_pressure
+  description: 模型调用、订阅、seat、额度或运行成本对采用和使用深度的压力。
+  merged_from:
+  - access_limit
+  - cost_pressure
+  - generation_cost
+  - outcome_pricing
+  - pricing_risk
+  - pricing_uncertainty
+  - roi_pressure
+  - seat_pricing
+  - smb_budget
+  - subscription_friction
+  - token_usage
+  - usage_limits
+  occurrence_after_merge: 19
+- name: customer_support
+  description: 客服、支持、ticket、联络中心和客户请求处理相关约束。
+  merged_from:
+  - agent_assist
+  - b2b_support
+  - contact_center
+  - customer_support
+  - customer_timeline
+  - ecommerce_support
+  - edge_cases
+  - qa
+  - routing
+  - support_operations
+  - ticket_history
+  - ticketing_system
+  - triage
+  occurrence_after_merge: 19
+- name: context_management
+  description: agent 需要管理上下文窗口、项目状态、长期上下文或多轮连续性。
+  merged_from:
+  - codebase_scale
+  - context_limited
+  - context_management
+  - context_window
+  - input_limited
+  - long_context
+  - multi_file_editing
+  - project_rules
+  - team_conventions
+  occurrence_after_merge: 18
+- name: permission_boundary
+  description: 权限确认、身份边界、工具访问边界和高风险能力隔离。
+  merged_from:
+  - identity_management
+  - permission_boundary
+  - permission_gate
+  - permission_management
+  - permission_model
+  - team_permissions
+  - tool_permissions
+  occurrence_after_merge: 18
+- name: research
+  description: 研究、论文、证据、资料综述和知识检索相关约束。
+  merged_from:
+  - article_generation
+  - export_friction
+  - knowledge_export
+  - literature_management
+  - literature_review
+  - literature_search
+  - long_form_article
+  - long_form_report
+  - paper_reading
+  - paper_table
+  - pdf_grounding
+  - research
+  - research_quality
+  - research_workflow
+  - systematic_review
+  occurrence_after_merge: 18
+- name: workflow_reliability
+  description: 流程恢复、中断、幂等、状态一致性和长流程运行可靠性。
+  merged_from:
+  - async_complexity
+  - async_state
+  - checkpointing
+  - exception_handling
+  - interrupt
+  - long_running_task
+  - node_failure
+  - state_consistency
+  - state_management
+  - subgraph
+  - validation
+  - verification_loop
+  - workflow_reliability
+  occurrence_after_merge: 18
+- name: domain_context
+  description: agent 依赖特定业务/工具上下文，如 schema、calendar、IDE、ERP、文档或临床上下文。
+  merged_from:
+  - calendar_context
+  - campaign_state
+  - clinical_context
+  - crm_context
+  - customer_context
+  - document_context
+  - domain_context
+  - ehr_context
+  - erp_context
+  - file_context
+  - ide_context
+  - notebook_context
+  - patient_context
+  - schema_context
+  occurrence_after_merge: 17
+- name: autonomous_loop
+  description: 目标驱动自治循环、任务队列、自我推进和空转控制相关约束。
+  merged_from:
+  - autonomous_agent
+  - autonomous_loop
+  - autonomy_demo
+  - autonomy_risk
+  - early_agent
+  - goal_constraints
+  - loop_control
+  - task_queue
+  - termination
+  occurrence_after_merge: 16
+- name: professional_review
+  description: 法律、医疗、财务、研究等专业场景需要专家最终判断。
+  merged_from:
+  - liability
+  - professional_decision
+  - professional_review
+  - professional_support
+  - professional_tool
+  - professional_tooling
+  - professional_workflow
+  occurrence_after_merge: 16
+- name: differentiation
+  description: 产品需要和通用模型、传统工具或竞争对手区分开的定位约束。
+  merged_from:
+  - competition
+  - differentiation
+  - marketing_claims
+  - positioning
+  - product_moat
+  occurrence_after_merge: 15
+- name: legal_domain
+  description: 法律、合同、条款、法务数据库和法律责任相关约束。
+  merged_from:
+  - contract_review
+  - contract_risk
+  - contract_workflow
+  - legal_database
+  - legal_disclosure
+  - legal_domain
+  - legal_guardrails
+  - legal_reasoning
+  - legal_retrieval
+  - legal_risk
+  - legal_workflow
+  - word_integration
+  occurrence_after_merge: 15
+- name: retrieval_quality
+  description: 检索召回、来源覆盖、排序和检索模块稳定性约束。
+  merged_from:
+  - freshness
+  - retrieval_quality
+  - retrieval_required
+  - source_coverage
+  - source_filtering
+  - source_quality
+  - source_ranking
+  - source_reader
+  - source_synthesis
+  occurrence_after_merge: 15
+- name: sales_workflow
+  description: 销售线索、SDR、外联、ICP、邮件序列和销售自动化约束。
+  merged_from:
+  - digital_worker
+  - email_outreach
+  - email_sequence
+  - gtm_workflow
+  - icp_definition
+  - lead_generation
+  - lead_history
+  - lead_nurturing
+  - lead_research
+  - outreach_quality
+  - personalization
+  - personalization_quality
+  - qualification
+  - sales_automation
+  - sales_workflow
+  - scheduled_outreach
+  - spam_risk
+  occurrence_after_merge: 15
+- name: action_integration
+  description: agent 必须调用外部系统、更新记录、触发业务动作或产生非文本结果。
+  merged_from:
+  - action_integration
+  - no_external_actions
+  - task_handoff
+  - ticket_update
+  - workflow_integration
+  occurrence_after_merge: 14
+- name: citations
+  description: 引用、来源追踪、citation quality 和可回溯证据相关约束。
+  merged_from:
+  - citation_network
+  - citation_quality
+  - citations
+  - paper_collection
+  - source_traceability
+  occurrence_after_merge: 14
+- name: memory_management
+  description: 长期记忆、短期记忆、向量记忆、profile 和记忆连续性约束。
+  merged_from:
+  - character_memory
+  - conversation_memory
+  - long_term_memory
+  - memory
+  - memory_bank
+  - memory_failure
+  - memory_limited
+  - short_term_memory
+  - story_memory
+  - training_memory
+  - vector_memory
+  occurrence_after_merge: 14
+- name: multi_agent
+  description: 多个 agent、角色、消息或团队协作带来的编排约束。
+  merged_from:
+  - message_passing
+  - multi_agent
+  - society_simulation
+  - sub_agents
+  - team_agents
+  occurrence_after_merge: 14
+- name: product_maturity
+  description: 产品成熟度、生态持续性、demo 到生产落差或历史遗留状态约束。
+  merged_from:
+  - consumer_retention
+  - product_maturity
+  - product_scope
+  - value_uncertainty
+  occurrence_after_merge: 14
+- name: security
+  description: 注入、RCE、工具暴露、CSP、设备安全和企业安全工程约束。
+  merged_from:
+  - command_injection
+  - csp
+  - device_security
+  - enterprise_security
+  - memory_poisoning
+  - prompt_injection
+  - rce_risk
+  - security
+  - sql_injection
+  - tool_governance
+  occurrence_after_merge: 14
+- name: browser_reliability
+  description: 动态页面、selector 脆弱、浏览器边缘控件和网站变化造成的不稳定。
+  merged_from:
+  - action_failure
+  - action_feedback
+  - browser_edge_cases
+  - browser_reliability
+  - dynamic_ui
+  - file_upload
+  - selector_fragility
+  - timeout
+  - ui_state
+  occurrence_after_merge: 13
+- name: domain_knowledge
+  description: agent 依赖垂直领域、品牌、组织知识或行业语境。
+  merged_from:
+  - brand_context
+  - brand_knowledge
+  - brand_voice
+  - domain_knowledge
+  - knowledge_grounding
+  - property_management
+  - real_estate
+  - source_authority
+  - vertical_domain
+  occurrence_after_merge: 13
+- name: handoff
+  description: agent 必须升级给人工、用户接管或其他系统处理的边界。
+  merged_from:
+  - failure_recovery
+  - handoff
+  - human_takeover
+  occurrence_after_merge: 13
+- name: installation_friction
+  description: 安装、依赖、Docker、驱动、包管理或环境配置造成的采用阻碍。
+  merged_from:
+  - api_stability
+  - dependency_management
+  - deployment
+  - docker
+  - installation_friction
+  - setup_cost
+  occurrence_after_merge: 13
+- name: text_to_sql
+  description: 自然语言到 SQL、schema grounding、SQL 正确性和执行约束。
+  merged_from:
+  - business_metrics
+  - metric_definitions
+  - query_generation
+  - schema_awareness
+  - schema_grounding
+  - schema_literacy
+  - semantic_layer
+  - sql_correctness
+  - sql_execution
+  - text_to_sql
+  occurrence_after_merge: 13
+- name: user_trust
+  description: 用户信任、期望管理、可控性和长期关系连续性约束。
+  merged_from:
+  - consumer_trust
+  - expectation_management
+  - trust
+  - trust_layer
+  - user_trust
+  occurrence_after_merge: 13
+- name: voice_agent
+  description: 语音输入输出、实时语音、语音客服和语音交互延迟约束。
+  merged_from:
+  - latency_critical
+  - latency_expectation
+  - real_time_assist
+  - real_time_voice
+  - voice_agent
+  - voice_interface
+  occurrence_after_merge: 13
+- name: browser_automation
+  description: 网页、浏览器或云端浏览器中点击、输入、导航和提取的自动化约束。
+  merged_from:
+  - browser_assistant
+  - browser_automation
+  - browser_ui
+  - browser_validation
+  - playwright
+  - real_world_task
+  - web_inspection
+  - web_search
+  occurrence_after_merge: 12
+- name: content_quality
+  description: 文本、创意或营销内容的原创性、语气、连贯性和质量稳定性约束。
+  merged_from:
+  - author_control
+  - coherence
+  - content_quality
+  - content_tooling
+  - creative_control
+  - originality_risk
+  - quality_variance
+  - tone_control
+  occurrence_after_merge: 12
+- name: enterprise_deployment
+  description: 收敛后的检索标签：enterprise_deployment 相关约束。
+  merged_from:
+  - b2b_enterprise
+  - enterprise_adoption
+  - enterprise_deployment
+  - enterprise_internal_tools
+  - enterprise_platform
+  - enterprise_procurement
+  occurrence_after_merge: 12
+- name: observability
+  description: 调试、trace、日志、状态反馈、执行可见性和失败定位约束。
+  merged_from:
+  - audit_trail
+  - debugging
+  - observability
+  - tracing
+  occurrence_after_merge: 12
+- name: tool_surface
+  description: 工具数量、工具边界、工具注册表和能力表面设计约束。
+  merged_from:
+  - extensibility_limited
+  - tool_breadth
+  - tool_limited
+  - tool_surface
+  occurrence_after_merge: 12
+- name: workflow_builder
+  description: 可视化 workflow、低代码节点、插件参数和流程搭建体验。
+  merged_from:
+  - app_builder
+  - bot_builder
+  - visual_workflow
+  - workflow_builder
+  occurrence_after_merge: 12
+- name: business_continuity
+  description: 收购、停运、组织调整、独立路线中断或供应链导致的持续性约束。
+  merged_from:
+  - acquired_product
+  - business_continuity
+  - migration_cost
+  - organizational_constraint
+  - platform_control
+  - platform_risk
+  - vendor_lock_in
+  - workspace_binding
+  occurrence_after_merge: 11
+- name: capability_gap
+  description: 产品承诺、demo 或用户期待与真实复杂任务能力之间的落差。
+  merged_from:
+  - capability_gap
+  - production_gap
+  - research_gap
+  occurrence_after_merge: 11
+- name: framework_boundary
+  description: 框架只提供抽象和运行机制，业务流程、安全和部署仍由用户承担。
+  merged_from:
+  - developer_responsibility
+  - framework_boundary
+  - framework_evolution
+  - platform_team
+  occurrence_after_merge: 11
+- name: visual_grounding
+  description: 截图、视觉状态、camera、vision 和 UI grounding 相关约束。
+  merged_from:
+  - camera_input
+  - multimodal_input
+  - screenshot_feedback
+  - vision
+  - visual_grounding
+  occurrence_after_merge: 11
+- name: workflow_design
+  description: 业务流程、工作流图、状态、节点、边和流程设计责任。
+  merged_from:
+  - business_process
+  - determinism
+  - human_design
+  - statefulness
+  - workflow_control
+  - workflow_design
+  occurrence_after_merge: 11
+- name: browser_infra
+  description: CDP、Selenium、headless、session、云端浏览器等底层浏览器基础设施约束。
+  merged_from:
+  - browser_infra
+  - browser_runtime
+  - browser_state
+  - cdp_instability
+  - headless_browser
+  - hosted_browser
+  - selenium
+  - session_api
+  occurrence_after_merge: 10
+- name: code_generation
+  description: 生成、执行、修改或解释代码时的正确性、安全性和反馈闭环约束。
+  merged_from:
+  - code_execution
+  - code_generation
+  - code_integration
+  - no_code_execution
+  occurrence_after_merge: 10
+- name: extensibility
+  description: 需要通过插件、工具、provider、连接器或配置扩展能力。
+  merged_from:
+  - extensibility
+  occurrence_after_merge: 10
+- name: game_agent
+  description: 游戏、NPC、XR、game_state、引擎 SDK 和互动叙事相关约束。
+  merged_from:
+  - character_brain
+  - game_agent
+  - game_design
+  - game_engine
+  - game_experience
+  - game_state
+  - interactive_story
+  - npc_actions
+  - npc_agent
+  - open_world
+  occurrence_after_merge: 10
+- name: integration_friction
+  description: 与外部系统、团队权限、数据库、应用或组织流程集成的摩擦。
+  merged_from:
+  - app_integrations
+  - enterprise_integrations
+  - integration_friction
+  - platform_integration
+  - team_collaboration
+  occurrence_after_merge: 10
+- name: architecture_uncertainty
+  description: 公开资料不足，底层 prompt、工具、记忆或模型路由无法高置信度验证。
+  merged_from:
+  - architecture_uncertainty
+  - low_evidence
+  - memory_unknown
+  occurrence_after_merge: 9
+- name: data_governance
+  description: 数据权限、指标口径、审计、语义层和组织级治理约束。
+  merged_from:
+  - content_governance
+  - data_governance
+  - data_safety
+  - data_schema
+  occurrence_after_merge: 9
+- name: data_quality
+  description: CRM、ERP、会计、线索、第三方数据或源数据质量对结果的约束。
+  merged_from:
+  - accounting_data
+  - crm_data_quality
+  - data_quality
+  - lead_quality
+  - signal_quality
+  - third_party_data
+  occurrence_after_merge: 9
+- name: database_integration
+  description: 数据库连接、驱动、查询执行、ERP/PMS/accounting sync 等接入约束。
+  merged_from:
+  - accounting_sync
+  - database_connection
+  - database_dependency
+  - database_safety
+  - database_ui
+  - erp_integration
+  - pms_sync
+  occurrence_after_merge: 9
+- name: fact_checking
+  description: 需要事实核查、来源复核或防止引用与结论错配。
+  merged_from:
+  - fact_checking
+  - factuality
+  - user_review
+  occurrence_after_merge: 9
+- name: knowledge_quality
+  description: 知识库、训练资料、意图分类、支持内容和内部知识治理质量约束。
+  merged_from:
+  - intent_classification
+  - knowledge_base
+  - knowledge_quality
+  - training_data
+  occurrence_after_merge: 9
+- name: mcp
+  description: MCP server、MCP toolkit、工具发现和 MCP 通信稳定性约束。
+  merged_from:
+  - mcp
+  occurrence_after_merge: 9
+- name: tool_calling
+  description: 工具调用、function calling、代码执行器和工具协议相关约束。
+  merged_from:
+  - function_calling
+  - tool_calling
+  - tool_marketplace
+  - tool_policy
+  occurrence_after_merge: 9
+- name: creative_workflow
+  description: 小说、音乐、游戏、角色或其他创意生成流程中的控制与迭代约束。
+  merged_from:
+  - audio_output
+  - chat_history
+  - close_history
+  - content_reuse
+  - creative_agent
+  - creative_assistant
+  - creative_generation
+  - creative_iteration
+  - creative_workflow
+  - music_generation
+  - prompt_to_audio
+  - style_control
+  - versioning
+  occurrence_after_merge: 8
+- name: crm_integration
+  description: CRM、ATS、PMS 或客户/线索系统同步和记录更新相关约束。
+  merged_from:
+  - ats_integration
+  - crm_enrichment
+  - crm_integration
+  occurrence_after_merge: 8
+- name: deployment_complexity
+  description: 部署、自托管、外部依赖、运行环境和模型服务化复杂度约束。
+  merged_from:
+  - deployment_variance
+  - external_dependency
+  - infra_complexity
+  - model_serving
+  - service_shutdown
+  occurrence_after_merge: 8
+- name: evidence_quality
+  description: 资料来源、泄露 prompt、低证据公开信息或可验证性本身的约束。
+  merged_from:
+  - evidence_quality
+  - prompt_leak
+  - proprietary_system
+  occurrence_after_merge: 8
+- name: frontend_workflow
+  description: 前端/UI/app 原型、预览、React/Next/WebContainer 等界面生成工作流约束。
+  merged_from:
+  - backend_complexity
+  - browser_ide
+  - design_iteration
+  - frontend_workflow
+  - live_preview
+  - product_logic
+  - prototype_workflow
+  - react_ecosystem
+  - ui_generation
+  - webcontainer
+  occurrence_after_merge: 8
+- name: human_in_the_loop
+  description: 执行过程中需要用户批准、确认、中断或参与，而非仅事后复核。
+  merged_from:
+  - human_in_the_loop
+  occurrence_after_merge: 8
+- name: low_code
+  description: 低代码、bot builder、可视化搭建和非工程用户配置相关约束。
+  merged_from:
+  - low_code
+  - no_low_code
+  occurrence_after_merge: 8
+- name: marketing_workflow
+  description: 营销、GTM、campaign、文案变体和投放效果相关约束。
+  merged_from:
+  - ab_testing
+  - campaign_context
+  - decision_support
+  - marketing_strategy
+  - marketing_workflow
+  - performance_prediction
+  - seo
+  occurrence_after_merge: 8
+- name: model_limit
+  description: 模型能力、视觉理解、上下文理解或 provider 模型限制。
+  merged_from:
+  - model_choice
+  - model_limit
+  - qwen_models
+  occurrence_after_merge: 8
+- name: onboarding
+  description: 上线、初始配置、团队培训、流程清理和首次使用学习成本。
+  merged_from:
+  - onboarding
+  occurrence_after_merge: 8
+- name: open_source
+  description: 开源项目、自托管、源码可审查和社区维护相关约束。
+  merged_from:
+  - open_source
+  occurrence_after_merge: 8
+- name: research_system
+  description: 收敛后的检索标签：research_system 相关约束。
+  merged_from:
+  - research_demo
+  - research_prototype
+  - research_system
+  occurrence_after_merge: 8
+- name: software_engineering
+  description: 软件工程、仓库、issue、PR、git、代码库和工程质量相关约束。
+  merged_from:
+  - code_quality
+  - code_reasoning
+  - codebase_context
+  - codebase_index
+  - full_stack_app
+  - github_workflow
+  - issue_workflow
+  - software_engineering
+  - software_generation
+  occurrence_after_merge: 8
+- name: tool_failure
+  description: 工具调用失败、工具识别失败、工具幻觉和外部工具不稳定。
+  merged_from:
+  - hallucinated_tool_call
+  - tool_failure
+  - tool_nodes
+  - tool_trust
+  occurrence_after_merge: 8
+- name: user_defined_tools
+  description: 用户自定义工具、函数、pipeline 或 memory 由使用方提供。
+  merged_from:
+  - user_defined_memory
+  - user_defined_pipeline
+  - user_defined_tools
+  occurrence_after_merge: 8
+- name: companionship
+  description: 陪伴、情感关系、支持性对话和长期人格关系相关约束。
+  merged_from:
+  - companionship
+  - empathetic_dialogue
+  - mental_health
+  - relationship_continuity
+  - relationship_dependency
+  occurrence_after_merge: 7
+- name: provider_variance
+  description: 模型供应商、工具协议、API、缓存和运行时兼容性差异。
+  merged_from:
+  - compatibility
+  - model_agnostic
+  - model_settings
+  - provider_variance
+  occurrence_after_merge: 7
+- name: rag
+  description: RAG、向量库、检索增强生成和知识库问答相关约束。
+  merged_from:
+  - rag
+  occurrence_after_merge: 7
+- name: react_loop
+  description: 观察-思考-行动循环、逐步反馈和环境驱动调整约束。
+  merged_from:
+  - action_engine
+  - action_model
+  - react_loop
+  - world_model
+  occurrence_after_merge: 7
+- name: sandbox_execution
+  description: 收敛后的检索标签：sandbox_execution 相关约束。
+  merged_from:
+  - container_runtime
+  - sandbox_execution
+  occurrence_after_merge: 7
+- name: search_grounding
+  description: 搜索问答必须基于网页、论文或来源证据进行 grounded answer。
+  merged_from:
+  - consensus_meter
+  - evidence_synthesis
+  - scientific_evidence
+  - search_grounding
+  - search_product
+  occurrence_after_merge: 7
+- name: task_decomposition
+  description: 任务拆分、子任务、任务跟踪和多步任务组织约束。
+  merged_from:
+  - multi_step_task
+  - task_decomposition
+  - task_extraction
+  - task_tracking
+  occurrence_after_merge: 7
+- name: anti_automation
+  description: 验证码、登录、反爬、Cloudflare、账户风控等阻碍网页自动化的约束。
+  merged_from:
+  - account_risk
+  - anti_automation
+  - captcha
+  - cloudflare
+  - login_barrier
+  - login_risk
+  occurrence_after_merge: 6
+- name: auditability
+  description: 执行过程、结果、财务/法律/工具动作需要可审计、可追踪或可证明。
+  merged_from:
+  - audit_responsibility
+  - auditability
+  occurrence_after_merge: 6
+- name: no_api_workflow
+  description: 目标系统缺少稳定 API，只能通过网页、GUI 或人工界面操作。
+  merged_from:
+  - no_api
+  - third_party_apps
+  occurrence_after_merge: 6
+- name: planning_required
+  description: 复杂任务需要先规划、拆解、排序或生成执行路线。
+  merged_from:
+  - planner
+  - planning_required
+  occurrence_after_merge: 6
+- name: roleplay
+  description: persona、角色扮演、角色记忆和虚拟形象相关约束。
+  merged_from:
+  - avatar
+  - creator_tools
+  - persona
+  - persona_consistency
+  - roleplay
+  occurrence_after_merge: 6
+- name: self_hosting
+  description: 自托管、本地模型、本地部署和用户自管基础设施约束。
+  merged_from:
+  - local_model
+  - self_hosting
+  occurrence_after_merge: 6
+- name: tool_integration
+  description: 接入工具服务器、toolkit、自定义工具和外部工具生态约束。
+  merged_from:
+  - mcp_toolkit
+  - tool_integration
+  - tool_server
+  - toolkits
+  occurrence_after_merge: 6
+- name: writing_workflow
+  description: 写作者、编辑器、小说、文档和 inline writing 工作流约束。
+  merged_from:
+  - creative_writing
+  - document_editing
+  - editor_context
+  - fiction
+  - inline_generation
+  - long_form_writing
+  - story_context
+  - writing_tool
+  - writing_workflow
+  occurrence_after_merge: 6
+- name: brand_risk
+  description: 收敛后的检索标签：brand_risk 相关约束。
+  merged_from:
+  - brand_risk
+  occurrence_after_merge: 5
+- name: chinese_ecosystem
+  description: 中文模型、中文工具链、中文用户或中文本地化环境约束。
+  merged_from:
+  - chinese_ecosystem
+  occurrence_after_merge: 5
+- name: gui_automation
+  description: 桌面、移动端、屏幕状态和 GUI 操作自动化约束。
+  merged_from:
+  - adb
+  - computer_use
+  - device_management
+  - gui_automation
+  - mobile_control
+  - screen_state
+  - ui_grounding
+  occurrence_after_merge: 5
+- name: ide_workflow
+  description: IDE、编辑器、补全、项目文件和开发者本地编辑体验约束。
+  merged_from:
+  - autocomplete
+  - developer_productivity
+  - developer_tool
+  - hotkey_workflow
+  - ide_workflow
+  occurrence_after_merge: 5
+- name: cli_workflow
+  description: 终端/命令行/git 本地工作流优先的用户偏好和工具边界。
+  merged_from:
+  - cli_preference
+  - git_workflow
+  - local_runtime
+  - no_ide_ui
+  occurrence_after_merge: 4
+- name: file_safety
+  description: 文件系统、路径穿越、生成文件、上传下载和本地文件边界安全。
+  merged_from:
+  - file_safety
+  - file_system
+  - generated_artifacts
+  - path_traversal
+  occurrence_after_merge: 4
+- name: hardware_agent
+  description: 专用硬件、可穿戴设备和设备级 AI 助理约束。
+  merged_from:
+  - hardware_agent
+  - hardware_ecosystem
+  - hardware_risk
+  - wearable
+  occurrence_after_merge: 4
+- name: moderation
+  description: 内容审核、未成年人安全、骚扰、角色扮演边界和创作自由冲突。
+  merged_from:
+  - content_moderation
+  - creative_freedom
+  - harassment_risk
+  - minor_safety
+  - moderation
+  occurrence_after_merge: 4
+- name: privacy_risk
+  description: 隐私、同意、敏感数据、工作区数据和社交可接受性约束。
+  merged_from:
+  - consent
+  - data_privacy
+  - privacy_risk
+  - social_acceptability
+  - workspace_security
+  occurrence_after_merge: 4
+- name: role_decomposition
+  description: 角色分工、虚拟软件公司、阶段化协作和 SOP 化任务拆解。
+  merged_from:
+  - phased_workflow
+  - role_decomposition
+  - software_company
+  - sop
+  occurrence_after_merge: 4
+- name: cloud_workspace
+  description: 云端开发环境、远程工作区或异步委派式任务执行约束。
+  merged_from:
+  - async_workflow
+  - cloud_workspace
+  - delegated_work
+  occurrence_after_merge: 3
+- name: personal_memory
+  description: 个人长期记忆、常开捕获、会议记录和个人数据所有权约束。
+  merged_from:
+  - always_on_capture
+  - audio_capture
+  - data_ownership
+  - personal_memory
+  - transcription
+  - vendor_trust
+  occurrence_after_merge: 3
+metadata:
+  source_file: agents_constraints_full_100.yaml
+  old_unique_tags: 725
+  old_singleton_tags: 440
+  deleted_tags: 2
+  canonical_tag_count: 105
+  min_occurrence_after_merge: 3
+  high_frequency_tags_preserved:
+  - context_management
+  - cost_pressure
+  - customer_support
+  - developer_framework
+  - existing_workflow
+  - extensibility
+  - framework_boundary
+  - handoff
+  - human_review
+  - multi_agent
+  - product_maturity
+  - professional_review
+  - reliability
+  - research
+  - safety
+  - scope_limit
+  - user_group
+  - ux_friction
+  - workflow

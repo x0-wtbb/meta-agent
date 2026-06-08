@@ -1,0 +1,398 @@
+"""
+Standalone Anthropic sequential workflow starter.
+
+Rendering contract: SYSTEM_PROMPT, PATTERN_ID, MODEL_NAME, TOOLS_DEFINITION,
+and WORKFLOW_NODES render as Python literals; TOOL_IMPLEMENTATIONS and
+ANTI_PATTERN_GUARDS render as Python code blocks.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+import time
+from dataclasses import dataclass, field
+from typing import Any, Callable, Literal
+
+from anthropic import Anthropic, APIConnectionError, APIError, AuthenticationError
+
+
+# Pattern:
+PATTERN_ID = {{ PATTERN_ID }}
+
+# Original user need:
+# {{ USE_CASE_DESCRIPTION }}
+
+SYSTEM_PROMPT = {{ SYSTEM_PROMPT }}
+TOOL_SCHEMAS: list[dict[str, Any]] = {{ TOOLS_DEFINITION }}
+WORKFLOW_NODES: list[dict[str, Any]] = {{ WORKFLOW_NODES }}
+DEFAULT_MODEL = os.environ.get("ANTHROPIC_MODEL", {{ MODEL_NAME }})
+DEFAULT_MAX_STEPS = {{ MAX_STEPS }}
+logger = logging.getLogger(__name__)
+
+
+FailureStrategy = Literal["retry", "skip", "abort"]
+WorkflowStatus = Literal["completed", "aborted", "max_steps", "api_error", "cost_limit", "runtime_limit"]
+
+
+@dataclass
+class WorkflowConfig:
+    model: str = DEFAULT_MODEL
+    max_steps: int = DEFAULT_MAX_STEPS  # AP-10: global workflow stop.
+    max_tokens: int = 2048
+    temperature: float = 0.2
+    api_retries: int = 2
+    fallback_model: str | None = None
+    max_runtime_seconds: int = 900
+    dry_run: bool = True  # AP-02: preview/diff for write nodes.
+    require_confirmation_for_risky_nodes: bool = True  # AP-01.
+    confirmation_callback: Callable[["WorkflowNode", dict[str, Any], str], bool] | None = None
+    handoff_callback: Callable[["WorkflowNode", dict[str, Any], str], dict[str, Any]] | None = None
+    max_cost_usd: float | None = None  # AP-03.
+    input_cost_per_million_usd: float = 3.0
+    output_cost_per_million_usd: float = 15.0
+    max_node_tool_rounds: int = 2
+    max_tool_result_chars: int = 12000
+
+
+@dataclass
+class WorkflowNode:
+    id: str
+    instruction: str
+    tool_names: list[str] = field(default_factory=list)
+    require_confirmation: bool = False
+    high_risk: bool = False
+    writes_state: bool = False
+    dry_run_supported: bool = True
+    failure_strategy: FailureStrategy = "abort"
+    max_retries: int = 1
+
+    @classmethod
+    def from_dict(cls, raw: dict[str, Any]) -> "WorkflowNode":
+        return cls(
+            id=raw["id"],
+            instruction=raw["instruction"],
+            tool_names=list(raw.get("tool_names", [])),
+            require_confirmation=bool(raw.get("require_confirmation", False)),
+            high_risk=bool(raw.get("high_risk", False)),
+            writes_state=bool(raw.get("writes_state", False)),
+            dry_run_supported=bool(raw.get("dry_run_supported", True)),
+            failure_strategy=raw.get("failure_strategy", "abort"),
+            max_retries=int(raw.get("max_retries", 1)),
+        )
+
+
+@dataclass
+class ToolRequest:
+    id: str
+    name: str
+    arguments: dict[str, Any]
+    raw: Any = None
+
+
+@dataclass
+class ToolResult:
+    tool_call_id: str
+    name: str
+    content: str
+    is_error: bool = False
+    elapsed_ms: int = 0
+
+
+@dataclass
+class NodeTrace:
+    step_id: int
+    node_id: str
+    attempt: int
+    status: str
+    input_tokens: int = 0
+    output_tokens: int = 0
+    tool_called: str | None = None
+    tool_result: str | None = None
+    error: str | None = None
+
+
+@dataclass
+class Usage:
+    input_tokens: int = 0
+    output_tokens: int = 0
+    estimated_cost_usd: float = 0.0
+
+    def add(self, input_tokens: int, output_tokens: int, config: WorkflowConfig) -> None:
+        self.input_tokens += input_tokens
+        self.output_tokens += output_tokens
+        self.estimated_cost_usd = (
+            self.input_tokens / 1_000_000 * config.input_cost_per_million_usd
+            + self.output_tokens / 1_000_000 * config.output_cost_per_million_usd
+        )
+
+    def within_budget(self, config: WorkflowConfig) -> bool:
+        return config.max_cost_usd is None or self.estimated_cost_usd <= config.max_cost_usd
+
+
+@dataclass
+class WorkflowResult:
+    status: WorkflowStatus
+    state: dict[str, Any]
+    trace: list[NodeTrace]
+    usage: Usage
+    partial_result: dict[str, Any] = field(default_factory=dict)
+
+
+{{ TOOL_IMPLEMENTATIONS }}
+
+
+try:
+    dispatch_tool
+except NameError:
+
+    def dispatch_tool(name: str, arguments: dict[str, Any]) -> Any:
+        raise NotImplementedError(f"Tool implementation missing for {name!r}")
+
+
+def custom_anti_pattern_guards(
+    node: WorkflowNode,
+    state: dict[str, Any],
+    config: WorkflowConfig,
+) -> dict[str, Any] | None:
+    {{ ANTI_PATTERN_GUARDS }}
+    return None
+
+
+class WorkflowAgent:
+    def __init__(
+        self,
+        *,
+        system_prompt: str = SYSTEM_PROMPT,
+        tool_schemas: list[dict[str, Any]] | None = None,
+        nodes: list[dict[str, Any]] | None = None,
+        tool_dispatcher: Callable[[str, dict[str, Any]], Any] = dispatch_tool,
+        config: WorkflowConfig | None = None,
+    ) -> None:
+        self.config = config or WorkflowConfig()
+        self.system_prompt = system_prompt
+        self.tool_schemas = tool_schemas if tool_schemas is not None else TOOL_SCHEMAS
+        self.nodes = [WorkflowNode.from_dict(raw) for raw in (nodes if nodes is not None else WORKFLOW_NODES)]
+        self.dispatch_tool = tool_dispatcher
+        self.client = Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
+        self.usage = Usage()
+
+    def run(self, user_input: str, *, initial_state: dict[str, Any] | None = None) -> WorkflowResult:
+        started_at = time.monotonic()
+        state = dict(initial_state or {})
+        state.setdefault("user_input", user_input)
+        state.setdefault("pattern_id", PATTERN_ID)
+        trace: list[NodeTrace] = []
+        step_id = 0
+        logger.info("workflow_start %s", {"pattern_id": PATTERN_ID, "node_count": len(self.nodes), "max_steps": self.config.max_steps, "dry_run": self.config.dry_run, "max_cost_usd": self.config.max_cost_usd})
+
+        for node in self.nodes:
+            stopped = self._global_stop(step_id, started_at)
+            if stopped:
+                return self._finish(stopped, state, trace)
+            handoff = self._pre_node_handoff(node, state)
+            if handoff is not None:
+                state.setdefault("human_handoffs", []).append(handoff)
+                return self._finish("aborted", state, trace)
+
+            attempts = node.max_retries + 1 if node.failure_strategy == "retry" else 1
+            node_done = False
+            for attempt in range(1, max(1, attempts) + 1):
+                step_id += 1
+                node_trace = NodeTrace(step_id, node.id, attempt, "running")
+                try:
+                    state[node.id] = self._run_node(node, state, node_trace)
+                    node_trace.status = "completed"
+                    node_done = True
+                except (AuthenticationError, APIConnectionError, APIError) as exc:
+                    node_trace.status = "failed"
+                    node_trace.error = str(exc)
+                    trace.append(node_trace)
+                    self._log_trace(node_trace)
+                    return self._finish("api_error", state, trace)
+                except Exception as exc:
+                    node_trace.status = "failed"
+                    node_trace.error = str(exc)
+                    if attempt >= attempts:
+                        self._record_node_error(node, state, exc)
+                        if node.failure_strategy == "skip":
+                            node_done = True
+                trace.append(node_trace)
+                self._log_trace(node_trace)
+                if node_done:
+                    break
+            if not node_done:
+                return self._finish("aborted", state, trace)
+
+        return self._finish("completed", state, trace)
+
+    def _run_node(self, node: WorkflowNode, state: dict[str, Any], trace: NodeTrace) -> dict[str, Any]:
+        messages = [{"role": "user", "content": self._node_prompt(node, state)}]
+        allowed_tools = self._tools_for_node(node)
+        last_text = ""
+        tool_results: list[ToolResult] = []
+
+        for round_index in range(self.config.max_node_tool_rounds + 1):
+            response = self._call_model(messages, allowed_tools)
+            input_tokens, output_tokens = self._response_usage(response)
+            self.usage.add(input_tokens, output_tokens, self.config)
+            trace.input_tokens += input_tokens
+            trace.output_tokens += output_tokens
+
+            text, tool_requests, _stop = self._parse_response(response)
+            last_text = text or last_text
+            messages.append({"role": "assistant", "content": response.content})
+            if not tool_requests:
+                return {
+                    "node_id": node.id,
+                    "text": last_text,
+                    "tool_results": [{"name": r.name, "content": r.content, "is_error": r.is_error, "elapsed_ms": r.elapsed_ms} for r in tool_results],
+                    "dry_run": self.config.dry_run and node.writes_state,
+                }
+            if round_index >= self.config.max_node_tool_rounds:
+                raise RuntimeError(f"node {node.id!r} exceeded max_node_tool_rounds")
+
+            results = [self._execute_node_tool(node, request) for request in tool_requests]
+            tool_results.extend(results)
+            for result in results:
+                trace.tool_called = result.name
+                trace.tool_result = result.content[:300]
+                self._log_trace(trace)
+            messages.extend(self._tool_result_messages(results))
+
+        raise RuntimeError(f"node {node.id!r} ended without output")
+
+    def _pre_node_handoff(self, node: WorkflowNode, state: dict[str, Any]) -> dict[str, Any] | None:
+        custom = custom_anti_pattern_guards(node, state, self.config)
+        if custom is not None:
+            return custom
+        if node.writes_state and self.config.dry_run and not node.dry_run_supported:
+            return self._handoff(node, state, "Write node requires preview/diff support before execution.")
+        needs_confirmation = node.require_confirmation or (node.high_risk and self.config.require_confirmation_for_risky_nodes)
+        if needs_confirmation:
+            reason = "Confirm target system, object id, action type, and consequence before this node runs."
+            if self.config.confirmation_callback is None:
+                return self._handoff(node, state, reason)
+            if not self.config.confirmation_callback(node, state, reason):
+                return self._handoff(node, state, "Human reviewer denied this node.")
+        return None
+
+    def _execute_node_tool(self, node: WorkflowNode, request: ToolRequest) -> ToolResult:
+        if node.writes_state and self.config.dry_run:
+            request.arguments.setdefault("dry_run", True)
+            request.arguments.setdefault("preview_only", True)
+        start = time.perf_counter()
+        try:
+            content = self.dispatch_tool(request.name, request.arguments)
+            if not isinstance(content, str):
+                content = json.dumps(content, ensure_ascii=False, default=str)
+            return ToolResult(request.id, request.name, self._truncate(content), False, self._elapsed_ms(start))
+        except Exception as exc:
+            return ToolResult(request.id, request.name, f"[tool error] {exc}", True, self._elapsed_ms(start))
+
+    def _call_model(self, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> Any:
+        last_error: Exception | None = None
+        for attempt in range(self.config.api_retries + 1):
+            try:
+                return self._create_message(self.config.model, messages, tools)
+            except AuthenticationError:
+                raise
+            except (APIConnectionError, APIError) as exc:
+                last_error = exc
+                if attempt >= self.config.api_retries:
+                    break
+                time.sleep(min(2**attempt, 8))
+        if self.config.fallback_model:
+            logger.warning("workflow_api_fallback_model %s", {"fallback_model": self.config.fallback_model})
+            return self._create_message(self.config.fallback_model, messages, tools)
+        if last_error is not None:
+            raise last_error
+        raise RuntimeError("Anthropic API call failed without an exception")
+
+    def _create_message(self, model: str, messages: list[dict[str, Any]], tools: list[dict[str, Any]]) -> Any:
+        return self.client.messages.create(
+            model=model,
+            max_tokens=self.config.max_tokens,
+            temperature=self.config.temperature,
+            system=self.system_prompt,
+            tools=tools,
+            messages=messages,
+        )
+
+    def _node_prompt(self, node: WorkflowNode, state: dict[str, Any]) -> str:
+        return (
+            "Run exactly this workflow node. Return concise node output; call tools only when needed.\n\n"
+            f"Node id: {node.id}\n"
+            f"Node instruction: {node.instruction}\n"
+            f"Dry-run mode: {self.config.dry_run and node.writes_state}\n"
+            f"Workflow state JSON:\n{json.dumps(state, ensure_ascii=False, default=str)}"
+        )
+
+    def _tools_for_node(self, node: WorkflowNode) -> list[dict[str, Any]]:
+        if not node.tool_names:
+            return self.tool_schemas
+        allowed = set(node.tool_names)
+        return [schema for schema in self.tool_schemas if schema.get("name") in allowed]
+
+    @staticmethod
+    def _parse_response(response: Any) -> tuple[str, list[ToolRequest], str | None]:
+        text_parts: list[str] = []
+        tools: list[ToolRequest] = []
+        for block in response.content:
+            if block.type == "text":
+                text_parts.append(block.text)
+            elif block.type == "tool_use":
+                tools.append(ToolRequest(block.id, block.name, dict(block.input), block))
+        return "".join(text_parts), tools, response.stop_reason
+
+    @staticmethod
+    def _tool_result_messages(results: list[ToolResult]) -> list[dict[str, Any]]:
+        return [{
+            "role": "user",
+            "content": [{
+                "type": "tool_result",
+                "tool_use_id": result.tool_call_id,
+                "content": result.content,
+                "is_error": result.is_error,
+            } for result in results],
+        }]
+
+    def _global_stop(self, step_id: int, started_at: float) -> WorkflowStatus | None:
+        if step_id >= self.config.max_steps:
+            return "max_steps"
+        if time.monotonic() - started_at > self.config.max_runtime_seconds:
+            return "runtime_limit"
+        if not self.usage.within_budget(self.config):
+            return "cost_limit"
+        return None
+
+    def _handoff(self, node: WorkflowNode, state: dict[str, Any], reason: str) -> dict[str, Any]:
+        if self.config.handoff_callback is not None:
+            return self.config.handoff_callback(node, state, reason)
+        return {"node_id": node.id, "handoff_reason": reason, "human_owner": "unassigned"}
+
+    def _finish(self, status: WorkflowStatus, state: dict[str, Any], trace: list[NodeTrace]) -> WorkflowResult:
+        logger.info("workflow_finish %s", {"status": status, "usage": self.usage.__dict__})
+        return WorkflowResult(status, state, trace, self.usage, partial_result=dict(state))
+
+    def _response_usage(self, response: Any) -> tuple[int, int]:
+        try:
+            return response.usage.input_tokens, response.usage.output_tokens
+        except Exception:
+            return 0, 0
+
+    def _log_trace(self, trace: NodeTrace) -> None:
+        logger.info("workflow_step %s", {"step_id": trace.step_id, "node_id": trace.node_id, "attempt": trace.attempt, "status": trace.status, "input_tokens": trace.input_tokens, "output_tokens": trace.output_tokens, "tool_called": trace.tool_called, "tool_result": trace.tool_result, "error": trace.error, "estimated_cost_usd": round(self.usage.estimated_cost_usd, 6)})
+
+    def _record_node_error(self, node: WorkflowNode, state: dict[str, Any], exc: Exception) -> None:
+        state.setdefault("node_errors", []).append({"node_id": node.id, "error": str(exc)})
+        if node.failure_strategy == "skip":
+            logger.warning("workflow_node_skipped %s", {"node_id": node.id, "error": str(exc)})
+
+    def _truncate(self, content: str) -> str:
+        return content if len(content) <= self.config.max_tool_result_chars else content[: self.config.max_tool_result_chars] + "\n[truncated]"
+
+    @staticmethod
+    def _elapsed_ms(start: float) -> int:
+        return int((time.perf_counter() - start) * 1000)

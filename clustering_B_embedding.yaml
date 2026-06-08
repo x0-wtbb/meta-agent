@@ -1,0 +1,2778 @@
+method: B_constraint_text_embedding_cosine_average_linkage
+source_file: agents_constraints_full_100_v2.yaml
+embedding_model: BAAI/bge-small-zh-v1.5
+embedding_note: fastembed ONNX model; Chinese BGE small model used because bge-m3/voyage-style external APIs were not locally available.
+distance: 1 - cosine_similarity(embedding_i, embedding_j)
+candidate_cuts:
+  k_8:
+    requested_k: 8
+    actual_k: 8
+    size_summary:
+      sizes_desc: &id001
+      - 86
+      - 3
+      - 3
+      - 2
+      - 2
+      - 2
+      - 1
+      - 1
+      min: 1
+      max: 86
+    clusters:
+    - cluster_id: C01
+      size: 86
+      members:
+      - case_id: '001'
+        case_name: Cursor
+      - case_id: '002'
+        case_name: Claude Code
+      - case_id: '003'
+        case_name: Aider
+      - case_id: '004'
+        case_name: Cline
+      - case_id: '005'
+        case_name: Browser Use
+      - case_id: '006'
+        case_name: Skyvern
+      - case_id: '007'
+        case_name: Manus
+      - case_id: 008
+        case_name: Intercom Fin
+      - case_id: 009
+        case_name: Decagon
+      - case_id: '010'
+        case_name: Lindy
+      - case_id: '011'
+        case_name: Perplexity
+      - case_id: '012'
+        case_name: GPT Researcher
+      - case_id: '013'
+        case_name: STORM
+      - case_id: '014'
+        case_name: Jasper Agents
+      - case_id: '015'
+        case_name: PandasAI
+      - case_id: '016'
+        case_name: CrewAI
+      - case_id: '017'
+        case_name: AutoGen
+      - case_id: 018
+        case_name: Dify
+      - case_id: 019
+        case_name: Coze / 扣子
+      - case_id: '020'
+        case_name: AgentGPT
+      - case_id: '021'
+        case_name: Harvey
+      - case_id: '022'
+        case_name: Claygent / Clay
+      - case_id: '023'
+        case_name: 智谱 AutoGLM
+      - case_id: '024'
+        case_name: ChatDev
+      - case_id: '025'
+        case_name: BabyAGI
+      - case_id: '026'
+        case_name: Adept ACT-1
+      - case_id: '027'
+        case_name: Devin
+      - case_id: 028
+        case_name: Replit Agent
+      - case_id: 029
+        case_name: Bolt.new
+      - case_id: '030'
+        case_name: OpenHands
+      - case_id: '031'
+        case_name: OpenAI Operator
+      - case_id: '032'
+        case_name: Anthropic Computer Use API
+      - case_id: '033'
+        case_name: Stagehand
+      - case_id: '034'
+        case_name: Anchor Browser
+      - case_id: '035'
+        case_name: Sierra
+      - case_id: '036'
+        case_name: Ada AI Agent
+      - case_id: '037'
+        case_name: Zendesk AI Agents
+      - case_id: 038
+        case_name: Forethought AI Agent
+      - case_id: 039
+        case_name: Rabbit R1
+      - case_id: '040'
+        case_name: Notion AI
+      - case_id: '041'
+        case_name: Limitless
+      - case_id: '043'
+        case_name: Genspark
+      - case_id: '044'
+        case_name: Phind
+      - case_id: '045'
+        case_name: SciSpace Copilot
+      - case_id: '046'
+        case_name: Lex
+      - case_id: '047'
+        case_name: Sudowrite
+      - case_id: 048
+        case_name: Julius
+      - case_id: 049
+        case_name: LangGraph
+      - case_id: '050'
+        case_name: CoCounsel
+      - case_id: '051'
+        case_name: Elicit
+      - case_id: '052'
+        case_name: Consensus
+      - case_id: '053'
+        case_name: You.com
+      - case_id: '054'
+        case_name: HyperWrite
+      - case_id: '055'
+        case_name: Copy.ai GTM AI
+      - case_id: '056'
+        case_name: Anyword
+      - case_id: 058
+        case_name: Vanna
+      - case_id: 059
+        case_name: Defog.ai
+      - case_id: '060'
+        case_name: Outerbase EZQL
+      - case_id: '061'
+        case_name: OpenAI Swarm
+      - case_id: '062'
+        case_name: MetaGPT
+      - case_id: '063'
+        case_name: CAMEL-AI
+      - case_id: '064'
+        case_name: Agno
+      - case_id: '065'
+        case_name: Spellbook
+      - case_id: 068
+        case_name: 11x.ai Alice
+      - case_id: 069
+        case_name: Artisan Ava
+      - case_id: '070'
+        case_name: Mercor
+      - case_id: '071'
+        case_name: Paradox Olivia
+      - case_id: '076'
+        case_name: LaVague
+      - case_id: '077'
+        case_name: Cresta AI Agent
+      - case_id: 078
+        case_name: Kustomer AI Agents
+      - case_id: 079
+        case_name: Humane AI Pin
+      - case_id: 086
+        case_name: LlamaIndex
+      - case_id: 087
+        case_name: Haystack
+      - case_id: 088
+        case_name: Semantic Kernel
+      - case_id: 089
+        case_name: PydanticAI
+      - case_id: 090
+        case_name: Mastra
+      - case_id: 091
+        case_name: Qwen-Agent
+      - case_id: 092
+        case_name: XAgent
+      - case_id: 093
+        case_name: AgentScope
+      - case_id: 094
+        case_name: DB-GPT
+      - case_id: 095
+        case_name: Langchain-Chatchat
+      - case_id: 096
+        case_name: AutoGPT Classic
+      - case_id: 097
+        case_name: SuperAGI
+      - case_id: 098
+        case_name: Continue
+      - case_id: 099
+        case_name: v0
+      - case_id: '100'
+        case_name: MultiOn Agent Q
+      top_tags:
+      - tag: reliability
+        count: 72
+      - tag: scope_limit
+        count: 35
+      - tag: existing_workflow
+        count: 27
+      - tag: ux_friction
+        count: 25
+      - tag: developer_framework
+        count: 22
+      - tag: action_safety
+        count: 21
+      - tag: workflow
+        count: 20
+      - tag: human_review
+        count: 20
+      - tag: user_group
+        count: 19
+      - tag: cost_pressure
+        count: 18
+      category_mix:
+        浏览器/操作系统操作类: 11
+        编程类: 10
+        多 agent 框架: 10
+        开发框架本身: 10
+        研究/搜索类: 9
+        客服/对话类: 8
+        个人助理类: 8
+        垂直行业类: 8
+        写作/内容类: 6
+        数据分析类: 6
+      control_flow_mix:
+        workflow: 37
+        react_loop: 17
+        hybrid: 15
+        multi_agent: 9
+        plan_then_execute: 8
+    - cluster_id: C02
+      size: 3
+      members:
+      - case_id: '042'
+        case_name: Inflection Pi
+      - case_id: 080
+        case_name: Character.AI
+      - case_id: 081
+        case_name: Replika
+      top_tags:
+      - tag: companionship
+        count: 3
+      - tag: business_continuity
+        count: 3
+      - tag: scope_limit
+        count: 3
+      - tag: roleplay
+        count: 3
+      - tag: memory_management
+        count: 2
+      - tag: moderation
+        count: 2
+      - tag: safety
+        count: 2
+      - tag: user_trust
+        count: 2
+      - tag: differentiation
+        count: 1
+      - tag: product_maturity
+        count: 1
+      category_mix:
+        游戏/创意类: 2
+        个人助理类: 1
+      control_flow_mix:
+        react_loop: 3
+    - cluster_id: C03
+      size: 1
+      members:
+      - case_id: '057'
+        case_name: Hex Magic AI
+      top_tags:
+      - tag: data_governance
+        count: 1
+      - tag: professional_review
+        count: 1
+      - tag: ux_friction
+        count: 1
+      - tag: scope_limit
+        count: 1
+      - tag: data_analysis
+        count: 1
+      - tag: integration_friction
+        count: 1
+      - tag: permission_boundary
+        count: 1
+      - tag: context_management
+        count: 1
+      - tag: code_generation
+        count: 1
+      - tag: text_to_sql
+        count: 1
+      category_mix:
+        数据分析类: 1
+      control_flow_mix:
+        workflow: 1
+    - cluster_id: C04
+      size: 2
+      members:
+      - case_id: '066'
+        case_name: Hippocratic AI
+      - case_id: '067'
+        case_name: Glass Health
+      top_tags:
+      - tag: high_stakes_domain
+        count: 2
+      - tag: human_review
+        count: 2
+      - tag: domain_context
+        count: 2
+      - tag: privacy_risk
+        count: 1
+      - tag: scope_limit
+        count: 1
+      - tag: action_integration
+        count: 1
+      - tag: sales_workflow
+        count: 1
+      - tag: voice_agent
+        count: 1
+      - tag: handoff
+        count: 1
+      - tag: professional_review
+        count: 1
+      category_mix:
+        垂直行业类: 2
+      control_flow_mix:
+        workflow: 1
+        plan_then_execute: 1
+    - cluster_id: C05
+      size: 2
+      members:
+      - case_id: '072'
+        case_name: Numeric AI
+      - case_id: '073'
+        case_name: Pry Financial
+      top_tags:
+      - tag: reliability
+        count: 2
+      - tag: data_quality
+        count: 2
+      - tag: high_stakes_domain
+        count: 2
+      - tag: database_integration
+        count: 2
+      - tag: professional_review
+        count: 1
+      - tag: observability
+        count: 1
+      - tag: auditability
+        count: 1
+      - tag: scope_limit
+        count: 1
+      - tag: onboarding
+        count: 1
+      - tag: workflow
+        count: 1
+      category_mix:
+        垂直行业类: 2
+      control_flow_mix:
+        workflow: 2
+    - cluster_id: C06
+      size: 2
+      members:
+      - case_id: '074'
+        case_name: EliseAI
+      - case_id: '075'
+        case_name: Structurely
+      top_tags:
+      - tag: reliability
+        count: 2
+      - tag: scope_limit
+        count: 2
+      - tag: data_quality
+        count: 2
+      - tag: domain_knowledge
+        count: 2
+      - tag: crm_integration
+        count: 2
+      - tag: legal_domain
+        count: 2
+      - tag: human_review
+        count: 2
+      - tag: domain_context
+        count: 2
+      - tag: voice_agent
+        count: 1
+      - tag: action_integration
+        count: 1
+      category_mix:
+        垂直行业类: 2
+      control_flow_mix:
+        workflow: 2
+    - cluster_id: C07
+      size: 3
+      members:
+      - case_id: 082
+        case_name: AI Dungeon
+      - case_id: 083
+        case_name: Inworld AI
+      - case_id: 084
+        case_name: Convai
+      top_tags:
+      - tag: reliability
+        count: 3
+      - tag: game_agent
+        count: 3
+      - tag: moderation
+        count: 2
+      - tag: context_management
+        count: 2
+      - tag: scope_limit
+        count: 2
+      - tag: action_integration
+        count: 2
+      - tag: integration_friction
+        count: 2
+      - tag: voice_agent
+        count: 2
+      - tag: privacy_risk
+        count: 1
+      - tag: cost_pressure
+        count: 1
+      category_mix:
+        游戏/创意类: 3
+      control_flow_mix:
+        react_loop: 3
+    - cluster_id: C08
+      size: 1
+      members:
+      - case_id: 085
+        case_name: Suno
+      top_tags:
+      - tag: knowledge_quality
+        count: 1
+      - tag: reliability
+        count: 1
+      - tag: professional_review
+        count: 1
+      - tag: scope_limit
+        count: 1
+      - tag: safety
+        count: 1
+      - tag: creative_workflow
+        count: 1
+      - tag: content_quality
+        count: 1
+      - tag: structured_output
+        count: 1
+      - tag: legal_domain
+        count: 1
+      category_mix:
+        游戏/创意类: 1
+      control_flow_mix:
+        workflow: 1
+  k_10:
+    requested_k: 10
+    actual_k: 10
+    size_summary:
+      sizes_desc: &id002
+      - 70
+      - 13
+      - 3
+      - 3
+      - 3
+      - 2
+      - 2
+      - 2
+      - 1
+      - 1
+      min: 1
+      max: 70
+    clusters:
+    - cluster_id: C01
+      size: 70
+      members:
+      - case_id: '001'
+        case_name: Cursor
+      - case_id: '002'
+        case_name: Claude Code
+      - case_id: '003'
+        case_name: Aider
+      - case_id: '004'
+        case_name: Cline
+      - case_id: '005'
+        case_name: Browser Use
+      - case_id: '006'
+        case_name: Skyvern
+      - case_id: '007'
+        case_name: Manus
+      - case_id: 008
+        case_name: Intercom Fin
+      - case_id: 009
+        case_name: Decagon
+      - case_id: '010'
+        case_name: Lindy
+      - case_id: '014'
+        case_name: Jasper Agents
+      - case_id: '015'
+        case_name: PandasAI
+      - case_id: '016'
+        case_name: CrewAI
+      - case_id: '017'
+        case_name: AutoGen
+      - case_id: 018
+        case_name: Dify
+      - case_id: 019
+        case_name: Coze / 扣子
+      - case_id: '020'
+        case_name: AgentGPT
+      - case_id: '022'
+        case_name: Claygent / Clay
+      - case_id: '023'
+        case_name: 智谱 AutoGLM
+      - case_id: '024'
+        case_name: ChatDev
+      - case_id: '025'
+        case_name: BabyAGI
+      - case_id: '026'
+        case_name: Adept ACT-1
+      - case_id: '027'
+        case_name: Devin
+      - case_id: 028
+        case_name: Replit Agent
+      - case_id: 029
+        case_name: Bolt.new
+      - case_id: '030'
+        case_name: OpenHands
+      - case_id: '031'
+        case_name: OpenAI Operator
+      - case_id: '032'
+        case_name: Anthropic Computer Use API
+      - case_id: '033'
+        case_name: Stagehand
+      - case_id: '034'
+        case_name: Anchor Browser
+      - case_id: '035'
+        case_name: Sierra
+      - case_id: '036'
+        case_name: Ada AI Agent
+      - case_id: '037'
+        case_name: Zendesk AI Agents
+      - case_id: 038
+        case_name: Forethought AI Agent
+      - case_id: 039
+        case_name: Rabbit R1
+      - case_id: '040'
+        case_name: Notion AI
+      - case_id: 048
+        case_name: Julius
+      - case_id: 049
+        case_name: LangGraph
+      - case_id: '055'
+        case_name: Copy.ai GTM AI
+      - case_id: '056'
+        case_name: Anyword
+      - case_id: 058
+        case_name: Vanna
+      - case_id: 059
+        case_name: Defog.ai
+      - case_id: '060'
+        case_name: Outerbase EZQL
+      - case_id: '061'
+        case_name: OpenAI Swarm
+      - case_id: '062'
+        case_name: MetaGPT
+      - case_id: '063'
+        case_name: CAMEL-AI
+      - case_id: '064'
+        case_name: Agno
+      - case_id: 068
+        case_name: 11x.ai Alice
+      - case_id: 069
+        case_name: Artisan Ava
+      - case_id: '070'
+        case_name: Mercor
+      - case_id: '071'
+        case_name: Paradox Olivia
+      - case_id: '076'
+        case_name: LaVague
+      - case_id: '077'
+        case_name: Cresta AI Agent
+      - case_id: 078
+        case_name: Kustomer AI Agents
+      - case_id: 079
+        case_name: Humane AI Pin
+      - case_id: 086
+        case_name: LlamaIndex
+      - case_id: 087
+        case_name: Haystack
+      - case_id: 088
+        case_name: Semantic Kernel
+      - case_id: 089
+        case_name: PydanticAI
+      - case_id: 090
+        case_name: Mastra
+      - case_id: 091
+        case_name: Qwen-Agent
+      - case_id: 092
+        case_name: XAgent
+      - case_id: 093
+        case_name: AgentScope
+      - case_id: 094
+        case_name: DB-GPT
+      - case_id: 095
+        case_name: Langchain-Chatchat
+      - case_id: 096
+        case_name: AutoGPT Classic
+      - case_id: 097
+        case_name: SuperAGI
+      - case_id: 098
+        case_name: Continue
+      - case_id: 099
+        case_name: v0
+      - case_id: '100'
+        case_name: MultiOn Agent Q
+      top_tags:
+      - tag: reliability
+        count: 59
+      - tag: scope_limit
+        count: 26
+      - tag: ux_friction
+        count: 23
+      - tag: developer_framework
+        count: 22
+      - tag: action_safety
+        count: 21
+      - tag: existing_workflow
+        count: 19
+      - tag: workflow_reliability
+        count: 17
+      - tag: workflow
+        count: 17
+      - tag: safety
+        count: 15
+      - tag: user_group
+        count: 14
+      category_mix:
+        浏览器/操作系统操作类: 11
+        编程类: 10
+        多 agent 框架: 10
+        开发框架本身: 10
+        客服/对话类: 8
+        个人助理类: 7
+        数据分析类: 6
+        垂直行业类: 5
+        写作/内容类: 3
+      control_flow_mix:
+        workflow: 30
+        react_loop: 17
+        hybrid: 14
+        multi_agent: 7
+        plan_then_execute: 2
+    - cluster_id: C02
+      size: 13
+      members:
+      - case_id: '011'
+        case_name: Perplexity
+      - case_id: '012'
+        case_name: GPT Researcher
+      - case_id: '013'
+        case_name: STORM
+      - case_id: '041'
+        case_name: Limitless
+      - case_id: '043'
+        case_name: Genspark
+      - case_id: '044'
+        case_name: Phind
+      - case_id: '045'
+        case_name: SciSpace Copilot
+      - case_id: '046'
+        case_name: Lex
+      - case_id: '047'
+        case_name: Sudowrite
+      - case_id: '051'
+        case_name: Elicit
+      - case_id: '052'
+        case_name: Consensus
+      - case_id: '053'
+        case_name: You.com
+      - case_id: '054'
+        case_name: HyperWrite
+      top_tags:
+      - tag: reliability
+        count: 10
+      - tag: citations
+        count: 9
+      - tag: scope_limit
+        count: 9
+      - tag: fact_checking
+        count: 7
+      - tag: research
+        count: 7
+      - tag: retrieval_quality
+        count: 7
+      - tag: user_group
+        count: 5
+      - tag: search_grounding
+        count: 5
+      - tag: structured_output
+        count: 5
+      - tag: existing_workflow
+        count: 5
+      category_mix:
+        研究/搜索类: 9
+        写作/内容类: 3
+        个人助理类: 1
+      control_flow_mix:
+        plan_then_execute: 6
+        workflow: 4
+        multi_agent: 2
+        hybrid: 1
+    - cluster_id: C03
+      size: 3
+      members:
+      - case_id: '021'
+        case_name: Harvey
+      - case_id: '050'
+        case_name: CoCounsel
+      - case_id: '065'
+        case_name: Spellbook
+      top_tags:
+      - tag: professional_review
+        count: 3
+      - tag: reliability
+        count: 3
+      - tag: legal_domain
+        count: 3
+      - tag: existing_workflow
+        count: 3
+      - tag: enterprise_deployment
+        count: 2
+      - tag: human_review
+        count: 2
+      - tag: cost_pressure
+        count: 1
+      - tag: workflow
+        count: 1
+      - tag: safety
+        count: 1
+      - tag: architecture_uncertainty
+        count: 1
+      category_mix:
+        垂直行业类: 3
+      control_flow_mix:
+        workflow: 3
+    - cluster_id: C04
+      size: 3
+      members:
+      - case_id: '042'
+        case_name: Inflection Pi
+      - case_id: 080
+        case_name: Character.AI
+      - case_id: 081
+        case_name: Replika
+      top_tags:
+      - tag: companionship
+        count: 3
+      - tag: business_continuity
+        count: 3
+      - tag: scope_limit
+        count: 3
+      - tag: roleplay
+        count: 3
+      - tag: memory_management
+        count: 2
+      - tag: moderation
+        count: 2
+      - tag: safety
+        count: 2
+      - tag: user_trust
+        count: 2
+      - tag: differentiation
+        count: 1
+      - tag: product_maturity
+        count: 1
+      category_mix:
+        游戏/创意类: 2
+        个人助理类: 1
+      control_flow_mix:
+        react_loop: 3
+    - cluster_id: C05
+      size: 1
+      members:
+      - case_id: '057'
+        case_name: Hex Magic AI
+      top_tags:
+      - tag: data_governance
+        count: 1
+      - tag: professional_review
+        count: 1
+      - tag: ux_friction
+        count: 1
+      - tag: scope_limit
+        count: 1
+      - tag: data_analysis
+        count: 1
+      - tag: integration_friction
+        count: 1
+      - tag: permission_boundary
+        count: 1
+      - tag: context_management
+        count: 1
+      - tag: code_generation
+        count: 1
+      - tag: text_to_sql
+        count: 1
+      category_mix:
+        数据分析类: 1
+      control_flow_mix:
+        workflow: 1
+    - cluster_id: C06
+      size: 2
+      members:
+      - case_id: '066'
+        case_name: Hippocratic AI
+      - case_id: '067'
+        case_name: Glass Health
+      top_tags:
+      - tag: high_stakes_domain
+        count: 2
+      - tag: human_review
+        count: 2
+      - tag: domain_context
+        count: 2
+      - tag: privacy_risk
+        count: 1
+      - tag: scope_limit
+        count: 1
+      - tag: action_integration
+        count: 1
+      - tag: sales_workflow
+        count: 1
+      - tag: voice_agent
+        count: 1
+      - tag: handoff
+        count: 1
+      - tag: professional_review
+        count: 1
+      category_mix:
+        垂直行业类: 2
+      control_flow_mix:
+        workflow: 1
+        plan_then_execute: 1
+    - cluster_id: C07
+      size: 2
+      members:
+      - case_id: '072'
+        case_name: Numeric AI
+      - case_id: '073'
+        case_name: Pry Financial
+      top_tags:
+      - tag: reliability
+        count: 2
+      - tag: data_quality
+        count: 2
+      - tag: high_stakes_domain
+        count: 2
+      - tag: database_integration
+        count: 2
+      - tag: professional_review
+        count: 1
+      - tag: observability
+        count: 1
+      - tag: auditability
+        count: 1
+      - tag: scope_limit
+        count: 1
+      - tag: onboarding
+        count: 1
+      - tag: workflow
+        count: 1
+      category_mix:
+        垂直行业类: 2
+      control_flow_mix:
+        workflow: 2
+    - cluster_id: C08
+      size: 2
+      members:
+      - case_id: '074'
+        case_name: EliseAI
+      - case_id: '075'
+        case_name: Structurely
+      top_tags:
+      - tag: reliability
+        count: 2
+      - tag: scope_limit
+        count: 2
+      - tag: data_quality
+        count: 2
+      - tag: domain_knowledge
+        count: 2
+      - tag: crm_integration
+        count: 2
+      - tag: legal_domain
+        count: 2
+      - tag: human_review
+        count: 2
+      - tag: domain_context
+        count: 2
+      - tag: voice_agent
+        count: 1
+      - tag: action_integration
+        count: 1
+      category_mix:
+        垂直行业类: 2
+      control_flow_mix:
+        workflow: 2
+    - cluster_id: C09
+      size: 3
+      members:
+      - case_id: 082
+        case_name: AI Dungeon
+      - case_id: 083
+        case_name: Inworld AI
+      - case_id: 084
+        case_name: Convai
+      top_tags:
+      - tag: reliability
+        count: 3
+      - tag: game_agent
+        count: 3
+      - tag: moderation
+        count: 2
+      - tag: context_management
+        count: 2
+      - tag: scope_limit
+        count: 2
+      - tag: action_integration
+        count: 2
+      - tag: integration_friction
+        count: 2
+      - tag: voice_agent
+        count: 2
+      - tag: privacy_risk
+        count: 1
+      - tag: cost_pressure
+        count: 1
+      category_mix:
+        游戏/创意类: 3
+      control_flow_mix:
+        react_loop: 3
+    - cluster_id: C10
+      size: 1
+      members:
+      - case_id: 085
+        case_name: Suno
+      top_tags:
+      - tag: knowledge_quality
+        count: 1
+      - tag: reliability
+        count: 1
+      - tag: professional_review
+        count: 1
+      - tag: scope_limit
+        count: 1
+      - tag: safety
+        count: 1
+      - tag: creative_workflow
+        count: 1
+      - tag: content_quality
+        count: 1
+      - tag: structured_output
+        count: 1
+      - tag: legal_domain
+        count: 1
+      category_mix:
+        游戏/创意类: 1
+      control_flow_mix:
+        workflow: 1
+  k_12:
+    requested_k: 12
+    actual_k: 12
+    size_summary:
+      sizes_desc: &id003
+      - 61
+      - 13
+      - 6
+      - 3
+      - 3
+      - 3
+      - 3
+      - 2
+      - 2
+      - 2
+      - 1
+      - 1
+      min: 1
+      max: 61
+    clusters:
+    - cluster_id: C01
+      size: 61
+      members:
+      - case_id: '001'
+        case_name: Cursor
+      - case_id: '002'
+        case_name: Claude Code
+      - case_id: '003'
+        case_name: Aider
+      - case_id: '004'
+        case_name: Cline
+      - case_id: '005'
+        case_name: Browser Use
+      - case_id: '006'
+        case_name: Skyvern
+      - case_id: '007'
+        case_name: Manus
+      - case_id: 008
+        case_name: Intercom Fin
+      - case_id: 009
+        case_name: Decagon
+      - case_id: '010'
+        case_name: Lindy
+      - case_id: '014'
+        case_name: Jasper Agents
+      - case_id: '015'
+        case_name: PandasAI
+      - case_id: '016'
+        case_name: CrewAI
+      - case_id: '017'
+        case_name: AutoGen
+      - case_id: 018
+        case_name: Dify
+      - case_id: 019
+        case_name: Coze / 扣子
+      - case_id: '020'
+        case_name: AgentGPT
+      - case_id: '023'
+        case_name: 智谱 AutoGLM
+      - case_id: '024'
+        case_name: ChatDev
+      - case_id: '025'
+        case_name: BabyAGI
+      - case_id: '026'
+        case_name: Adept ACT-1
+      - case_id: '027'
+        case_name: Devin
+      - case_id: 028
+        case_name: Replit Agent
+      - case_id: '030'
+        case_name: OpenHands
+      - case_id: '031'
+        case_name: OpenAI Operator
+      - case_id: '033'
+        case_name: Stagehand
+      - case_id: '034'
+        case_name: Anchor Browser
+      - case_id: '035'
+        case_name: Sierra
+      - case_id: '036'
+        case_name: Ada AI Agent
+      - case_id: '037'
+        case_name: Zendesk AI Agents
+      - case_id: 038
+        case_name: Forethought AI Agent
+      - case_id: 039
+        case_name: Rabbit R1
+      - case_id: '040'
+        case_name: Notion AI
+      - case_id: 048
+        case_name: Julius
+      - case_id: 049
+        case_name: LangGraph
+      - case_id: '055'
+        case_name: Copy.ai GTM AI
+      - case_id: 058
+        case_name: Vanna
+      - case_id: 059
+        case_name: Defog.ai
+      - case_id: '060'
+        case_name: Outerbase EZQL
+      - case_id: '061'
+        case_name: OpenAI Swarm
+      - case_id: '062'
+        case_name: MetaGPT
+      - case_id: '063'
+        case_name: CAMEL-AI
+      - case_id: '064'
+        case_name: Agno
+      - case_id: '076'
+        case_name: LaVague
+      - case_id: '077'
+        case_name: Cresta AI Agent
+      - case_id: 078
+        case_name: Kustomer AI Agents
+      - case_id: 079
+        case_name: Humane AI Pin
+      - case_id: 086
+        case_name: LlamaIndex
+      - case_id: 087
+        case_name: Haystack
+      - case_id: 088
+        case_name: Semantic Kernel
+      - case_id: 089
+        case_name: PydanticAI
+      - case_id: 090
+        case_name: Mastra
+      - case_id: 091
+        case_name: Qwen-Agent
+      - case_id: 092
+        case_name: XAgent
+      - case_id: 093
+        case_name: AgentScope
+      - case_id: 094
+        case_name: DB-GPT
+      - case_id: 095
+        case_name: Langchain-Chatchat
+      - case_id: 096
+        case_name: AutoGPT Classic
+      - case_id: 097
+        case_name: SuperAGI
+      - case_id: 098
+        case_name: Continue
+      - case_id: '100'
+        case_name: MultiOn Agent Q
+      top_tags:
+      - tag: reliability
+        count: 50
+      - tag: developer_framework
+        count: 21
+      - tag: scope_limit
+        count: 21
+      - tag: ux_friction
+        count: 20
+      - tag: action_safety
+        count: 19
+      - tag: workflow_reliability
+        count: 17
+      - tag: existing_workflow
+        count: 16
+      - tag: workflow
+        count: 16
+      - tag: user_group
+        count: 14
+      - tag: permission_boundary
+        count: 13
+      category_mix:
+        浏览器/操作系统操作类: 10
+        多 agent 框架: 10
+        开发框架本身: 10
+        编程类: 8
+        客服/对话类: 8
+        个人助理类: 7
+        数据分析类: 6
+        写作/内容类: 2
+      control_flow_mix:
+        workflow: 24
+        react_loop: 16
+        hybrid: 12
+        multi_agent: 7
+        plan_then_execute: 2
+    - cluster_id: C02
+      size: 13
+      members:
+      - case_id: '011'
+        case_name: Perplexity
+      - case_id: '012'
+        case_name: GPT Researcher
+      - case_id: '013'
+        case_name: STORM
+      - case_id: '041'
+        case_name: Limitless
+      - case_id: '043'
+        case_name: Genspark
+      - case_id: '044'
+        case_name: Phind
+      - case_id: '045'
+        case_name: SciSpace Copilot
+      - case_id: '046'
+        case_name: Lex
+      - case_id: '047'
+        case_name: Sudowrite
+      - case_id: '051'
+        case_name: Elicit
+      - case_id: '052'
+        case_name: Consensus
+      - case_id: '053'
+        case_name: You.com
+      - case_id: '054'
+        case_name: HyperWrite
+      top_tags:
+      - tag: reliability
+        count: 10
+      - tag: citations
+        count: 9
+      - tag: scope_limit
+        count: 9
+      - tag: fact_checking
+        count: 7
+      - tag: research
+        count: 7
+      - tag: retrieval_quality
+        count: 7
+      - tag: user_group
+        count: 5
+      - tag: search_grounding
+        count: 5
+      - tag: structured_output
+        count: 5
+      - tag: existing_workflow
+        count: 5
+      category_mix:
+        研究/搜索类: 9
+        写作/内容类: 3
+        个人助理类: 1
+      control_flow_mix:
+        plan_then_execute: 6
+        workflow: 4
+        multi_agent: 2
+        hybrid: 1
+    - cluster_id: C03
+      size: 3
+      members:
+      - case_id: '021'
+        case_name: Harvey
+      - case_id: '050'
+        case_name: CoCounsel
+      - case_id: '065'
+        case_name: Spellbook
+      top_tags:
+      - tag: professional_review
+        count: 3
+      - tag: reliability
+        count: 3
+      - tag: legal_domain
+        count: 3
+      - tag: existing_workflow
+        count: 3
+      - tag: enterprise_deployment
+        count: 2
+      - tag: human_review
+        count: 2
+      - tag: cost_pressure
+        count: 1
+      - tag: workflow
+        count: 1
+      - tag: safety
+        count: 1
+      - tag: architecture_uncertainty
+        count: 1
+      category_mix:
+        垂直行业类: 3
+      control_flow_mix:
+        workflow: 3
+    - cluster_id: C04
+      size: 6
+      members:
+      - case_id: '022'
+        case_name: Claygent / Clay
+      - case_id: '056'
+        case_name: Anyword
+      - case_id: 068
+        case_name: 11x.ai Alice
+      - case_id: 069
+        case_name: Artisan Ava
+      - case_id: '070'
+        case_name: Mercor
+      - case_id: '071'
+        case_name: Paradox Olivia
+      top_tags:
+      - tag: reliability
+        count: 6
+      - tag: crm_integration
+        count: 4
+      - tag: ux_friction
+        count: 3
+      - tag: scope_limit
+        count: 3
+      - tag: data_quality
+        count: 3
+      - tag: sales_workflow
+        count: 3
+      - tag: human_review
+        count: 3
+      - tag: action_safety
+        count: 2
+      - tag: structured_output
+        count: 2
+      - tag: existing_workflow
+        count: 2
+      category_mix:
+        垂直行业类: 5
+        写作/内容类: 1
+      control_flow_mix:
+        workflow: 6
+    - cluster_id: C05
+      size: 3
+      members:
+      - case_id: 029
+        case_name: Bolt.new
+      - case_id: '032'
+        case_name: Anthropic Computer Use API
+      - case_id: 099
+        case_name: v0
+      top_tags:
+      - tag: reliability
+        count: 3
+      - tag: scope_limit
+        count: 2
+      - tag: frontend_workflow
+        count: 2
+      - tag: safety
+        count: 2
+      - tag: visual_grounding
+        count: 2
+      - tag: cost_pressure
+        count: 1
+      - tag: installation_friction
+        count: 1
+      - tag: capability_gap
+        count: 1
+      - tag: user_trust
+        count: 1
+      - tag: browser_infra
+        count: 1
+      category_mix:
+        编程类: 2
+        浏览器/操作系统操作类: 1
+      control_flow_mix:
+        hybrid: 2
+        react_loop: 1
+    - cluster_id: C06
+      size: 3
+      members:
+      - case_id: '042'
+        case_name: Inflection Pi
+      - case_id: 080
+        case_name: Character.AI
+      - case_id: 081
+        case_name: Replika
+      top_tags:
+      - tag: companionship
+        count: 3
+      - tag: business_continuity
+        count: 3
+      - tag: scope_limit
+        count: 3
+      - tag: roleplay
+        count: 3
+      - tag: memory_management
+        count: 2
+      - tag: moderation
+        count: 2
+      - tag: safety
+        count: 2
+      - tag: user_trust
+        count: 2
+      - tag: differentiation
+        count: 1
+      - tag: product_maturity
+        count: 1
+      category_mix:
+        游戏/创意类: 2
+        个人助理类: 1
+      control_flow_mix:
+        react_loop: 3
+    - cluster_id: C07
+      size: 1
+      members:
+      - case_id: '057'
+        case_name: Hex Magic AI
+      top_tags:
+      - tag: data_governance
+        count: 1
+      - tag: professional_review
+        count: 1
+      - tag: ux_friction
+        count: 1
+      - tag: scope_limit
+        count: 1
+      - tag: data_analysis
+        count: 1
+      - tag: integration_friction
+        count: 1
+      - tag: permission_boundary
+        count: 1
+      - tag: context_management
+        count: 1
+      - tag: code_generation
+        count: 1
+      - tag: text_to_sql
+        count: 1
+      category_mix:
+        数据分析类: 1
+      control_flow_mix:
+        workflow: 1
+    - cluster_id: C08
+      size: 2
+      members:
+      - case_id: '066'
+        case_name: Hippocratic AI
+      - case_id: '067'
+        case_name: Glass Health
+      top_tags:
+      - tag: high_stakes_domain
+        count: 2
+      - tag: human_review
+        count: 2
+      - tag: domain_context
+        count: 2
+      - tag: privacy_risk
+        count: 1
+      - tag: scope_limit
+        count: 1
+      - tag: action_integration
+        count: 1
+      - tag: sales_workflow
+        count: 1
+      - tag: voice_agent
+        count: 1
+      - tag: handoff
+        count: 1
+      - tag: professional_review
+        count: 1
+      category_mix:
+        垂直行业类: 2
+      control_flow_mix:
+        workflow: 1
+        plan_then_execute: 1
+    - cluster_id: C09
+      size: 2
+      members:
+      - case_id: '072'
+        case_name: Numeric AI
+      - case_id: '073'
+        case_name: Pry Financial
+      top_tags:
+      - tag: reliability
+        count: 2
+      - tag: data_quality
+        count: 2
+      - tag: high_stakes_domain
+        count: 2
+      - tag: database_integration
+        count: 2
+      - tag: professional_review
+        count: 1
+      - tag: observability
+        count: 1
+      - tag: auditability
+        count: 1
+      - tag: scope_limit
+        count: 1
+      - tag: onboarding
+        count: 1
+      - tag: workflow
+        count: 1
+      category_mix:
+        垂直行业类: 2
+      control_flow_mix:
+        workflow: 2
+    - cluster_id: C10
+      size: 2
+      members:
+      - case_id: '074'
+        case_name: EliseAI
+      - case_id: '075'
+        case_name: Structurely
+      top_tags:
+      - tag: reliability
+        count: 2
+      - tag: scope_limit
+        count: 2
+      - tag: data_quality
+        count: 2
+      - tag: domain_knowledge
+        count: 2
+      - tag: crm_integration
+        count: 2
+      - tag: legal_domain
+        count: 2
+      - tag: human_review
+        count: 2
+      - tag: domain_context
+        count: 2
+      - tag: voice_agent
+        count: 1
+      - tag: action_integration
+        count: 1
+      category_mix:
+        垂直行业类: 2
+      control_flow_mix:
+        workflow: 2
+    - cluster_id: C11
+      size: 3
+      members:
+      - case_id: 082
+        case_name: AI Dungeon
+      - case_id: 083
+        case_name: Inworld AI
+      - case_id: 084
+        case_name: Convai
+      top_tags:
+      - tag: reliability
+        count: 3
+      - tag: game_agent
+        count: 3
+      - tag: moderation
+        count: 2
+      - tag: context_management
+        count: 2
+      - tag: scope_limit
+        count: 2
+      - tag: action_integration
+        count: 2
+      - tag: integration_friction
+        count: 2
+      - tag: voice_agent
+        count: 2
+      - tag: privacy_risk
+        count: 1
+      - tag: cost_pressure
+        count: 1
+      category_mix:
+        游戏/创意类: 3
+      control_flow_mix:
+        react_loop: 3
+    - cluster_id: C12
+      size: 1
+      members:
+      - case_id: 085
+        case_name: Suno
+      top_tags:
+      - tag: knowledge_quality
+        count: 1
+      - tag: reliability
+        count: 1
+      - tag: professional_review
+        count: 1
+      - tag: scope_limit
+        count: 1
+      - tag: safety
+        count: 1
+      - tag: creative_workflow
+        count: 1
+      - tag: content_quality
+        count: 1
+      - tag: structured_output
+        count: 1
+      - tag: legal_domain
+        count: 1
+      category_mix:
+        游戏/创意类: 1
+      control_flow_mix:
+        workflow: 1
+  k_15:
+    requested_k: 15
+    actual_k: 15
+    size_summary:
+      sizes_desc: &id004
+      - 57
+      - 8
+      - 6
+      - 5
+      - 3
+      - 3
+      - 3
+      - 3
+      - 2
+      - 2
+      - 2
+      - 2
+      - 2
+      - 1
+      - 1
+      min: 1
+      max: 57
+    clusters:
+    - cluster_id: C01
+      size: 57
+      members:
+      - case_id: '001'
+        case_name: Cursor
+      - case_id: '002'
+        case_name: Claude Code
+      - case_id: '003'
+        case_name: Aider
+      - case_id: '004'
+        case_name: Cline
+      - case_id: '005'
+        case_name: Browser Use
+      - case_id: '006'
+        case_name: Skyvern
+      - case_id: '007'
+        case_name: Manus
+      - case_id: 008
+        case_name: Intercom Fin
+      - case_id: 009
+        case_name: Decagon
+      - case_id: '010'
+        case_name: Lindy
+      - case_id: '014'
+        case_name: Jasper Agents
+      - case_id: '015'
+        case_name: PandasAI
+      - case_id: '016'
+        case_name: CrewAI
+      - case_id: '017'
+        case_name: AutoGen
+      - case_id: 018
+        case_name: Dify
+      - case_id: 019
+        case_name: Coze / 扣子
+      - case_id: '020'
+        case_name: AgentGPT
+      - case_id: '023'
+        case_name: 智谱 AutoGLM
+      - case_id: '024'
+        case_name: ChatDev
+      - case_id: '025'
+        case_name: BabyAGI
+      - case_id: '026'
+        case_name: Adept ACT-1
+      - case_id: '027'
+        case_name: Devin
+      - case_id: 028
+        case_name: Replit Agent
+      - case_id: '030'
+        case_name: OpenHands
+      - case_id: '033'
+        case_name: Stagehand
+      - case_id: '034'
+        case_name: Anchor Browser
+      - case_id: '035'
+        case_name: Sierra
+      - case_id: '036'
+        case_name: Ada AI Agent
+      - case_id: '037'
+        case_name: Zendesk AI Agents
+      - case_id: 038
+        case_name: Forethought AI Agent
+      - case_id: '040'
+        case_name: Notion AI
+      - case_id: 048
+        case_name: Julius
+      - case_id: 049
+        case_name: LangGraph
+      - case_id: '055'
+        case_name: Copy.ai GTM AI
+      - case_id: 058
+        case_name: Vanna
+      - case_id: 059
+        case_name: Defog.ai
+      - case_id: '060'
+        case_name: Outerbase EZQL
+      - case_id: '061'
+        case_name: OpenAI Swarm
+      - case_id: '062'
+        case_name: MetaGPT
+      - case_id: '063'
+        case_name: CAMEL-AI
+      - case_id: '064'
+        case_name: Agno
+      - case_id: '076'
+        case_name: LaVague
+      - case_id: '077'
+        case_name: Cresta AI Agent
+      - case_id: 078
+        case_name: Kustomer AI Agents
+      - case_id: 086
+        case_name: LlamaIndex
+      - case_id: 087
+        case_name: Haystack
+      - case_id: 088
+        case_name: Semantic Kernel
+      - case_id: 089
+        case_name: PydanticAI
+      - case_id: 090
+        case_name: Mastra
+      - case_id: 091
+        case_name: Qwen-Agent
+      - case_id: 092
+        case_name: XAgent
+      - case_id: 093
+        case_name: AgentScope
+      - case_id: 094
+        case_name: DB-GPT
+      - case_id: 096
+        case_name: AutoGPT Classic
+      - case_id: 097
+        case_name: SuperAGI
+      - case_id: 098
+        case_name: Continue
+      - case_id: '100'
+        case_name: MultiOn Agent Q
+      top_tags:
+      - tag: reliability
+        count: 48
+      - tag: developer_framework
+        count: 21
+      - tag: ux_friction
+        count: 20
+      - tag: scope_limit
+        count: 20
+      - tag: action_safety
+        count: 17
+      - tag: workflow_reliability
+        count: 17
+      - tag: existing_workflow
+        count: 16
+      - tag: workflow
+        count: 15
+      - tag: permission_boundary
+        count: 12
+      - tag: user_group
+        count: 11
+      category_mix:
+        多 agent 框架: 10
+        浏览器/操作系统操作类: 9
+        开发框架本身: 9
+        编程类: 8
+        客服/对话类: 8
+        数据分析类: 6
+        个人助理类: 5
+        写作/内容类: 2
+      control_flow_mix:
+        workflow: 23
+        react_loop: 15
+        hybrid: 10
+        multi_agent: 7
+        plan_then_execute: 2
+    - cluster_id: C02
+      size: 8
+      members:
+      - case_id: '011'
+        case_name: Perplexity
+      - case_id: '041'
+        case_name: Limitless
+      - case_id: '043'
+        case_name: Genspark
+      - case_id: '044'
+        case_name: Phind
+      - case_id: '045'
+        case_name: SciSpace Copilot
+      - case_id: '051'
+        case_name: Elicit
+      - case_id: '052'
+        case_name: Consensus
+      - case_id: '053'
+        case_name: You.com
+      top_tags:
+      - tag: reliability
+        count: 7
+      - tag: citations
+        count: 7
+      - tag: retrieval_quality
+        count: 6
+      - tag: research
+        count: 5
+      - tag: search_grounding
+        count: 5
+      - tag: fact_checking
+        count: 4
+      - tag: user_group
+        count: 4
+      - tag: scope_limit
+        count: 4
+      - tag: structured_output
+        count: 4
+      - tag: professional_review
+        count: 3
+      category_mix:
+        研究/搜索类: 7
+        个人助理类: 1
+      control_flow_mix:
+        plan_then_execute: 5
+        workflow: 2
+        multi_agent: 1
+    - cluster_id: C03
+      size: 5
+      members:
+      - case_id: '012'
+        case_name: GPT Researcher
+      - case_id: '013'
+        case_name: STORM
+      - case_id: '046'
+        case_name: Lex
+      - case_id: '047'
+        case_name: Sudowrite
+      - case_id: '054'
+        case_name: HyperWrite
+      top_tags:
+      - tag: scope_limit
+        count: 5
+      - tag: reliability
+        count: 3
+      - tag: fact_checking
+        count: 3
+      - tag: writing_workflow
+        count: 3
+      - tag: content_quality
+        count: 3
+      - tag: human_review
+        count: 3
+      - tag: research
+        count: 2
+      - tag: citations
+        count: 2
+      - tag: user_trust
+        count: 2
+      - tag: open_source
+        count: 2
+      category_mix:
+        写作/内容类: 3
+        研究/搜索类: 2
+      control_flow_mix:
+        workflow: 2
+        plan_then_execute: 1
+        multi_agent: 1
+        hybrid: 1
+    - cluster_id: C04
+      size: 3
+      members:
+      - case_id: '021'
+        case_name: Harvey
+      - case_id: '050'
+        case_name: CoCounsel
+      - case_id: '065'
+        case_name: Spellbook
+      top_tags:
+      - tag: professional_review
+        count: 3
+      - tag: reliability
+        count: 3
+      - tag: legal_domain
+        count: 3
+      - tag: existing_workflow
+        count: 3
+      - tag: enterprise_deployment
+        count: 2
+      - tag: human_review
+        count: 2
+      - tag: cost_pressure
+        count: 1
+      - tag: workflow
+        count: 1
+      - tag: safety
+        count: 1
+      - tag: architecture_uncertainty
+        count: 1
+      category_mix:
+        垂直行业类: 3
+      control_flow_mix:
+        workflow: 3
+    - cluster_id: C05
+      size: 6
+      members:
+      - case_id: '022'
+        case_name: Claygent / Clay
+      - case_id: '056'
+        case_name: Anyword
+      - case_id: 068
+        case_name: 11x.ai Alice
+      - case_id: 069
+        case_name: Artisan Ava
+      - case_id: '070'
+        case_name: Mercor
+      - case_id: '071'
+        case_name: Paradox Olivia
+      top_tags:
+      - tag: reliability
+        count: 6
+      - tag: crm_integration
+        count: 4
+      - tag: ux_friction
+        count: 3
+      - tag: scope_limit
+        count: 3
+      - tag: data_quality
+        count: 3
+      - tag: sales_workflow
+        count: 3
+      - tag: human_review
+        count: 3
+      - tag: action_safety
+        count: 2
+      - tag: structured_output
+        count: 2
+      - tag: existing_workflow
+        count: 2
+      category_mix:
+        垂直行业类: 5
+        写作/内容类: 1
+      control_flow_mix:
+        workflow: 6
+    - cluster_id: C06
+      size: 3
+      members:
+      - case_id: 029
+        case_name: Bolt.new
+      - case_id: '032'
+        case_name: Anthropic Computer Use API
+      - case_id: 099
+        case_name: v0
+      top_tags:
+      - tag: reliability
+        count: 3
+      - tag: scope_limit
+        count: 2
+      - tag: frontend_workflow
+        count: 2
+      - tag: safety
+        count: 2
+      - tag: visual_grounding
+        count: 2
+      - tag: cost_pressure
+        count: 1
+      - tag: installation_friction
+        count: 1
+      - tag: capability_gap
+        count: 1
+      - tag: user_trust
+        count: 1
+      - tag: browser_infra
+        count: 1
+      category_mix:
+        编程类: 2
+        浏览器/操作系统操作类: 1
+      control_flow_mix:
+        hybrid: 2
+        react_loop: 1
+    - cluster_id: C07
+      size: 2
+      members:
+      - case_id: '031'
+        case_name: OpenAI Operator
+      - case_id: 095
+        case_name: Langchain-Chatchat
+      top_tags:
+      - tag: action_safety
+        count: 2
+      - tag: browser_automation
+        count: 1
+      - tag: cost_pressure
+        count: 1
+      - tag: user_group
+        count: 1
+      - tag: anti_automation
+        count: 1
+      - tag: safety
+        count: 1
+      - tag: visual_grounding
+        count: 1
+      - tag: browser_reliability
+        count: 1
+      - tag: browser_infra
+        count: 1
+      - tag: react_loop
+        count: 1
+      category_mix:
+        浏览器/操作系统操作类: 1
+        开发框架本身: 1
+      control_flow_mix:
+        react_loop: 1
+        workflow: 1
+    - cluster_id: C08
+      size: 2
+      members:
+      - case_id: 039
+        case_name: Rabbit R1
+      - case_id: 079
+        case_name: Humane AI Pin
+      top_tags:
+      - tag: reliability
+        count: 2
+      - tag: user_group
+        count: 2
+      - tag: capability_gap
+        count: 2
+      - tag: hardware_agent
+        count: 2
+      - tag: voice_agent
+        count: 2
+      - tag: differentiation
+        count: 1
+      - tag: workflow
+        count: 1
+      - tag: architecture_uncertainty
+        count: 1
+      - tag: visual_grounding
+        count: 1
+      - tag: no_api_workflow
+        count: 1
+      category_mix:
+        个人助理类: 2
+      control_flow_mix:
+        hybrid: 2
+    - cluster_id: C09
+      size: 3
+      members:
+      - case_id: '042'
+        case_name: Inflection Pi
+      - case_id: 080
+        case_name: Character.AI
+      - case_id: 081
+        case_name: Replika
+      top_tags:
+      - tag: companionship
+        count: 3
+      - tag: business_continuity
+        count: 3
+      - tag: scope_limit
+        count: 3
+      - tag: roleplay
+        count: 3
+      - tag: memory_management
+        count: 2
+      - tag: moderation
+        count: 2
+      - tag: safety
+        count: 2
+      - tag: user_trust
+        count: 2
+      - tag: differentiation
+        count: 1
+      - tag: product_maturity
+        count: 1
+      category_mix:
+        游戏/创意类: 2
+        个人助理类: 1
+      control_flow_mix:
+        react_loop: 3
+    - cluster_id: C10
+      size: 1
+      members:
+      - case_id: '057'
+        case_name: Hex Magic AI
+      top_tags:
+      - tag: data_governance
+        count: 1
+      - tag: professional_review
+        count: 1
+      - tag: ux_friction
+        count: 1
+      - tag: scope_limit
+        count: 1
+      - tag: data_analysis
+        count: 1
+      - tag: integration_friction
+        count: 1
+      - tag: permission_boundary
+        count: 1
+      - tag: context_management
+        count: 1
+      - tag: code_generation
+        count: 1
+      - tag: text_to_sql
+        count: 1
+      category_mix:
+        数据分析类: 1
+      control_flow_mix:
+        workflow: 1
+    - cluster_id: C11
+      size: 2
+      members:
+      - case_id: '066'
+        case_name: Hippocratic AI
+      - case_id: '067'
+        case_name: Glass Health
+      top_tags:
+      - tag: high_stakes_domain
+        count: 2
+      - tag: human_review
+        count: 2
+      - tag: domain_context
+        count: 2
+      - tag: privacy_risk
+        count: 1
+      - tag: scope_limit
+        count: 1
+      - tag: action_integration
+        count: 1
+      - tag: sales_workflow
+        count: 1
+      - tag: voice_agent
+        count: 1
+      - tag: handoff
+        count: 1
+      - tag: professional_review
+        count: 1
+      category_mix:
+        垂直行业类: 2
+      control_flow_mix:
+        workflow: 1
+        plan_then_execute: 1
+    - cluster_id: C12
+      size: 2
+      members:
+      - case_id: '072'
+        case_name: Numeric AI
+      - case_id: '073'
+        case_name: Pry Financial
+      top_tags:
+      - tag: reliability
+        count: 2
+      - tag: data_quality
+        count: 2
+      - tag: high_stakes_domain
+        count: 2
+      - tag: database_integration
+        count: 2
+      - tag: professional_review
+        count: 1
+      - tag: observability
+        count: 1
+      - tag: auditability
+        count: 1
+      - tag: scope_limit
+        count: 1
+      - tag: onboarding
+        count: 1
+      - tag: workflow
+        count: 1
+      category_mix:
+        垂直行业类: 2
+      control_flow_mix:
+        workflow: 2
+    - cluster_id: C13
+      size: 2
+      members:
+      - case_id: '074'
+        case_name: EliseAI
+      - case_id: '075'
+        case_name: Structurely
+      top_tags:
+      - tag: reliability
+        count: 2
+      - tag: scope_limit
+        count: 2
+      - tag: data_quality
+        count: 2
+      - tag: domain_knowledge
+        count: 2
+      - tag: crm_integration
+        count: 2
+      - tag: legal_domain
+        count: 2
+      - tag: human_review
+        count: 2
+      - tag: domain_context
+        count: 2
+      - tag: voice_agent
+        count: 1
+      - tag: action_integration
+        count: 1
+      category_mix:
+        垂直行业类: 2
+      control_flow_mix:
+        workflow: 2
+    - cluster_id: C14
+      size: 3
+      members:
+      - case_id: 082
+        case_name: AI Dungeon
+      - case_id: 083
+        case_name: Inworld AI
+      - case_id: 084
+        case_name: Convai
+      top_tags:
+      - tag: reliability
+        count: 3
+      - tag: game_agent
+        count: 3
+      - tag: moderation
+        count: 2
+      - tag: context_management
+        count: 2
+      - tag: scope_limit
+        count: 2
+      - tag: action_integration
+        count: 2
+      - tag: integration_friction
+        count: 2
+      - tag: voice_agent
+        count: 2
+      - tag: privacy_risk
+        count: 1
+      - tag: cost_pressure
+        count: 1
+      category_mix:
+        游戏/创意类: 3
+      control_flow_mix:
+        react_loop: 3
+    - cluster_id: C15
+      size: 1
+      members:
+      - case_id: 085
+        case_name: Suno
+      top_tags:
+      - tag: knowledge_quality
+        count: 1
+      - tag: reliability
+        count: 1
+      - tag: professional_review
+        count: 1
+      - tag: scope_limit
+        count: 1
+      - tag: safety
+        count: 1
+      - tag: creative_workflow
+        count: 1
+      - tag: content_quality
+        count: 1
+      - tag: structured_output
+        count: 1
+      - tag: legal_domain
+        count: 1
+      category_mix:
+        游戏/创意类: 1
+      control_flow_mix:
+        workflow: 1
+dendrogram:
+  linkage:
+  - node: node_100
+    left: '005'
+    right: '006'
+    distance: 0.106228
+    size: 2
+  - node: node_101
+    left: '001'
+    right: '004'
+    distance: 0.117349
+    size: 2
+  - node: node_102
+    left: '076'
+    right: node_100
+    distance: 0.125465
+    size: 3
+  - node: node_103
+    left: '003'
+    right: node_101
+    distance: 0.129924
+    size: 3
+  - node: node_104
+    left: '020'
+    right: '025'
+    distance: 0.130803
+    size: 2
+  - node: node_105
+    left: 008
+    right: '035'
+    distance: 0.134027
+    size: 2
+  - node: node_106
+    left: '002'
+    right: node_103
+    distance: 0.142656
+    size: 4
+  - node: node_107
+    left: 096
+    right: node_104
+    distance: 0.164207
+    size: 3
+  - node: node_108
+    left: '033'
+    right: '034'
+    distance: 0.168096
+    size: 2
+  - node: node_109
+    left: '036'
+    right: node_105
+    distance: 0.172047
+    size: 3
+  - node: node_110
+    left: 039
+    right: 079
+    distance: 0.17336
+    size: 2
+  - node: node_111
+    left: 068
+    right: 069
+    distance: 0.176885
+    size: 2
+  - node: node_112
+    left: node_102
+    right: node_108
+    distance: 0.178058
+    size: 5
+  - node: node_113
+    left: '044'
+    right: '053'
+    distance: 0.182767
+    size: 2
+  - node: node_114
+    left: '007'
+    right: node_106
+    distance: 0.184147
+    size: 5
+  - node: node_115
+    left: '024'
+    right: '062'
+    distance: 0.18608
+    size: 2
+  - node: node_116
+    left: 018
+    right: 019
+    distance: 0.188039
+    size: 2
+  - node: node_117
+    left: '042'
+    right: 081
+    distance: 0.190783
+    size: 2
+  - node: node_118
+    left: '015'
+    right: 048
+    distance: 0.196372
+    size: 2
+  - node: node_119
+    left: 083
+    right: 084
+    distance: 0.197034
+    size: 2
+  - node: node_120
+    left: 086
+    right: 089
+    distance: 0.199083
+    size: 2
+  - node: node_121
+    left: '023'
+    right: 028
+    distance: 0.199334
+    size: 2
+  - node: node_122
+    left: '021'
+    right: '050'
+    distance: 0.200121
+    size: 2
+  - node: node_123
+    left: '012'
+    right: '013'
+    distance: 0.200902
+    size: 2
+  - node: node_124
+    left: 078
+    right: node_109
+    distance: 0.202306
+    size: 4
+  - node: node_125
+    left: '014'
+    right: '055'
+    distance: 0.208243
+    size: 2
+  - node: node_126
+    left: 088
+    right: 093
+    distance: 0.209686
+    size: 2
+  - node: node_127
+    left: '063'
+    right: 091
+    distance: 0.210225
+    size: 2
+  - node: node_128
+    left: '045'
+    right: '051'
+    distance: 0.211642
+    size: 2
+  - node: node_129
+    left: 097
+    right: node_107
+    distance: 0.211795
+    size: 4
+  - node: node_130
+    left: node_112
+    right: node_121
+    distance: 0.214242
+    size: 7
+  - node: node_131
+    left: '030'
+    right: node_114
+    distance: 0.218825
+    size: 6
+  - node: node_132
+    left: 059
+    right: 094
+    distance: 0.22355
+    size: 2
+  - node: node_133
+    left: '027'
+    right: 098
+    distance: 0.22523
+    size: 2
+  - node: node_134
+    left: '016'
+    right: node_115
+    distance: 0.225827
+    size: 3
+  - node: node_135
+    left: node_130
+    right: node_131
+    distance: 0.228732
+    size: 13
+  - node: node_136
+    left: '011'
+    right: '043'
+    distance: 0.229939
+    size: 2
+  - node: node_137
+    left: 009
+    right: node_124
+    distance: 0.231563
+    size: 5
+  - node: node_138
+    left: 080
+    right: node_117
+    distance: 0.232438
+    size: 3
+  - node: node_139
+    left: '046'
+    right: '054'
+    distance: 0.233328
+    size: 2
+  - node: node_140
+    left: '070'
+    right: '071'
+    distance: 0.233985
+    size: 2
+  - node: node_141
+    left: '037'
+    right: node_116
+    distance: 0.236014
+    size: 3
+  - node: node_142
+    left: '061'
+    right: '064'
+    distance: 0.236669
+    size: 2
+  - node: node_143
+    left: node_113
+    right: node_136
+    distance: 0.237045
+    size: 4
+  - node: node_144
+    left: node_120
+    right: node_126
+    distance: 0.237084
+    size: 4
+  - node: node_145
+    left: '060'
+    right: node_132
+    distance: 0.241525
+    size: 3
+  - node: node_146
+    left: '017'
+    right: node_144
+    distance: 0.242665
+    size: 5
+  - node: node_147
+    left: '077'
+    right: node_137
+    distance: 0.245521
+    size: 6
+  - node: node_148
+    left: '065'
+    right: node_122
+    distance: 0.251924
+    size: 3
+  - node: node_149
+    left: node_127
+    right: node_146
+    distance: 0.253406
+    size: 7
+  - node: node_150
+    left: node_133
+    right: node_135
+    distance: 0.255243
+    size: 15
+  - node: node_151
+    left: node_118
+    right: node_145
+    distance: 0.257616
+    size: 5
+  - node: node_152
+    left: '040'
+    right: node_142
+    distance: 0.259016
+    size: 3
+  - node: node_153
+    left: node_134
+    right: node_150
+    distance: 0.266538
+    size: 18
+  - node: node_154
+    left: 090
+    right: node_149
+    distance: 0.266672
+    size: 8
+  - node: node_155
+    left: '074'
+    right: '075'
+    distance: 0.268609
+    size: 2
+  - node: node_156
+    left: 092
+    right: node_154
+    distance: 0.272409
+    size: 9
+  - node: node_157
+    left: '022'
+    right: node_111
+    distance: 0.27346
+    size: 3
+  - node: node_158
+    left: node_152
+    right: node_153
+    distance: 0.275306
+    size: 21
+  - node: node_159
+    left: node_156
+    right: node_158
+    distance: 0.278413
+    size: 30
+  - node: node_160
+    left: node_125
+    right: node_141
+    distance: 0.279012
+    size: 5
+  - node: node_161
+    left: '052'
+    right: node_128
+    distance: 0.280317
+    size: 3
+  - node: node_162
+    left: 049
+    right: 087
+    distance: 0.282613
+    size: 2
+  - node: node_163
+    left: '047'
+    right: node_123
+    distance: 0.283944
+    size: 3
+  - node: node_164
+    left: '010'
+    right: node_160
+    distance: 0.284755
+    size: 6
+  - node: node_165
+    left: '026'
+    right: '100'
+    distance: 0.285027
+    size: 2
+  - node: node_166
+    left: 058
+    right: node_151
+    distance: 0.290442
+    size: 6
+  - node: node_167
+    left: node_129
+    right: node_159
+    distance: 0.297132
+    size: 34
+  - node: node_168
+    left: '066'
+    right: '067'
+    distance: 0.298018
+    size: 2
+  - node: node_169
+    left: '072'
+    right: '073'
+    distance: 0.298426
+    size: 2
+  - node: node_170
+    left: node_147
+    right: node_164
+    distance: 0.301677
+    size: 12
+  - node: node_171
+    left: '056'
+    right: node_157
+    distance: 0.302548
+    size: 4
+  - node: node_172
+    left: 082
+    right: node_119
+    distance: 0.307793
+    size: 3
+  - node: node_173
+    left: node_162
+    right: node_167
+    distance: 0.309276
+    size: 36
+  - node: node_174
+    left: node_165
+    right: node_173
+    distance: 0.311515
+    size: 38
+  - node: node_175
+    left: 029
+    right: '032'
+    distance: 0.317481
+    size: 2
+  - node: node_176
+    left: node_170
+    right: node_174
+    distance: 0.318314
+    size: 50
+  - node: node_177
+    left: '041'
+    right: node_143
+    distance: 0.318967
+    size: 5
+  - node: node_178
+    left: node_166
+    right: node_176
+    distance: 0.331866
+    size: 56
+  - node: node_179
+    left: node_140
+    right: node_171
+    distance: 0.332021
+    size: 6
+  - node: node_180
+    left: 038
+    right: node_178
+    distance: 0.334299
+    size: 57
+  - node: node_181
+    left: node_139
+    right: node_163
+    distance: 0.337109
+    size: 5
+  - node: node_182
+    left: 099
+    right: node_175
+    distance: 0.337524
+    size: 3
+  - node: node_183
+    left: '031'
+    right: 095
+    distance: 0.337804
+    size: 2
+  - node: node_184
+    left: node_161
+    right: node_177
+    distance: 0.339876
+    size: 8
+  - node: node_185
+    left: node_110
+    right: node_180
+    distance: 0.341113
+    size: 59
+  - node: node_186
+    left: node_181
+    right: node_184
+    distance: 0.351207
+    size: 13
+  - node: node_187
+    left: node_183
+    right: node_185
+    distance: 0.353993
+    size: 61
+  - node: node_188
+    left: node_182
+    right: node_187
+    distance: 0.359112
+    size: 64
+  - node: node_189
+    left: node_179
+    right: node_188
+    distance: 0.365686
+    size: 70
+  - node: node_190
+    left: node_148
+    right: node_186
+    distance: 0.368954
+    size: 16
+  - node: node_191
+    left: node_189
+    right: node_190
+    distance: 0.373228
+    size: 86
+  - node: node_192
+    left: 085
+    right: node_172
+    distance: 0.379989
+    size: 4
+  - node: node_193
+    left: node_138
+    right: node_191
+    distance: 0.390011
+    size: 89
+  - node: node_194
+    left: node_169
+    right: node_193
+    distance: 0.399575
+    size: 91
+  - node: node_195
+    left: '057'
+    right: node_194
+    distance: 0.401346
+    size: 92
+  - node: node_196
+    left: node_168
+    right: node_195
+    distance: 0.411902
+    size: 94
+  - node: node_197
+    left: node_155
+    right: node_196
+    distance: 0.417537
+    size: 96
+  - node: node_198
+    left: node_192
+    right: node_197
+    distance: 0.434948
+    size: 100
+cross_method_quality_against_A:
+- k: 8
+  adjusted_rand_index: -0.0071
+  normalized_mutual_info: 0.183
+  A_sizes_desc:
+  - 29
+  - 18
+  - 17
+  - 9
+  - 9
+  - 9
+  - 7
+  - 2
+  B_sizes_desc: *id001
+- k: 10
+  adjusted_rand_index: 0.0623
+  normalized_mutual_info: 0.3671
+  A_sizes_desc:
+  - 23
+  - 18
+  - 9
+  - 9
+  - 9
+  - 9
+  - 8
+  - 7
+  - 6
+  - 2
+  B_sizes_desc: *id002
+- k: 12
+  adjusted_rand_index: 0.1189
+  normalized_mutual_info: 0.4571
+  A_sizes_desc:
+  - 18
+  - 16
+  - 9
+  - 9
+  - 9
+  - 8
+  - 7
+  - 7
+  - 7
+  - 6
+  - 2
+  - 2
+  B_sizes_desc: *id003
+- k: 15
+  adjusted_rand_index: 0.1016
+  normalized_mutual_info: 0.4983
+  A_sizes_desc:
+  - 16
+  - 15
+  - 9
+  - 8
+  - 7
+  - 7
+  - 7
+  - 6
+  - 6
+  - 5
+  - 4
+  - 3
+  - 3
+  - 2
+  - 2
+  B_sizes_desc: *id004

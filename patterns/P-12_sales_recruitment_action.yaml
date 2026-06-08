@@ -1,0 +1,155 @@
+pattern_id: P-12
+name: "销售、招聘与地产运营动作代理"
+cluster_id: 12
+size: 7
+
+defining_constraints:
+  - constraint: "任务不是回答问题,而是围绕邮件、日历、CRM、ATS、PMS、短信或表格触发真实业务动作,因此控制流必须是 event/scheduled workflow"
+    evidence_cases: ["010", "022", "068", "069", "071", "074", "075"]
+  - constraint: "销售外联、候选人沟通、看房排期和客户跟进都会影响外部关系或业务记录,高风险动作需要人工确认、handoff 或最终负责人判断"
+    evidence_cases: ["010", "022", "068", "069", "071", "074", "075"]
+  - constraint: "效果高度依赖 CRM、lead history、table state、candidate profile、ATS、PMS/property context 和第三方 enrichment 数据质量"
+    evidence_cases: ["022", "068", "069", "071", "074", "075"]
+  - constraint: "上线会被触发器/动作配置、表格公式、ICP、ATS/PMS/CRM 集成、话术调校和团队流程设计拖住,不是开箱即用的聊天产品"
+    evidence_cases: ["010", "022", "069", "071", "074", "075"]
+  - constraint: "垂直运营场景需要懂销售、招聘或地产业务状态,通用助理不能凭空决定外联策略、录用判断、租赁纠纷或法律披露"
+    evidence_cases: ["022", "068", "069", "071", "074", "075"]
+
+typical_design_choices:
+  control_flow:
+    primary: "workflow"
+    primary_distribution: "workflow 7/7"
+    common_features: ["crm_integration", "handoff"]
+  trigger: "event_driven or scheduled workflow, sometimes user_chat-assisted"
+  memory:
+    main_pattern: "CRM/lead/candidate/property context + conversation + workflow state"
+    notes: "销售外联依赖 CRM + lead_history/campaign_state; 招聘依赖 candidate_profile + ATS; 地产依赖 property_context/PMS + lead_history; Lindy 用 app_state 承接跨应用触发器。"
+  tools:
+    count_range: "7/7 cases tools.built_in_count=-1; closed SaaS products expose integrations and vertical actions rather than public fixed tool registries,主导工具类别如下"
+    skeleton:
+      - "CRM, ATS, PMS, or app integration"
+      - "lead/candidate/property lookup and enrichment"
+      - "email, SMS, voice, or chat outreach"
+      - "scheduling and appointment actions"
+      - "workflow triggers and campaign state"
+      - "human handoff, review, and escalation"
+
+canonical_examples:
+  - case_id: "022"
+    name: "Claygent / Clay"
+    why_canonical: "把 agent 放在 spreadsheet-like 表格里,每一列都是销售研究或 enrichment 步骤"
+  - case_id: "068"
+    name: "11x.ai Alice"
+    why_canonical: "把找线索、研究账户、邮件外联和 CRM 更新包装成 AI SDR"
+  - case_id: "071"
+    name: "Paradox Olivia"
+    why_canonical: "把候选人聊天、筛选、排期和 ATS 更新串成招聘流程"
+  - case_id: "074"
+    name: "EliseAI"
+    why_canonical: "将 agent 垂直化到 multifamily leasing、resident support 和 tour scheduling"
+  - case_id: "075"
+    name: "Structurely"
+    why_canonical: "聚焦房地产 ISA 的短信/聊天跟进、资格筛选和 CRM 更新"
+
+variants_within_cluster:
+  - variant_name: "GTM/销售外联型"
+    cases: ["022", "068", "069"]
+    differentiator: "围绕线索研究、enrichment、个性化文案、序列发送和 CRM 同步"
+    additional_constraints:
+      - "外联质量、反垃圾邮件、品牌声誉和线索数据质量决定自动化上限"
+  - variant_name: "招聘候选人流程型"
+    cases: ["071"]
+    differentiator: "围绕候选人聊天、筛选、排期、ATS 更新和复杂问题转人工"
+    additional_constraints:
+      - "候选人体验、公平性和最终录用责任不能交给 agent 自动决定"
+  - variant_name: "地产租赁与 ISA 型"
+    cases: ["074", "075"]
+    differentiator: "围绕房源/价格/看房日程、租户支持、短信跟进和 CRM/PMS 同步"
+    additional_constraints:
+      - "物业和房产交易场景需要本地业务上下文、人工升级和法律边界"
+
+anti_patterns:
+  - issue: "把自动外联优化成发送量,忽略品牌、spam 和个性化质量"
+    consequence: "销售或地产 agent 会制造低质量消息,伤害品牌并降低回复质量"
+    evidence_cases:
+      - case_id: "068"
+        quote: "Reddit 销售社区讨论 AI SDR 时担心外联质量低、像垃圾邮件并伤害品牌。"
+      - case_id: "069"
+        quote: "Reddit 讨论 Artisan 广告和 AI SDR 时担心自动化外联会制造更多 spam。"
+      - case_id: "069"
+        quote: "Product Hunt 用户反馈销售自动化仍需要仔细设置 ICP 和消息，否则个性化质量不稳定。"
+      - case_id: "075"
+        quote: "G2 用户反馈 AI ISA 话术需要调校，否则对话会显得机械。"
+  - issue: "把 CRM、PMS、ATS 或 enrichment 数据当成天然干净"
+    consequence: "线索评分、看房信息、价格、候选人状态和跟进动作会在源数据层面出错"
+    evidence_cases:
+      - case_id: "022"
+        quote: "用户评论常把 Clay credits 和 enrichment 成本视为主要门槛。"
+      - case_id: "068"
+        quote: "G2 用户对 AI sales tools 的常见反馈是 CRM 数据质量会直接影响结果。"
+      - case_id: "074"
+        quote: "G2 用户反馈物业 AI 需要和 PMS/CRM 数据保持同步，否则会答错房源和价格。"
+      - case_id: "075"
+        quote: "G2 用户反馈线索质量和 CRM 数据质量会影响自动跟进效果。"
+  - issue: "低估垂直工作流的配置、集成和调试成本"
+    consequence: "用户会卡在触发器、表格公式、ATS/PMS/CRM 连接和流程配置上"
+    evidence_cases:
+      - case_id: "010"
+        quote: "用户评论集中在配置工作流要花时间，第一次把触发器和动作串起来有学习成本。"
+      - case_id: "022"
+        quote: "用户反馈学习曲线偏陡，复杂表格和公式工作流需要反复调试。"
+      - case_id: "071"
+        quote: "G2 用户反馈 Paradox 设置和 ATS 集成需要投入，不是即插即用。"
+      - case_id: "074"
+        quote: "G2 用户反馈物业 AI 需要和 PMS/CRM 数据保持同步，否则会答错房源和价格。"
+  - issue: "让 agent 替代最终业务判断"
+    consequence: "邮件、CRM、候选人、租户或房产交易问题会越过人类责任边界"
+    evidence_cases:
+      - case_id: "010"
+        quote: "社区反馈高风险自动化仍需要人工确认，否则邮件、日历、CRM 动作容易出错。"
+      - case_id: "071"
+        quote: "G2 用户反馈候选人体验好坏取决于流程设计，复杂问题仍要人工处理。"
+      - case_id: "074"
+        quote: "G2 用户反馈复杂租户问题仍需要人工客服介入。"
+
+edge_cases:
+  - case_id: "010"
+    name: "Lindy"
+    note: "它原始 category 是个人助理类,但在本簇中表现出的深层约束是跨应用触发器、工作流动作、人审和业务系统集成,与销售/招聘/地产运营动作代理同构。"
+
+when_to_recommend:
+  user_signals:
+    - "用户说 'AI SDR'、'自动找线索/外联/跟进'、'更新 CRM'、'做 lead enrichment'"
+    - "用户提到候选人聊天、筛选、排期、ATS、短信、calendar 或招聘自动化"
+    - "用户提到地产租赁、PMS/CRM、房源价格、tour scheduling、租户支持或 ISA 跟进"
+    - "用户担心 spam、品牌受损、线索质量、CRM 数据质量、话术机械或人工确认"
+    - "用户要把邮件、短信、语音、日历、CRM/ATS/PMS 动作串成 event/scheduled workflow"
+  task_signals:
+    - "任务是对外运营动作,触发来自线索、候选人、客户/租客事件或定时任务"
+    - "需要 CRM/lead_history/candidate_profile/ATS/PMS/property_context 作为记忆"
+    - "输出可能是外联消息、资格筛选、CRM 更新、排期、appointment 或 handoff"
+    - "需要人工确认高风险动作和复杂问题升级"
+    - "效果依赖 ICP、话术、数据质量、字段映射和流程配置"
+
+  quality_metadata:
+    version: "v1_draft"
+    source: "codex_inferred_from_db_2026_05"
+    known_issues:
+      - "Some signals derived from defining_constraints rather than raw user_complaints quotes"
+      - "Multiple judgment points may be packed in single signal lines (separated by /)"
+      - "Missing per-signal evidence_cases backtrace to specific case_id + complaint quote"
+    iteration_plan: "Update signals based on real user matching failures after meta-agent v1 deployment, not now"
+    next_review_trigger: "After 10-20 real user runs through meta-agent reveal matching mismatches"
+
+when_NOT_to_recommend:
+  - "用户要处理入站客服和工单问题,优先考虑 P-04"
+  - "用户只要营销文案/品牌内容生成,不执行外联动作,优先考虑 P-07"
+  - "用户要最终候选人评分、公平性申诉或高风险录用判断,优先考虑 P-11"
+  - "用户要通用跨应用个人自动化但没有垂直业务对象,优先考虑 P-06 或 P-10"
+  - "用户要操作第三方网页后台而不是通过 CRM/ATS/PMS 集成,优先考虑 P-03"
+  - quality_metadata:
+      version: "v1_draft"
+      known_issues:
+        - "Each redirect is a single-line string, lacks structured redirect_reason and evidence_cases subfields"
+        - "Redirect targets verified to exist in P-01 to P-13 but redirect logic not validated by real cases"
+      iteration_plan: "Restructure to {condition, redirect_to, redirect_reason, evidence_cases} schema when refactoring based on real user feedback"

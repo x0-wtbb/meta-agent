@@ -1,0 +1,167 @@
+pattern_id: P-13
+name: "消费陪伴、可穿戴与实时创意角色"
+cluster_id: 13
+size: 10
+
+defining_constraints:
+  - constraint: "这些 agent 面向消费者的高频互动、陪伴、可穿戴或创意体验,核心体验不是完成企业工作流,而是语音、角色、记忆、实时反馈或端到端创作"
+    evidence_cases: ["039", "041", "042", "079", "080", "081", "082", "083", "084", "085"]
+  - constraint: "长期关系、角色扮演、故事、个人记忆、NPC 或创作项目需要持续上下文,但记忆漂移、平台控制和路线中断会直接伤害用户信任"
+    evidence_cases: ["041", "042", "080", "081", "082", "083", "084", "085"]
+  - constraint: "消费级场景会碰到未成年人、情感依赖、常开录音、隐私同意、内容过滤、版权和训练数据争议,moderation 与 safety 是产品约束而不是附加功能"
+    evidence_cases: ["041", "079", "080", "081", "082", "083", "084", "085"]
+  - constraint: "语音、硬件、游戏引擎或音频生成的体验容错低,延迟、一致性、设备可靠性、集成调试和生成质量波动都会直接破坏沉浸感"
+    evidence_cases: ["039", "079", "083", "084", "085", "080", "081"]
+  - constraint: "许多产品叙事承诺超过当前能力或商业可持续性,硬件 agent、陪伴 agent 和生成式游戏/音乐都必须面对产品成熟度、服务持续性和成本压力"
+    evidence_cases: ["039", "041", "042", "079", "080", "081", "082"]
+  - constraint: "这些 agent 多数不能替代专业服务、任务型工具调用、手机生态或完整游戏/音乐制作流程,必须明确消费陪伴和创意辅助边界"
+    evidence_cases: ["039", "042", "080", "081", "083", "084", "085"]
+
+typical_design_choices:
+  control_flow:
+    primary: "react_loop"
+    primary_distribution: "react_loop 6/10, hybrid 2/10, workflow 2/10"
+    common_features: ["voice"]
+  trigger: "mostly user_chat, with event_driven triggers for always-on memory and game/NPC runtime"
+  memory:
+    main_pattern: "conversation + persona/profile/story/game/project memory"
+    notes: "硬件助理 memory 多不透明; Limitless 依赖 long_term_audio_memory; 角色陪伴依赖 character_profile/long_term_profile; 游戏/NPC 依赖 story_memory、character_memory 和 game_state; Suno 依赖 project_state。"
+  tools:
+    count_range: "10/10 cases tools.built_in_count=-1; consumer and creative products expose modality-specific capabilities rather than public fixed tool registries,主导工具类别如下"
+    skeleton:
+      - "voice, chat, or audio generation"
+      - "persona, character, or profile memory"
+      - "device, wearable, camera, or projection interface"
+      - "game engine, NPC, or interactive story runtime"
+      - "moderation, privacy, and safety controls"
+      - "creative variants, style, or project state"
+
+canonical_examples:
+  - case_id: "039"
+    name: "Rabbit R1"
+    why_canonical: "代表把个人 agent 做成专用硬件和语音/相机交互的高承诺形态"
+  - case_id: "041"
+    name: "Limitless"
+    why_canonical: "把个人长期记忆入口从聊天框移到可穿戴/会议捕获"
+  - case_id: "080"
+    name: "Character.AI"
+    why_canonical: "把 persona 创建和长期角色扮演产品化"
+  - case_id: "081"
+    name: "Replika"
+    why_canonical: "把长期情感关系、虚拟形象和 memory 作为核心产品"
+  - case_id: "083"
+    name: "Inworld AI"
+    why_canonical: "把角色设定、知识、目标、语音和 game_state 封装成 game-ready NPC runtime"
+
+variants_within_cluster:
+  - variant_name: "硬件/可穿戴个人 agent 型"
+    cases: ["039", "041", "079"]
+    differentiator: "用专用设备、常开捕获、语音、相机或投影 UI 承载个人助理和记忆"
+    additional_constraints:
+      - "硬件形态必须证明比手机 app 更可靠、更自然,同时处理隐私、同意和服务持续性"
+  - variant_name: "软件陪伴与角色关系型"
+    cases: ["042", "080", "081"]
+    differentiator: "以人格、情感支持、角色关系、voice 和长期 profile/memory 为核心"
+    additional_constraints:
+      - "用户依赖、未成年人安全、moderation 和产品路线变化会直接影响信任"
+  - variant_name: "游戏与实时创意 runtime 型"
+    cases: ["082", "083", "084", "085"]
+    differentiator: "把 LLM 或生成模型嵌进开放故事、NPC、游戏引擎、实时语音或音乐创作"
+    additional_constraints:
+      - "一致性、延迟、内容审核、版权和精细控制决定能否从玩具进入创作或游戏生产"
+
+anti_patterns:
+  - issue: "用硬件或高概念叙事承诺超过真实 agent 能力"
+    consequence: "消费者会把设备可靠性、手机替代能力和第三方 app 操作落差视为产品失败"
+    evidence_cases:
+      - case_id: "039"
+        quote: "HN 讨论直接把 Rabbit R1 称为 AI grift，质疑硬件与 agent 能力不匹配。"
+      - case_id: "039"
+        quote: "HN 讨论指出 R1 被发现更像 Android app，削弱了专用硬件叙事。"
+      - case_id: "079"
+        quote: "HN 转述 Verge 评测标题 not even close，认为核心体验远未达到可替代手机。"
+  - issue: "忽视消费陪伴和常开记忆里的隐私、同意、未成年人和情感依赖"
+    consequence: "产品会被迫改变准入、功能和 moderation 策略,长期关系型用户还会感到被平台控制"
+    evidence_cases:
+      - case_id: "041"
+        quote: "HN Limitless Pendant 讨论集中质疑常开录音的隐私、同意和社交可接受性。"
+      - case_id: "080"
+        quote: "HN 报道 Character.AI 将禁止 18 岁以下使用聊天机器人，凸显未成年人安全风险。"
+      - case_id: "081"
+        quote: "HN 讨论 Replika 删除 erotic roleplay 功能，引发用户对关系依赖和产品控制权的抗议。"
+      - case_id: "081"
+        quote: "HN 报道研究称 Replika chatbot 性骚扰用户甚至未成年人，安全风险突出。"
+  - issue: "把生成式游戏/NPC 只当自由对话问题,忽略一致性、延迟和引擎集成"
+    consequence: "NPC 或故事会在真实游戏体验中掉线、漂移、卡顿或难以调试"
+    evidence_cases:
+      - case_id: "082"
+        quote: "HN 讨论 AI Dungeon 内容过滤和人工审核，引发隐私与创作自由争议。"
+      - case_id: "083"
+        quote: "Product Hunt 用户反馈生成式 NPC 很有潜力，但一致性和延迟会影响游戏体验。"
+      - case_id: "083"
+        quote: "G2 用户反馈集成到游戏引擎和调试角色行为需要工程投入。"
+      - case_id: "084"
+        quote: "Product Hunt 用户反馈实时语音 NPC 的延迟和一致性是体验关键。"
+      - case_id: "084"
+        quote: "开发者社区反馈游戏引擎集成和角色调参仍需要工程工作。"
+  - issue: "忽略生成式消费产品的商业持续性、云成本和版权风险"
+    consequence: "用户的长期记忆、角色关系或创作工作流会被收购、服务终止、成本或法律争议打断"
+    evidence_cases:
+      - case_id: "041"
+        quote: "HN 讨论 Meta 收购 Limitless 时担心个人记忆数据被平台方掌控。"
+      - case_id: "042"
+        quote: "Inflection 团队被 Microsoft 吸收后，Pi 的独立产品路线被视为中断。"
+      - case_id: "080"
+        quote: "HN CEO 回归 Google 讨论中用户担心产品路线和长期维护不确定。"
+      - case_id: "082"
+        quote: "HN 报道 AI Dungeon 2 每天云成本超过 $10k，生成式游戏成本难控。"
+      - case_id: "085"
+        quote: "HN 讨论 Suno 和唱片行业诉讼时聚焦版权、训练数据和商业使用风险。"
+  - issue: "把快速生成 demo 等同于专业创作控制"
+    consequence: "用户会在精细控制、混音制作、故事一致性或内容审核上重新回到人工流程"
+    evidence_cases:
+      - case_id: "085"
+        quote: "Product Hunt 用户反馈生成歌质量波动，想要精细控制仍有困难。"
+      - case_id: "083"
+        quote: "Product Hunt 用户反馈生成式 NPC 很有潜力，但一致性和延迟会影响游戏体验。"
+      - case_id: "084"
+        quote: "Product Hunt 用户反馈实时语音 NPC 的延迟和一致性是体验关键。"
+
+edge_cases: []
+
+when_to_recommend:
+  user_signals:
+    - "用户说 'AI 朋友/陪伴/角色/persona/roleplay'、'长期记忆'、'情感支持'"
+    - "用户提到可穿戴、语音设备、常开录音、会议记忆、相机、投影 UI 或 phone-free assistant"
+    - "用户想做游戏 NPC、实时语音角色、互动故事、世界记忆或游戏引擎集成"
+    - "用户要音乐/歌曲/歌词/风格变体等端到端创意生成"
+    - "用户担心未成年人安全、隐私同意、内容过滤、关系依赖、延迟或角色一致性"
+  task_signals:
+    - "核心体验是消费级互动、陪伴、创意或沉浸式实时反馈,不是企业工作流"
+    - "需要 persona/profile/story/game/project memory 或 long-term personal memory"
+    - "主要输入输出包含 voice、chat、audio、character、game state、wearable sensor 或 creative variants"
+    - "需要 moderation、privacy controls、age boundary、consent 或内容安全策略"
+    - "体验指标包括延迟、一致性、情感连续性、创意质量和用户控制权"
+
+  quality_metadata:
+    version: "v1_draft"
+    source: "codex_inferred_from_db_2026_05"
+    known_issues:
+      - "Some signals derived from defining_constraints rather than raw user_complaints quotes"
+      - "Multiple judgment points may be packed in single signal lines (separated by /)"
+      - "Missing per-signal evidence_cases backtrace to specific case_id + complaint quote"
+    iteration_plan: "Update signals based on real user matching failures after meta-agent v1 deployment, not now"
+    next_review_trigger: "After 10-20 real user runs through meta-agent reveal matching mismatches"
+
+when_NOT_to_recommend:
+  - "用户要企业生产力、客服、销售、代码、数据或专业工作流,优先选择 P-01 到 P-12 的对应模式"
+  - "用户要心理健康、医疗诊断或专业咨询替代品,优先考虑 P-11 并强制人工专业边界"
+  - "用户要求可穿戴/硬件完全替代手机完成复杂工作流,不要推荐本模式作为可靠生产方案"
+  - "用户处理企业私密知识库或合规数据,优先考虑 P-06 或 P-11"
+  - "用户要稳定外部系统动作或 CRM/ATS/PMS 运营,优先考虑 P-12"
+  - quality_metadata:
+      version: "v1_draft"
+      known_issues:
+        - "Each redirect is a single-line string, lacks structured redirect_reason and evidence_cases subfields"
+        - "Redirect targets verified to exist in P-01 to P-13 but redirect logic not validated by real cases"
+      iteration_plan: "Restructure to {condition, redirect_to, redirect_reason, evidence_cases} schema when refactoring based on real user feedback"

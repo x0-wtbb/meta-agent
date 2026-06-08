@@ -1,0 +1,145 @@
+pattern_id: P-08
+name: "数据分析、Text-to-SQL 与 BI 工作台"
+cluster_id: 8
+size: 7
+
+defining_constraints:
+  - constraint: "用户用自然语言问数据,但可验证结果必须落到 SQL、Python、图表、notebook cell 或数据应用执行上,纯文本回答不足以支撑分析"
+    evidence_cases: ["015", "048", "057", "058", "059", "060", "094"]
+  - constraint: "正确性高度依赖 dataframe、file、notebook、database schema、metadata、语义层和训练样例,缺少结构上下文会生成错误 SQL 或错误分析"
+    evidence_cases: ["015", "048", "057", "058", "059", "060", "094"]
+  - constraint: "复杂查询、统计解释、图表细节和指标口径仍需要人审或 validation,看似合理的结果可能在 schema、统计或业务定义上出错"
+    evidence_cases: ["015", "048", "057", "058", "059", "060", "094"]
+  - constraint: "数据工具会连接真实数据库、运行代码、生成文件或写入训练记忆,权限、审计、注入防护、路径边界和数据治理不能被 AI 功能替代"
+    evidence_cases: ["015", "048", "057", "058", "059", "060", "094"]
+  - constraint: "多轮数据分析需要保留会话、文件、schema、workspace 或 training memory; 记忆丢失或错误 SQL 自动写入会污染后续分析"
+    evidence_cases: ["015", "048", "057", "058", "060"]
+
+typical_design_choices:
+  control_flow:
+    primary: "workflow"
+    primary_distribution: "workflow 5/7, react_loop 2/7"
+    common_features: []
+    common_features_notes: "簇内 features 字段差异大,无共同 feature >=50%; code_generation、execution、human_review、sql_generation、validation 各为 2/7。"
+  trigger: "user_chat, with API exposure for embeddable text-to-SQL systems"
+  memory:
+    main_pattern: "conversation + database_schema/file/notebook context + optional vector/training memory"
+    notes: "Text-to-SQL 产品以 database_schema 和 metadata 为核心; 文件/Notebook 分析产品依赖 file_context 或 notebook_context; Vanna/DB-GPT 等会引入 vector memory 或 training data。"
+  tools:
+    count_range: "7/7 cases tools.built_in_count=-1; data SaaS and open-source platforms expose database/model-specific tools rather than public fixed registries,主导工具类别如下"
+    skeleton:
+      - "schema inspection and metadata retrieval"
+      - "SQL or Python generation"
+      - "query/code execution"
+      - "chart and file output generation"
+      - "validation and error correction"
+      - "permission, audit, and data governance controls"
+
+canonical_examples:
+  - case_id: "015"
+    name: "PandasAI"
+    why_canonical: "让 LLM 生成可执行 pandas/SQL 分析代码并用错误修正闭环处理失败"
+  - case_id: "048"
+    name: "Julius"
+    why_canonical: "把代码执行、图表和解释封装给非工程用户"
+  - case_id: "057"
+    name: "Hex Magic AI"
+    why_canonical: "把 AI 嵌进 notebook cell,代表数据科学工作台内协作"
+  - case_id: "058"
+    name: "Vanna"
+    why_canonical: "把 text-to-SQL 质量建立在 schema、DDL、文档和 question-SQL pairs 的训练记忆上"
+  - case_id: "060"
+    name: "Outerbase EZQL"
+    why_canonical: "把 AI SQL 生成嵌入数据库浏览器和 schema inspection"
+
+variants_within_cluster:
+  - variant_name: "Notebook/文件分析型"
+    cases: ["015", "048", "057"]
+    differentiator: "围绕上传文件、dataframe、notebook cell、Python/SQL 代码和图表解释工作"
+    additional_constraints:
+      - "统计正确性、可复现性和图表细节需要回到代码或 notebook 上下文审查"
+  - variant_name: "生产 Text-to-SQL 型"
+    cases: ["058", "059", "060"]
+    differentiator: "围绕企业 schema、metadata、semantic layer、SQL generation 和 query execution 工作"
+    additional_constraints:
+      - "指标口径、权限策略和训练数据质量决定能否进入真实业务数据库"
+
+anti_patterns:
+  - issue: "把自然语言生成的 SQL 或分析结果当成已经正确"
+    consequence: "复杂 schema、统计假设或指标口径会让答案看似合理但实际错误"
+    evidence_cases:
+      - case_id: "048"
+        quote: "HN Julius AI 讨论质疑自动数据分析的统计正确性和可复现性。"
+      - case_id: "059"
+        quote: "HN text-to-SQL 生产讨论指出自然语言查询很容易在复杂 schema 上生成错误 SQL。"
+      - case_id: "060"
+        quote: "Product Hunt 用户反馈自然语言 SQL 很有用，但复杂查询仍要懂 schema 才能判断对错。"
+  - issue: "让错误记忆或断裂上下文进入后续数据分析"
+    consequence: "SQL 训练记忆、conversation history 或文件上下文一旦污染,后续查询会持续偏离"
+    evidence_cases:
+      - case_id: "058"
+        quote: "Wrong SQL gets auto-saved to Tool Memory without validation，错误 SQL 会污染记忆。"
+      - case_id: "015"
+        quote: "Agent ignores Conversation History，用户报告 SQL prompt 缺 placeholder 导致会话记忆失效。"
+  - issue: "用 AI 数据功能绕过权限、审计和安全边界"
+    consequence: "查询执行、训练接口或文件输出会引入路径穿越、SQL 注入和未授权数据访问风险"
+    evidence_cases:
+      - case_id: "015"
+        quote: "Path Traversal in Chart Creation，图表文件生成暴露安全边界问题。"
+      - case_id: "058"
+        quote: "SQL Injection vulnerability in remove_training_data，训练数据接口出现安全漏洞。"
+      - case_id: "057"
+        quote: "G2 用户反馈复杂权限、数据连接和团队协作设置会增加管理成本。"
+      - case_id: "060"
+        quote: "G2 用户反馈数据库连接和团队权限配置会增加采用成本。"
+  - issue: "低估数据库连接、驱动、节点和部署环境的落地摩擦"
+    consequence: "数据团队会卡在 SQL Server、模型推理、AWEL 节点或团队权限设置上,而不是模型能力本身"
+    evidence_cases:
+      - case_id: "059"
+        quote: "GitHub SQLCoder 用户 issue 反映模型部署和推理环境配置是落地门槛。"
+      - case_id: "094"
+        quote: "Awel Agent Resource Knowledge node not work，AWEL agent 节点会失效。"
+      - case_id: "094"
+        quote: "Connect SQL server error，缺少 pymssql 导致 SQL Server 连接失败。"
+
+edge_cases:
+  - case_id: "094"
+    name: "DB-GPT"
+    note: "它看起来像开发框架或数据应用平台,但本簇中主导约束是 text-to-SQL、数据库连接、指标口径和审计边界,因此更接近数据/BI 模式。"
+
+when_to_recommend:
+  user_signals:
+    - "用户说 '用自然语言问数据库/CSV/Excel/DataFrame'、'帮我写 SQL/Python 分析'"
+    - "用户提到 schema、metadata、semantic layer、text-to-SQL、BI、notebook、chart 或 dashboard"
+    - "用户担心复杂 schema 上 SQL 会错、统计不可复现、需要懂 schema 才能判断对错"
+    - "用户要把查询、图表、数据清洗、文件输出或 notebook cell 接进现有分析流程"
+    - "用户关注数据库权限、团队协作、连接驱动、SQL Server 或部署推理环境"
+  task_signals:
+    - "输入是表、schema、CSV、notebook、数据库连接、指标问题或业务数据"
+    - "输出是 SQL、Python、图表、解释、数据表、BI 结果或可运行查询"
+    - "任务需要执行和验证,不能只给自然语言结论"
+    - "需要保留 file_context、notebook_context、database_schema 或 training memory"
+    - "必须处理权限、审计、注入防护、指标口径和数据治理"
+
+  quality_metadata:
+    version: "v1_draft"
+    source: "codex_inferred_from_db_2026_05"
+    known_issues:
+      - "Some signals derived from defining_constraints rather than raw user_complaints quotes"
+      - "Multiple judgment points may be packed in single signal lines (separated by /)"
+      - "Missing per-signal evidence_cases backtrace to specific case_id + complaint quote"
+    iteration_plan: "Update signals based on real user matching failures after meta-agent v1 deployment, not now"
+    next_review_trigger: "After 10-20 real user runs through meta-agent reveal matching mismatches"
+
+when_NOT_to_recommend:
+  - "用户要搭建通用 RAG/知识库应用,不是数据分析或 SQL,优先考虑 P-06"
+  - "用户要公网资料检索、论文证据或引用综合,优先考虑 P-05"
+  - "用户要销售/招聘/地产 CRM 运营动作,优先考虑 P-12"
+  - "用户要财务关账、审计责任或会计判断辅助,优先考虑 P-11"
+  - "用户要生成完整 app 或 UI,优先考虑 P-02"
+  - quality_metadata:
+      version: "v1_draft"
+      known_issues:
+        - "Each redirect is a single-line string, lacks structured redirect_reason and evidence_cases subfields"
+        - "Redirect targets verified to exist in P-01 to P-13 but redirect logic not validated by real cases"
+      iteration_plan: "Restructure to {condition, redirect_to, redirect_reason, evidence_cases} schema when refactoring based on real user feedback"

@@ -1,0 +1,142 @@
+pattern_id: P-06
+name: "RAG/知识库与低代码应用平台"
+cluster_id: 6
+size: 6
+
+defining_constraints:
+  - constraint: "用户要搭建的是基于企业知识、工作区文档或私有数据的 AI 应用,平台必须把 RAG、知识库、workflow、工具和发布入口组合在一起"
+    evidence_cases: ["018", "019", "040", "086", "087", "095"]
+  - constraint: "业务流程、知识库和工具连接不能由平台自动猜出,用户仍要显式设计节点、组件、数据源、权限和调用顺序"
+    evidence_cases: ["018", "019", "086", "087", "095"]
+  - constraint: "模型 provider、插件、reader、connector、toolkit 和自定义工具会随团队和场景变化,固定工具清单无法覆盖平台型产品"
+    evidence_cases: ["018", "019", "086", "087", "095"]
+  - constraint: "知识库和工作区级 agent 会接触私密文档、数据库、文件系统或高危工具,权限边界、记忆投毒、路径穿越和未授权执行都是设计约束"
+    evidence_cases: ["040", "086", "087", "095"]
+  - constraint: "低代码或自托管平台的可靠性不仅取决于模型,还取决于插件版本、向量库、外部服务连接、节点调试和 provider 兼容"
+    evidence_cases: ["018", "019", "086", "087", "095"]
+
+typical_design_choices:
+  control_flow:
+    primary: "workflow"
+    primary_distribution: "workflow 5/6, hybrid 1/6"
+    common_features: ["rag"]
+  trigger: "api_call, user_chat, or event_driven depending on app publishing mode"
+  memory:
+    main_pattern: "conversation/workspace + vector_db/document_store + user_defined configuration"
+    notes: "低代码平台以 conversation + vector_db 为主; 开发框架把 memory 和 document store 交给用户定义; Notion AI 的记忆绑定 workspace 页面和数据库。"
+  tools:
+    count_range: "5/6 cases tools.built_in_count=-1; known count is 8 for Notion AI,主导工具类别如下"
+    skeleton:
+      - "knowledge base ingestion and retrieval"
+      - "workflow nodes or pipeline components"
+      - "model provider and plugin/tool connectors"
+      - "workspace, document, or database operations"
+      - "API, bot, or channel publishing"
+      - "permission, audit, and self-hosting controls"
+
+canonical_examples:
+  - case_id: "018"
+    name: "Dify"
+    why_canonical: "把 Agent、RAG、Workflow、插件和 API 发布合成可视化应用平台"
+  - case_id: "019"
+    name: "Coze / 扣子"
+    why_canonical: "把 Agent builder、插件、知识库、工作流和多渠道发布绑定"
+  - case_id: "086"
+    name: "LlamaIndex"
+    why_canonical: "从数据索引/RAG 出发构建 agent,代表开发者数据框架形态"
+  - case_id: "087"
+    name: "Haystack"
+    why_canonical: "把 RAG 和 agent 看成可测试的组件化 pipeline"
+  - case_id: "095"
+    name: "Langchain-Chatchat"
+    why_canonical: "把中文本地模型、RAG 知识库和 WebUI 自托管打包"
+
+variants_within_cluster:
+  - variant_name: "低代码应用构建型"
+    cases: ["018", "019"]
+    differentiator: "用可视化 workflow、插件、知识库和发布渠道服务运营/产品/内部工具团队"
+    additional_constraints:
+      - "可视化节点越多,调试、版本兼容和权限配置越需要产品化支持"
+  - variant_name: "开发者 RAG 框架型"
+    cases: ["086", "087", "095"]
+    differentiator: "面向开发者组合 retriever、document store、tool、pipeline 和自托管运行环境"
+    additional_constraints:
+      - "用户愿意写代码和接基础设施,但框架必须处理安全、provider 差异和可审计执行"
+
+anti_patterns:
+  - issue: "把低代码节点和插件能力堆上去,却没有版本兼容、调试反馈和依赖治理"
+    consequence: "工作流会因为插件升级、变量配置或代码节点超时静默失败"
+    evidence_cases:
+      - case_id: "018"
+        quote: "Plugin upgrade does not update existing workflow references，升级后会静默工具失败。"
+      - case_id: "019"
+        quote: "知乎用户讨论扣子工作流时，集中卡在插件、变量和节点调试等配置问题。"
+      - case_id: "019"
+        quote: "CSDN 问答里有用户反馈扣子工作流代码节点 code timeout，说明长流程和代码节点稳定性需要额外调试。"
+  - issue: "把 RAG 平台只当问答质量问题,忽略知识库、记忆和工具执行的安全边界"
+    consequence: "私密文档、shell 工具、路径和 memory store 会成为攻击面"
+    evidence_cases:
+      - case_id: "040"
+        quote: "HN 报道 Notion AI 存在未修补数据外泄问题，工作区级 AI 权限边界受质疑。"
+      - case_id: "086"
+        quote: "Memory poisoning defense issue 说明 agent memory store 存在投毒防护需求。"
+      - case_id: "087"
+        quote: "MCP server trust scoring issue 说明 pipeline tool nodes 需要外部工具信任评分。"
+      - case_id: "095"
+        quote: "RCE/shell tool exposed without auth，shell 工具未授权暴露存在高风险。"
+      - case_id: "095"
+        quote: "Knowledge Base Name Path Traversal Vulnerability，知识库名称存在路径穿越漏洞。"
+  - issue: "低估自托管和外部服务连接的运维复杂度"
+    consequence: "升级向量库、模型 provider 或运行环境后,应用可用性会先于模型能力崩掉"
+    evidence_cases:
+      - case_id: "018"
+        quote: "Qdrant connection refused after Dify upgrade，自托管升级会触发外部服务连接问题。"
+      - case_id: "086"
+        quote: "FactExtractionMemoryBlock 与 tools 一起使用时在 BedrockConverse 出现 ValidationException。"
+  - issue: "把工作区 AI 深度绑定到平台,却不处理计费和锁定感"
+    consequence: "用户会把知识库价值和平台订阅风险一起评估,采用阻力不只来自模型表现"
+    evidence_cases:
+      - case_id: "040"
+        quote: "HN 用户说开启 Notion AI 会把用户锁进 bad deal，担心计费和工作区绑定。"
+
+edge_cases:
+  - case_id: "040"
+    name: "Notion AI"
+    note: "它在原始 category 中是个人助理类,但深层约束不是个人陪伴,而是 workspace 知识库、页面/数据库对象、权限边界和平台锁定,因此落入本簇。"
+
+when_to_recommend:
+  user_signals:
+    - "用户说 '搭一个内部 AI 应用/bot/workflow'、'接知识库/RAG/插件/模型 provider'"
+    - "用户提到 Dify、Coze、Notion workspace、LlamaIndex、Haystack、Langchain-Chatchat 或自托管知识库"
+    - "用户想用低代码节点、workflow、API 发布、多渠道 bot 或插件市场组合能力"
+    - "用户担心插件升级、向量库连接、权限边界、memory poisoning 或自托管安全"
+    - "用户要让团队基于内部文档、页面、数据库或业务工具构建可复用 agent"
+  task_signals:
+    - "任务是平台/应用搭建,不是一次性问答或单个业务流程"
+    - "需要文档 ingestion、vector DB、retriever、workflow nodes、tools、API/channel publishing"
+    - "目标用户可能是内部工具团队、运营、产品经理或开发者"
+    - "需要接多模型 provider、多插件、多数据源,工具清单会动态变化"
+    - "必须处理 workspace 权限、知识库质量、版本兼容和自托管部署"
+
+  quality_metadata:
+    version: "v1_draft"
+    source: "codex_inferred_from_db_2026_05"
+    known_issues:
+      - "Some signals derived from defining_constraints rather than raw user_complaints quotes"
+      - "Multiple judgment points may be packed in single signal lines (separated by /)"
+      - "Missing per-signal evidence_cases backtrace to specific case_id + complaint quote"
+    iteration_plan: "Update signals based on real user matching failures after meta-agent v1 deployment, not now"
+    next_review_trigger: "After 10-20 real user runs through meta-agent reveal matching mismatches"
+
+when_NOT_to_recommend:
+  - "用户只是要面向公网的资料搜索和引用答案,优先考虑 P-05"
+  - "用户要本地 IDE/CLI 编程助手,优先考虑 P-01"
+  - "用户要客服工单闭环和客户升级,优先考虑 P-04"
+  - "用户要 text-to-SQL、BI 或数据分析工作台,优先考虑 P-08"
+  - "用户要底层多 agent SDK、状态图或工具编排框架,优先考虑 P-09"
+  - quality_metadata:
+      version: "v1_draft"
+      known_issues:
+        - "Each redirect is a single-line string, lacks structured redirect_reason and evidence_cases subfields"
+        - "Redirect targets verified to exist in P-01 to P-13 but redirect logic not validated by real cases"
+      iteration_plan: "Restructure to {condition, redirect_to, redirect_reason, evidence_cases} schema when refactoring based on real user feedback"

@@ -1,0 +1,1882 @@
+basis:
+  raw_cut_k: 15
+  matrix_codes:
+    S: self
+    H: same_cluster_in_both_methods
+    A: same_in_A_only
+    B: same_in_B_only
+    .: different_in_both_methods
+case_order:
+- case_id: '001'
+  case_name: Cursor
+- case_id: '002'
+  case_name: Claude Code
+- case_id: '003'
+  case_name: Aider
+- case_id: '004'
+  case_name: Cline
+- case_id: '005'
+  case_name: Browser Use
+- case_id: '006'
+  case_name: Skyvern
+- case_id: '007'
+  case_name: Manus
+- case_id: 008
+  case_name: Intercom Fin
+- case_id: 009
+  case_name: Decagon
+- case_id: '010'
+  case_name: Lindy
+- case_id: '011'
+  case_name: Perplexity
+- case_id: '012'
+  case_name: GPT Researcher
+- case_id: '013'
+  case_name: STORM
+- case_id: '014'
+  case_name: Jasper Agents
+- case_id: '015'
+  case_name: PandasAI
+- case_id: '016'
+  case_name: CrewAI
+- case_id: '017'
+  case_name: AutoGen
+- case_id: 018
+  case_name: Dify
+- case_id: 019
+  case_name: Coze / 扣子
+- case_id: '020'
+  case_name: AgentGPT
+- case_id: '021'
+  case_name: Harvey
+- case_id: '022'
+  case_name: Claygent / Clay
+- case_id: '023'
+  case_name: 智谱 AutoGLM
+- case_id: '024'
+  case_name: ChatDev
+- case_id: '025'
+  case_name: BabyAGI
+- case_id: '026'
+  case_name: Adept ACT-1
+- case_id: '027'
+  case_name: Devin
+- case_id: 028
+  case_name: Replit Agent
+- case_id: 029
+  case_name: Bolt.new
+- case_id: '030'
+  case_name: OpenHands
+- case_id: '031'
+  case_name: OpenAI Operator
+- case_id: '032'
+  case_name: Anthropic Computer Use API
+- case_id: '033'
+  case_name: Stagehand
+- case_id: '034'
+  case_name: Anchor Browser
+- case_id: '035'
+  case_name: Sierra
+- case_id: '036'
+  case_name: Ada AI Agent
+- case_id: '037'
+  case_name: Zendesk AI Agents
+- case_id: 038
+  case_name: Forethought AI Agent
+- case_id: 039
+  case_name: Rabbit R1
+- case_id: '040'
+  case_name: Notion AI
+- case_id: '041'
+  case_name: Limitless
+- case_id: '042'
+  case_name: Inflection Pi
+- case_id: '043'
+  case_name: Genspark
+- case_id: '044'
+  case_name: Phind
+- case_id: '045'
+  case_name: SciSpace Copilot
+- case_id: '046'
+  case_name: Lex
+- case_id: '047'
+  case_name: Sudowrite
+- case_id: 048
+  case_name: Julius
+- case_id: 049
+  case_name: LangGraph
+- case_id: '050'
+  case_name: CoCounsel
+- case_id: '051'
+  case_name: Elicit
+- case_id: '052'
+  case_name: Consensus
+- case_id: '053'
+  case_name: You.com
+- case_id: '054'
+  case_name: HyperWrite
+- case_id: '055'
+  case_name: Copy.ai GTM AI
+- case_id: '056'
+  case_name: Anyword
+- case_id: '057'
+  case_name: Hex Magic AI
+- case_id: 058
+  case_name: Vanna
+- case_id: 059
+  case_name: Defog.ai
+- case_id: '060'
+  case_name: Outerbase EZQL
+- case_id: '061'
+  case_name: OpenAI Swarm
+- case_id: '062'
+  case_name: MetaGPT
+- case_id: '063'
+  case_name: CAMEL-AI
+- case_id: '064'
+  case_name: Agno
+- case_id: '065'
+  case_name: Spellbook
+- case_id: '066'
+  case_name: Hippocratic AI
+- case_id: '067'
+  case_name: Glass Health
+- case_id: 068
+  case_name: 11x.ai Alice
+- case_id: 069
+  case_name: Artisan Ava
+- case_id: '070'
+  case_name: Mercor
+- case_id: '071'
+  case_name: Paradox Olivia
+- case_id: '072'
+  case_name: Numeric AI
+- case_id: '073'
+  case_name: Pry Financial
+- case_id: '074'
+  case_name: EliseAI
+- case_id: '075'
+  case_name: Structurely
+- case_id: '076'
+  case_name: LaVague
+- case_id: '077'
+  case_name: Cresta AI Agent
+- case_id: 078
+  case_name: Kustomer AI Agents
+- case_id: 079
+  case_name: Humane AI Pin
+- case_id: 080
+  case_name: Character.AI
+- case_id: 081
+  case_name: Replika
+- case_id: 082
+  case_name: AI Dungeon
+- case_id: 083
+  case_name: Inworld AI
+- case_id: 084
+  case_name: Convai
+- case_id: 085
+  case_name: Suno
+- case_id: 086
+  case_name: LlamaIndex
+- case_id: 087
+  case_name: Haystack
+- case_id: 088
+  case_name: Semantic Kernel
+- case_id: 089
+  case_name: PydanticAI
+- case_id: 090
+  case_name: Mastra
+- case_id: 091
+  case_name: Qwen-Agent
+- case_id: 092
+  case_name: XAgent
+- case_id: 093
+  case_name: AgentScope
+- case_id: 094
+  case_name: DB-GPT
+- case_id: 095
+  case_name: Langchain-Chatchat
+- case_id: 096
+  case_name: AutoGPT Classic
+- case_id: 097
+  case_name: SuperAGI
+- case_id: 098
+  case_name: Continue
+- case_id: 099
+  case_name: v0
+- case_id: '100'
+  case_name: MultiOn Agent Q
+coassignment_matrix_100x100:
+- SHHHBBBBBB...BBBBBBB..BBBBHHAB..BBBBBB.B.......BB.....B..BBBBBBB...........BBB.......BBBBBBBBB.BBH.B
+- HSHHBBBBBB...BBBBBBB..BBBBHHAB..BBBBBB.B.......BB.....B..BBBBBBB...........BBB.......BBBBBBBBB.BBH.B
+- HHSHBBBBBB...BBBBBBB..BBBBHHAB..BBBBBB.B.......BB.....B..BBBBBBB...........BBB.......BBBBBBBBB.BBH.B
+- HHHSBBBBBB...BBBBBBB..BBBBHHAB..BBBBBB.B.......BB.....B..BBBBBBB...........BBB.......BBBBBBBBB.BBH.B
+- BBBBSBBBBB...BBBBBBB..BBBBBB.BA.HHBBBB.B.......BB.....B..BBBBBBB...........HBB.......BBBBBBBBB.BBB.H
+- BBBBBSBBBB...BBBBBBB..HBBHBB.B..BBBBBB.B.......BB.....B..BBBBBBB...........BBB.......BBBBBBBBB.BBB.B
+- BBBBBBSBBH...BBHHBBB..BBBBBB.B.ABBBBBB.B.......BH.....B..BBBHBHH...........BBB.......BHHHHHBHB.BBB.B
+- BBBBBBBSHB...BBBBBBB.ABBBBBB.B..BBHHHH.B.......BB.....B..BBBBBBB.A...AA..AABHH....AA.BBBBBBBBB.BBB.B
+- BBBBBBBHSB...BBBBBBB.ABBBBBB.B..BBHHHH.B.......BB.....B..BBBBBBB.A...AA..AABHH....AA.BBBBBBBBB.BBB.B
+- BBBBBBHBBS...BBHHBBB..BBBBBB.B.ABBBBBB.B.......BH.....B..BBBHBHH...........BBB.......BHHHHHBHB.BBB.B
+- '..........SAA...........................B.HHH.....HHH...............................................'
+- '..........ASH.............................AAABB...AAAB..............................................'
+- '..........AHS.............................AAABB...AAAB..............................................'
+- BBBBBBBBBB...SBBBBBB..BBBBBB.B..BBBBBB.B.....AABB....AHA.BBBBBBB...........BBB.......BBBBBBBBB.BBB.B
+- BBBBBBBBBB...BSBBBBB..BBBBBB.B..BBBBBB.B.......HB.....B.AHHHBBBB...........BBB.......BBBBBBBBH.BBB.B
+- BBBBBBHBBH...BBSHBBB..BBBBBB.B.ABBBBBB.B.......BH.....B..BBBHBHH...........BBB.......BHHHHHBHB.BBB.B
+- BBBBBBHBBH...BBHSBBB..BBBBBB.B.ABBBBBB.B.......BH.....B..BBBHBHH...........BBB.......BHHHHHBHB.BBB.B
+- BBBBBBBBBB...BBBBSBB..BBBBBB.B..BBBBBB.B.......BB.....B..BBBBBBB...........BBB.......HBBBBBBBBABBB.B
+- BBBBBBBBBB...BBBBBSB..BBBBBB.H..BBBBBB.B.......BB.....B..BBBBBBB...........BBB.......BBBBBBBBB.BBB.B
+- BBBBBBBBBB...BBBBBBS..BHHBBB.B..BBBBBB.B.......BB.....B..BBBBHBB...........BBB.......BBBBBBHBB.HHB.B
+- '....................S............................H..............H.A....A............A.............A.'
+- '.......AA............S............AAAA.................B.........A.BBHH..AA.AA....AA................'
+- BBBBBHBBBB...BBBBBBB..SBBHBB.B..BBBBBB.B.......BB.....B..BBBBBBB...........BBB.......BBBBBBBBB.BBB.B
+- BBBBBBBBBB...BBBBBBH..BSHBBB.B..BBBBBB.B.......BB.....B..BBBBHBB...........BBB.......BBBBBBHBB.HHB.B
+- BBBBBBBBBB...BBBBBBH..BHSBBB.B..BBBBBB.B.......BB.....B..BBBBHBB...........BBB.......BBBBBBHBB.HHB.B
+- BBBBBHBBBB...BBBBBBB..HBBSBB.B..BBBBBB.B.......BB.....B..BBBBBBB...........BBB.......BBBBBBBBB.BBB.B
+- HHHHBBBBBB...BBBBBBB..BBBBSHAB..BBBBBB.B.......BB.....B..BBBBBBB...........BBB.......BBBBBBBBB.BBH.B
+- HHHHBBBBBB...BBBBBBB..BBBBHSAB..BBBBBB.B.......BB.....B..BBBBBBB...........BBB.......BBBBBBBBB.BBH.B
+- AAAA......................AAS..B.................................................................AB.
+- BBBBBBBBBB...BBBBBHB..BBBBBB.S..BBBBBB.B.......BB.....B..BBBBBBB...........BBB.......BBBBBBBBB.BBB.B
+- '....A.........................S.AA.........................................A..................B....A'
+- '......A..A.....AA...........B..S................A...........A.AA......................AAAAA.A.....B.'
+- BBBBHBBBBB...BBBBBBB..BBBBBB.BA.SHBBBB.B.......BB.....B..BBBBBBB...........HBB.......BBBBBBBBB.BBB.H
+- BBBBHBBBBB...BBBBBBB..BBBBBB.BA.HSBBBB.B.......BB.....B..BBBBBBB...........HBB.......BBBBBBBBB.BBB.H
+- BBBBBBBHHB...BBBBBBB.ABBBBBB.B..BBSHHH.B.......BB.....B..BBBBBBB.A...AA..AABHH....AA.BBBBBBBBB.BBB.B
+- BBBBBBBHHB...BBBBBBB.ABBBBBB.B..BBHSHH.B.......BB.....B..BBBBBBB.A...AA..AABHH....AA.BBBBBBBBB.BBB.B
+- BBBBBBBHHB...BBBBBBB.ABBBBBB.B..BBHHSH.B.......BB.....B..BBBBBBB.A...AA..AABHH....AA.BBBBBBBBB.BBB.B
+- BBBBBBBHHB...BBBBBBB.ABBBBBB.B..BBHHHS.B.......BB.....B..BBBBBBB.A...AA..AABHH....AA.BBBBBBBBB.BBB.B
+- '......................................S.AA..............................A.....H.....................'
+- BBBBBBBBBB...BBBBBBB..BBBBBB.B..BBBBBB.S.......BB.....B..BBBBBBB...........BBB.AAA...BBBBBBBBB.BBB.B
+- '..........B...........................A.SABBB.....BBB...................A.....A.....................'
+- '......................................A.AS..............................A.....ABB...................'
+- '..........HAA...........................B.SHH.....HHH...............................................'
+- '..........HAA...........................B.HSH.....HHH...............................................'
+- '..........HAA...........................B.HHS.....HHH...............................................'
+- '...........BBA...............................SH......HAA............................................'
+- '...........BBA...............................HS......HAA............................................'
+- BBBBBBBBBB...BHBBBBB..BBBBBB.B..BBBBBB.B.......SB.....B.AHHHBBBB...........BBB.......BBBBBBBBH.BBB.B
+- BBBBBBHBBH...BBHHBBB..BBBBBB.B.ABBBBBB.B.......BS.....B..BBBHBHH...........BBB.......BHHHHHBHB.BBB.B
+- '....................H............................S..............H.A....A............A.............A.'
+- '..........HAA...........................B.HHH.....SHH...............................................'
+- '..........HAA...........................B.HHH.....HSH...............................................'
+- '..........HAA...........................B.HHH.....HHS...............................................'
+- '...........BBA...............................HH......SAA............................................'
+- BBBBBBBBBB...HBBBBBB..BBBBBB.B..BBBBBB.B.....AABB....ASA.BBBBBBB...........BBB.......BBBBBBBBB.BBB.B
+- '.............A.......B.......................AA......AAS...........BBBB.............................'
+- '..............A................................A........SAAA.................................A......'
+- BBBBBBBBBB...BHBBBBB..BBBBBB.B..BBBBBB.B.......HB.....B.ASHHBBBB...........BBB.......BBBBBBBBH.BBB.B
+- BBBBBBBBBB...BHBBBBB..BBBBBB.B..BBBBBB.B.......HB.....B.AHSHBBBB...........BBB.......BBBBBBBBH.BBB.B
+- BBBBBBBBBB...BHBBBBB..BBBBBB.B..BBBBBB.B.......HB.....B.AHHSBBBB...........BBB.......BBBBBBBBH.BBB.B
+- BBBBBBHBBH...BBHHBBB..BBBBBB.B.ABBBBBB.B.......BH.....B..BBBSBHH...........BBB.......BHHHHHBHB.BBB.B
+- BBBBBBBBBB...BBBBBBH..BHHBBB.B..BBBBBB.B.......BB.....B..BBBBSBB...........BBB.......BBBBBBHBB.HHB.B
+- BBBBBBHBBH...BBHHBBB..BBBBBB.B.ABBBBBB.B.......BH.....B..BBBHBSH...........BBB.......BHHHHHBHB.BBB.B
+- BBBBBBHBBH...BBHHBBB..BBBBBB.B.ABBBBBB.B.......BH.....B..BBBHBHS...........BBB.......BHHHHHBHB.BBB.B
+- '....................H............................H..............S.A....A............A.............A.'
+- '.......AA............A............AAAA...........................SB..AA..AA.AA....AA................'
+- '....................A............................A..............ABS....A............A.............A.'
+- '.....................B.................................B...........SHBB.............................'
+- '.....................B.................................B...........HSBB.............................'
+- '.......AA............H............AAAA.................B.........A.BBSH..AA.AA....AA................'
+- '.......AA............H............AAAA.................B.........A.BBHS..AA.AA....AA................'
+- '....................A............................A..............A.A....SB...........A.............A.'
+- '......................................A.AA.............................BS.....A.....................'
+- '.......AA............A............AAAA...........................A...AA..SH.AA....AA................'
+- '.......AA............A............AAAA...........................A...AA..HS.AA....AA................'
+- BBBBHBBBBB...BBBBBBB..BBBBBB.BA.HHBBBB.B.......BB.....B..BBBBBBB...........SBB.......BBBBBBBBB.BBB.H
+- BBBBBBBHHB...BBBBBBB.ABBBBBB.B..BBHHHH.B.......BB.....B..BBBBBBB.A...AA..AABSH....AA.BBBBBBBBB.BBB.B
+- BBBBBBBHHB...BBBBBBB.ABBBBBB.B..BBHHHH.B.......BB.....B..BBBBBBB.A...AA..AABHS....AA.BBBBBBBBB.BBB.B
+- '......................................H.AA..............................A.....S.....................'
+- '.......................................A.B.....................................SHA..................'
+- '.......................................A.B.....................................HSA..................'
+- '.......................................A.......................................AASBB................'
+- '.......AA............A............AAAA...........................A...AA..AA.AA...BSH................'
+- '.......AA............A............AAAA...........................A...AA..AA.AA...BHS................'
+- '....................A............................A..............A.A....A............S.............A.'
+- BBBBBBBBBB...BBBBHBB..BBBBBB.B..BBBBBB.B.......BB.....B..BBBBBBB...........BBB.......SBBBBBBBBABBB.B
+- BBBBBBHBBH...BBHHBBB..BBBBBB.B.ABBBBBB.B.......BH.....B..BBBHBHH...........BBB.......BSHHHHBHB.BBB.B
+- BBBBBBHBBH...BBHHBBB..BBBBBB.B.ABBBBBB.B.......BH.....B..BBBHBHH...........BBB.......BHSHHHBHB.BBB.B
+- BBBBBBHBBH...BBHHBBB..BBBBBB.B.ABBBBBB.B.......BH.....B..BBBHBHH...........BBB.......BHHSHHBHB.BBB.B
+- BBBBBBHBBH...BBHHBBB..BBBBBB.B.ABBBBBB.B.......BH.....B..BBBHBHH...........BBB.......BHHHSHBHB.BBB.B
+- BBBBBBHBBH...BBHHBBB..BBBBBB.B.ABBBBBB.B.......BH.....B..BBBHBHH...........BBB.......BHHHHSBHB.BBB.B
+- BBBBBBBBBB...BBBBBBH..BHHBBB.B..BBBBBB.B.......BB.....B..BBBBHBB...........BBB.......BBBBBBSBB.HHB.B
+- BBBBBBHBBH...BBHHBBB..BBBBBB.B.ABBBBBB.B.......BH.....B..BBBHBHH...........BBB.......BHHHHHBSB.BBB.B
+- BBBBBBBBBB...BHBBBBB..BBBBBB.B..BBBBBB.B.......HB.....B.AHHHBBBB...........BBB.......BBBBBBBBS.BBB.B
+- '.................A............B......................................................A........S.....'
+- BBBBBBBBBB...BBBBBBH..BHHBBB.B..BBBBBB.B.......BB.....B..BBBBHBB...........BBB.......BBBBBBHBB.SHB.B
+- BBBBBBBBBB...BBBBBBH..BHHBBB.B..BBBBBB.B.......BB.....B..BBBBHBB...........BBB.......BBBBBBHBB.HSB.B
+- HHHHBBBBBB...BBBBBBB..BBBBHHAB..BBBBBB.B.......BB.....B..BBBBBBB...........BBB.......BBBBBBBBB.BBS.B
+- '....................A.......B..B.................A..............A.A....A............A.............S.'
+- BBBBHBBBBB...BBBBBBB..BBBBBB.BA.HHBBBB.B.......BB.....B..BBBBBBB...........HBB.......BBBBBBBBB.BBB.S
+summary:
+  high_confidence_pairs_both: 228
+  A_only_pairs: 178
+  B_only_pairs: 1438
+  different_in_both_pairs: 3106
+high_confidence_pair_examples:
+- pair:
+  - case_id: '005'
+    case_name: Browser Use
+  - case_id: '076'
+    case_name: LaVague
+  kind: both
+  tag_jaccard_similarity_weighted: 0.8113
+  embedding_cosine_similarity: 0.8909
+  shared_tags:
+  - action_integration
+  - anti_automation
+  - browser_automation
+  - browser_infra
+  - browser_reliability
+  - deployment_complexity
+  - react_loop
+  - reliability
+  - scope_limit
+  - structured_output
+  possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+- pair:
+  - case_id: 080
+    case_name: Character.AI
+  - case_id: 081
+    case_name: Replika
+  kind: both
+  tag_jaccard_similarity_weighted: 0.7087
+  embedding_cosine_similarity: 0.7908
+  shared_tags:
+  - business_continuity
+  - companionship
+  - memory_management
+  - moderation
+  - roleplay
+  - safety
+  - scope_limit
+  - user_trust
+  possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+- pair:
+  - case_id: '014'
+    case_name: Jasper Agents
+  - case_id: '055'
+    case_name: Copy.ai GTM AI
+  kind: both
+  tag_jaccard_similarity_weighted: 0.5804
+  embedding_cosine_similarity: 0.7918
+  shared_tags:
+  - brand_risk
+  - content_quality
+  - cost_pressure
+  - differentiation
+  - domain_knowledge
+  - human_review
+  - marketing_workflow
+  - scope_limit
+  - workflow
+  possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+- pair:
+  - case_id: '001'
+    case_name: Cursor
+  - case_id: '004'
+    case_name: Cline
+  kind: both
+  tag_jaccard_similarity_weighted: 0.4836
+  embedding_cosine_similarity: 0.8827
+  shared_tags:
+  - action_safety
+  - context_management
+  - cost_pressure
+  - existing_workflow
+  - extensibility
+  - human_in_the_loop
+  - ide_workflow
+  - mcp
+  - reliability
+  - user_group
+  - visual_grounding
+  possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+- pair:
+  - case_id: 083
+    case_name: Inworld AI
+  - case_id: 084
+    case_name: Convai
+  kind: both
+  tag_jaccard_similarity_weighted: 0.5349
+  embedding_cosine_similarity: 0.803
+  shared_tags:
+  - action_integration
+  - game_agent
+  - integration_friction
+  - reliability
+  - scope_limit
+  - voice_agent
+  possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+- pair:
+  - case_id: '002'
+    case_name: Claude Code
+  - case_id: '003'
+    case_name: Aider
+  kind: both
+  tag_jaccard_similarity_weighted: 0.4624
+  embedding_cosine_similarity: 0.8507
+  shared_tags:
+  - action_safety
+  - cli_workflow
+  - context_management
+  - existing_workflow
+  - model_limit
+  - user_group
+  - user_trust
+  - workflow_reliability
+  possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+- pair:
+  - case_id: '033'
+    case_name: Stagehand
+  - case_id: '076'
+    case_name: LaVague
+  kind: both
+  tag_jaccard_similarity_weighted: 0.4828
+  embedding_cosine_similarity: 0.8262
+  shared_tags:
+  - anti_automation
+  - browser_automation
+  - browser_infra
+  - browser_reliability
+  - reliability
+  - scope_limit
+  - structured_output
+  possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+- pair:
+  - case_id: 008
+    case_name: Intercom Fin
+  - case_id: '035'
+    case_name: Sierra
+  kind: both
+  tag_jaccard_similarity_weighted: 0.4315
+  embedding_cosine_similarity: 0.866
+  shared_tags:
+  - action_integration
+  - customer_support
+  - domain_knowledge
+  - knowledge_quality
+  - reliability
+  - voice_agent
+  - workflow
+  possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+- pair:
+  - case_id: '005'
+    case_name: Browser Use
+  - case_id: '034'
+    case_name: Anchor Browser
+  kind: both
+  tag_jaccard_similarity_weighted: 0.4521
+  embedding_cosine_similarity: 0.8304
+  shared_tags:
+  - action_integration
+  - anti_automation
+  - browser_infra
+  - browser_reliability
+  - developer_framework
+  - reliability
+  - scope_limit
+  - structured_output
+  possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+- pair:
+  - case_id: '044'
+    case_name: Phind
+  - case_id: '053'
+    case_name: You.com
+  kind: both
+  tag_jaccard_similarity_weighted: 0.4569
+  embedding_cosine_similarity: 0.8172
+  shared_tags:
+  - citations
+  - differentiation
+  - reliability
+  - retrieval_quality
+  - search_grounding
+  - user_group
+  possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+- pair:
+  - case_id: '033'
+    case_name: Stagehand
+  - case_id: '100'
+    case_name: MultiOn Agent Q
+  kind: both
+  tag_jaccard_similarity_weighted: 0.5238
+  embedding_cosine_similarity: 0.7378
+  shared_tags:
+  - anti_automation
+  - browser_automation
+  - browser_infra
+  - browser_reliability
+  - capability_gap
+  - reliability
+  - scope_limit
+  - structured_output
+  possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+- pair:
+  - case_id: '005'
+    case_name: Browser Use
+  - case_id: '033'
+    case_name: Stagehand
+  kind: both
+  tag_jaccard_similarity_weighted: 0.4118
+  embedding_cosine_similarity: 0.8409
+  shared_tags:
+  - anti_automation
+  - browser_automation
+  - browser_infra
+  - browser_reliability
+  - reliability
+  - scope_limit
+  - structured_output
+  possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+- pair:
+  - case_id: '011'
+    case_name: Perplexity
+  - case_id: '052'
+    case_name: Consensus
+  kind: both
+  tag_jaccard_similarity_weighted: 0.569
+  embedding_cosine_similarity: 0.6799
+  shared_tags:
+  - citations
+  - fact_checking
+  - professional_review
+  - reliability
+  - research
+  - retrieval_quality
+  - scope_limit
+  - search_grounding
+  possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+- pair:
+  - case_id: '034'
+    case_name: Anchor Browser
+  - case_id: '076'
+    case_name: LaVague
+  kind: both
+  tag_jaccard_similarity_weighted: 0.4118
+  embedding_cosine_similarity: 0.8265
+  shared_tags:
+  - action_integration
+  - anti_automation
+  - browser_infra
+  - browser_reliability
+  - reliability
+  - scope_limit
+  - structured_output
+  possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+- pair:
+  - case_id: '017'
+    case_name: AutoGen
+  - case_id: '063'
+    case_name: CAMEL-AI
+  kind: both
+  tag_jaccard_similarity_weighted: 0.4737
+  embedding_cosine_similarity: 0.7605
+  shared_tags:
+  - action_safety
+  - code_generation
+  - developer_framework
+  - framework_boundary
+  - multi_agent
+  - reliability
+  - user_defined_tools
+  possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+- pair:
+  - case_id: '011'
+    case_name: Perplexity
+  - case_id: '053'
+    case_name: You.com
+  kind: both
+  tag_jaccard_similarity_weighted: 0.4569
+  embedding_cosine_similarity: 0.7717
+  shared_tags:
+  - citations
+  - fact_checking
+  - reliability
+  - retrieval_quality
+  - search_grounding
+  - user_group
+  possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+- pair:
+  - case_id: '005'
+    case_name: Browser Use
+  - case_id: '100'
+    case_name: MultiOn Agent Q
+  kind: both
+  tag_jaccard_similarity_weighted: 0.4521
+  embedding_cosine_similarity: 0.7671
+  shared_tags:
+  - anti_automation
+  - browser_automation
+  - browser_infra
+  - browser_reliability
+  - developer_framework
+  - reliability
+  - scope_limit
+  - structured_output
+  possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+- pair:
+  - case_id: '037'
+    case_name: Zendesk AI Agents
+  - case_id: 078
+    case_name: Kustomer AI Agents
+  kind: both
+  tag_jaccard_similarity_weighted: 0.4575
+  embedding_cosine_similarity: 0.76
+  shared_tags:
+  - action_integration
+  - customer_support
+  - domain_context
+  - existing_workflow
+  - onboarding
+  - ux_friction
+  - workflow_builder
+  possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+- pair:
+  - case_id: '020'
+    case_name: AgentGPT
+  - case_id: '025'
+    case_name: BabyAGI
+  kind: both
+  tag_jaccard_similarity_weighted: 0.3373
+  embedding_cosine_similarity: 0.8692
+  shared_tags:
+  - autonomous_loop
+  - context_management
+  - memory_management
+  - product_maturity
+  - reliability
+  - scope_limit
+  - tool_surface
+  possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+- pair:
+  - case_id: '001'
+    case_name: Cursor
+  - case_id: '002'
+    case_name: Claude Code
+  kind: both
+  tag_jaccard_similarity_weighted: 0.3286
+  embedding_cosine_similarity: 0.8777
+  shared_tags:
+  - action_safety
+  - context_management
+  - cost_pressure
+  - existing_workflow
+  - human_in_the_loop
+  - user_group
+  - user_trust
+  possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+- pair:
+  - case_id: 088
+    case_name: Semantic Kernel
+  - case_id: 090
+    case_name: Mastra
+  kind: both
+  tag_jaccard_similarity_weighted: 0.4737
+  embedding_cosine_similarity: 0.7241
+  shared_tags:
+  - developer_framework
+  - framework_boundary
+  - reliability
+  - security
+  - tool_calling
+  - workflow_design
+  - workflow_reliability
+  possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+- pair:
+  - case_id: '020'
+    case_name: AgentGPT
+  - case_id: 096
+    case_name: AutoGPT Classic
+  kind: both
+  tag_jaccard_similarity_weighted: 0.359
+  embedding_cosine_similarity: 0.8318
+  shared_tags:
+  - autonomous_loop
+  - context_management
+  - cost_pressure
+  - memory_management
+  - reliability
+  - scope_limit
+  - tool_surface
+  possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+- pair:
+  - case_id: '034'
+    case_name: Anchor Browser
+  - case_id: '100'
+    case_name: MultiOn Agent Q
+  kind: both
+  tag_jaccard_similarity_weighted: 0.4521
+  embedding_cosine_similarity: 0.7343
+  shared_tags:
+  - anti_automation
+  - browser_infra
+  - browser_reliability
+  - developer_framework
+  - observability
+  - reliability
+  - scope_limit
+  - structured_output
+  possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+- pair:
+  - case_id: '074'
+    case_name: EliseAI
+  - case_id: '075'
+    case_name: Structurely
+  kind: both
+  tag_jaccard_similarity_weighted: 0.4521
+  embedding_cosine_similarity: 0.7314
+  shared_tags:
+  - crm_integration
+  - data_quality
+  - domain_context
+  - domain_knowledge
+  - human_review
+  - legal_domain
+  - reliability
+  - scope_limit
+  possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+- pair:
+  - case_id: '076'
+    case_name: LaVague
+  - case_id: '100'
+    case_name: MultiOn Agent Q
+  kind: both
+  tag_jaccard_similarity_weighted: 0.4118
+  embedding_cosine_similarity: 0.7679
+  shared_tags:
+  - anti_automation
+  - browser_automation
+  - browser_infra
+  - browser_reliability
+  - reliability
+  - scope_limit
+  - structured_output
+  possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+large_disagreement_pairs:
+  A_only_top_by_tag_similarity:
+  - pair:
+    - case_id: '014'
+      case_name: Jasper Agents
+    - case_id: '047'
+      case_name: Sudowrite
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.3985
+    embedding_cosine_similarity: 0.6612
+    shared_tags:
+    - content_quality
+    - cost_pressure
+    - creative_workflow
+    - differentiation
+    - human_review
+    - scope_limit
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: 008
+      case_name: Intercom Fin
+    - case_id: '074'
+      case_name: EliseAI
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.3976
+    embedding_cosine_similarity: 0.7334
+    shared_tags:
+    - action_integration
+    - domain_context
+    - domain_knowledge
+    - handoff
+    - reliability
+    - scope_limit
+    - voice_agent
+    - workflow
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '015'
+      case_name: PandasAI
+    - case_id: '057'
+      case_name: Hex Magic AI
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.3795
+    embedding_cosine_similarity: 0.6393
+    shared_tags:
+    - code_generation
+    - context_management
+    - data_analysis
+    - data_governance
+    - professional_review
+    - scope_limit
+    - text_to_sql
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '066'
+      case_name: Hippocratic AI
+    - case_id: '074'
+      case_name: EliseAI
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.363
+    embedding_cosine_similarity: 0.6297
+    shared_tags:
+    - action_integration
+    - domain_context
+    - handoff
+    - human_review
+    - scope_limit
+    - voice_agent
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '031'
+      case_name: OpenAI Operator
+    - case_id: '076'
+      case_name: LaVague
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.3425
+    embedding_cosine_similarity: 0.7509
+    shared_tags:
+    - anti_automation
+    - browser_automation
+    - browser_infra
+    - browser_reliability
+    - react_loop
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '067'
+      case_name: Glass Health
+    - case_id: 099
+      case_name: v0
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.3413
+    embedding_cosine_similarity: 0.484
+    shared_tags:
+    - context_management
+    - differentiation
+    - human_review
+    - reliability
+    - safety
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '057'
+      case_name: Hex Magic AI
+    - case_id: '060'
+      case_name: Outerbase EZQL
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.3397
+    embedding_cosine_similarity: 0.7294
+    shared_tags:
+    - domain_context
+    - existing_workflow
+    - permission_boundary
+    - scope_limit
+    - text_to_sql
+    - ux_friction
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '065'
+      case_name: Spellbook
+    - case_id: '067'
+      case_name: Glass Health
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.3204
+    embedding_cosine_similarity: 0.6151
+    shared_tags:
+    - domain_context
+    - human_review
+    - professional_review
+    - reliability
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '022'
+      case_name: Claygent / Clay
+    - case_id: '075'
+      case_name: Structurely
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.3182
+    embedding_cosine_similarity: 0.6106
+    shared_tags:
+    - crm_integration
+    - data_quality
+    - human_review
+    - reliability
+    - sales_workflow
+    - scope_limit
+    - ux_friction
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '066'
+      case_name: Hippocratic AI
+    - case_id: '070'
+      case_name: Mercor
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.3125
+    embedding_cosine_similarity: 0.5953
+    shared_tags:
+    - handoff
+    - high_stakes_domain
+    - human_review
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '031'
+      case_name: OpenAI Operator
+    - case_id: '100'
+      case_name: MultiOn Agent Q
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.3012
+    embedding_cosine_similarity: 0.7013
+    shared_tags:
+    - anti_automation
+    - browser_automation
+    - browser_infra
+    - browser_reliability
+    - handoff
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '005'
+      case_name: Browser Use
+    - case_id: '031'
+      case_name: OpenAI Operator
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.3012
+    embedding_cosine_similarity: 0.794
+    shared_tags:
+    - anti_automation
+    - browser_automation
+    - browser_infra
+    - browser_reliability
+    - react_loop
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '057'
+      case_name: Hex Magic AI
+    - case_id: 094
+      case_name: DB-GPT
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.3011
+    embedding_cosine_similarity: 0.6536
+    shared_tags:
+    - data_analysis
+    - data_governance
+    - permission_boundary
+    - scope_limit
+    - text_to_sql
+    - ux_friction
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '012'
+      case_name: GPT Researcher
+    - case_id: '052'
+      case_name: Consensus
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.3011
+    embedding_cosine_similarity: 0.5976
+    shared_tags:
+    - citations
+    - fact_checking
+    - professional_review
+    - reliability
+    - research
+    - safety
+    - scope_limit
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '047'
+      case_name: Sudowrite
+    - case_id: '055'
+      case_name: Copy.ai GTM AI
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.3007
+    embedding_cosine_similarity: 0.6076
+    shared_tags:
+    - content_quality
+    - cost_pressure
+    - differentiation
+    - human_review
+    - scope_limit
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '046'
+      case_name: Lex
+    - case_id: '055'
+      case_name: Copy.ai GTM AI
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.3007
+    embedding_cosine_similarity: 0.7128
+    shared_tags:
+    - content_quality
+    - differentiation
+    - fact_checking
+    - human_review
+    - scope_limit
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '036'
+      case_name: Ada AI Agent
+    - case_id: '071'
+      case_name: Paradox Olivia
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.2949
+    embedding_cosine_similarity: 0.7413
+    shared_tags:
+    - handoff
+    - human_review
+    - reliability
+    - scope_limit
+    - ux_friction
+    - workflow_design
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '067'
+      case_name: Glass Health
+    - case_id: '072'
+      case_name: Numeric AI
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.2945
+    embedding_cosine_similarity: 0.6046
+    shared_tags:
+    - context_management
+    - domain_context
+    - high_stakes_domain
+    - professional_review
+    - reliability
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '057'
+      case_name: Hex Magic AI
+    - case_id: 058
+      case_name: Vanna
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.2945
+    embedding_cosine_similarity: 0.6153
+    shared_tags:
+    - data_analysis
+    - data_governance
+    - permission_boundary
+    - scope_limit
+    - text_to_sql
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: 048
+      case_name: Julius
+    - case_id: '057'
+      case_name: Hex Magic AI
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.2945
+    embedding_cosine_similarity: 0.714
+    shared_tags:
+    - code_generation
+    - data_analysis
+    - data_governance
+    - domain_context
+    - scope_limit
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '066'
+      case_name: Hippocratic AI
+    - case_id: 083
+      case_name: Inworld AI
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.2845
+    embedding_cosine_similarity: 0.5545
+    shared_tags:
+    - action_integration
+    - human_review
+    - scope_limit
+    - voice_agent
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '037'
+      case_name: Zendesk AI Agents
+    - case_id: '071'
+      case_name: Paradox Olivia
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.2841
+    embedding_cosine_similarity: 0.6531
+    shared_tags:
+    - existing_workflow
+    - handoff
+    - integration_friction
+    - onboarding
+    - ux_friction
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '032'
+      case_name: Anthropic Computer Use API
+    - case_id: 088
+      case_name: Semantic Kernel
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.281
+    embedding_cosine_similarity: 0.6784
+    shared_tags:
+    - developer_framework
+    - framework_boundary
+    - reliability
+    - safety
+    - security
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '012'
+      case_name: GPT Researcher
+    - case_id: '045'
+      case_name: SciSpace Copilot
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.2771
+    embedding_cosine_similarity: 0.6944
+    shared_tags:
+    - citations
+    - professional_review
+    - reliability
+    - research
+    - scope_limit
+    - structured_output
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '057'
+      case_name: Hex Magic AI
+    - case_id: 059
+      case_name: Defog.ai
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.2756
+    embedding_cosine_similarity: 0.6317
+    shared_tags:
+    - data_governance
+    - permission_boundary
+    - scope_limit
+    - text_to_sql
+    - ux_friction
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: 008
+      case_name: Intercom Fin
+    - case_id: '066'
+      case_name: Hippocratic AI
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.2756
+    embedding_cosine_similarity: 0.7106
+    shared_tags:
+    - action_integration
+    - domain_context
+    - handoff
+    - scope_limit
+    - voice_agent
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '071'
+      case_name: Paradox Olivia
+    - case_id: '077'
+      case_name: Cresta AI Agent
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.2756
+    embedding_cosine_similarity: 0.7364
+    shared_tags:
+    - existing_workflow
+    - handoff
+    - human_review
+    - onboarding
+    - reliability
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '032'
+      case_name: Anthropic Computer Use API
+    - case_id: 091
+      case_name: Qwen-Agent
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.2746
+    embedding_cosine_similarity: 0.6587
+    shared_tags:
+    - developer_framework
+    - model_limit
+    - permission_boundary
+    - reliability
+    - safety
+    - security
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '042'
+      case_name: Inflection Pi
+    - case_id: 079
+      case_name: Humane AI Pin
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.274
+    embedding_cosine_similarity: 0.6455
+    shared_tags:
+    - business_continuity
+    - product_maturity
+    - user_group
+    - voice_agent
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: 039
+      case_name: Rabbit R1
+    - case_id: '042'
+      case_name: Inflection Pi
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.274
+    embedding_cosine_similarity: 0.677
+    shared_tags:
+    - architecture_uncertainty
+    - differentiation
+    - user_group
+    - voice_agent
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '070'
+      case_name: Mercor
+    - case_id: '074'
+      case_name: EliseAI
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.2619
+    embedding_cosine_similarity: 0.5035
+    shared_tags:
+    - data_quality
+    - handoff
+    - human_review
+    - reliability
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '040'
+      case_name: Notion AI
+    - case_id: 082
+      case_name: AI Dungeon
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.2614
+    embedding_cosine_similarity: 0.5887
+    shared_tags:
+    - cost_pressure
+    - privacy_risk
+    - safety
+    - user_group
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '071'
+      case_name: Paradox Olivia
+    - case_id: 078
+      case_name: Kustomer AI Agents
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.259
+    embedding_cosine_similarity: 0.7004
+    shared_tags:
+    - existing_workflow
+    - onboarding
+    - reliability
+    - ux_friction
+    - workflow_design
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '035'
+      case_name: Sierra
+    - case_id: '074'
+      case_name: EliseAI
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.259
+    embedding_cosine_similarity: 0.7433
+    shared_tags:
+    - action_integration
+    - domain_knowledge
+    - reliability
+    - voice_agent
+    - workflow
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: 080
+      case_name: Character.AI
+    - case_id: 082
+      case_name: AI Dungeon
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.2564
+    embedding_cosine_similarity: 0.644
+    shared_tags:
+    - creative_workflow
+    - memory_management
+    - moderation
+    - safety
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '031'
+      case_name: OpenAI Operator
+    - case_id: '033'
+      case_name: Stagehand
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.2564
+    embedding_cosine_similarity: 0.7141
+    shared_tags:
+    - anti_automation
+    - browser_automation
+    - browser_infra
+    - browser_reliability
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: 038
+      case_name: Forethought AI Agent
+    - case_id: '070'
+      case_name: Mercor
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.2473
+    embedding_cosine_similarity: 0.6136
+    shared_tags:
+    - handoff
+    - human_review
+    - reliability
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '074'
+      case_name: EliseAI
+    - case_id: 083
+      case_name: Inworld AI
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.2466
+    embedding_cosine_similarity: 0.5139
+    shared_tags:
+    - action_integration
+    - human_review
+    - reliability
+    - scope_limit
+    - voice_agent
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '041'
+      case_name: Limitless
+    - case_id: '073'
+      case_name: Pry Financial
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.2439
+    embedding_cosine_similarity: 0.5691
+    shared_tags:
+    - business_continuity
+    - structured_output
+    - user_group
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  - pair:
+    - case_id: '022'
+      case_name: Claygent / Clay
+    - case_id: '037'
+      case_name: Zendesk AI Agents
+    kind: A_only
+    tag_jaccard_similarity_weighted: 0.2427
+    embedding_cosine_similarity: 0.709
+    shared_tags:
+    - cost_pressure
+    - existing_workflow
+    - ux_friction
+    - workflow
+    - workflow_builder
+    possible_reason: tag 约束高度相似，但约束文本的领域措辞或任务对象不同，embedding 未放在同簇。
+  B_only_top_by_embedding_similarity:
+  - pair:
+    - case_id: '005'
+      case_name: Browser Use
+    - case_id: '006'
+      case_name: Skyvern
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.1531
+    embedding_cosine_similarity: 0.8938
+    shared_tags:
+    - browser_automation
+    - browser_reliability
+    - no_api_workflow
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '006'
+      case_name: Skyvern
+    - case_id: '076'
+      case_name: LaVague
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.1075
+    embedding_cosine_similarity: 0.8582
+    shared_tags:
+    - browser_automation
+    - browser_reliability
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '002'
+      case_name: Claude Code
+    - case_id: '007'
+      case_name: Manus
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.1794
+    embedding_cosine_similarity: 0.8377
+    shared_tags:
+    - action_safety
+    - user_group
+    - user_trust
+    - workflow_reliability
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '001'
+      case_name: Cursor
+    - case_id: '020'
+      case_name: AgentGPT
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.1528
+    embedding_cosine_similarity: 0.8238
+    shared_tags:
+    - context_management
+    - cost_pressure
+    - reliability
+    - user_group
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '001'
+      case_name: Cursor
+    - case_id: '024'
+      case_name: ChatDev
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.0528
+    embedding_cosine_similarity: 0.8211
+    shared_tags:
+    - reliability
+    - software_engineering
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '001'
+      case_name: Cursor
+    - case_id: '006'
+      case_name: Skyvern
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.1345
+    embedding_cosine_similarity: 0.8204
+    shared_tags:
+    - action_safety
+    - human_in_the_loop
+    - visual_grounding
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '034'
+      case_name: Anchor Browser
+    - case_id: 098
+      case_name: Continue
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.0631
+    embedding_cosine_similarity: 0.8195
+    shared_tags:
+    - reliability
+    - tool_integration
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '004'
+      case_name: Cline
+    - case_id: '034'
+      case_name: Anchor Browser
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.0865
+    embedding_cosine_similarity: 0.8185
+    shared_tags:
+    - browser_reliability
+    - observability
+    - reliability
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '005'
+      case_name: Browser Use
+    - case_id: 028
+      case_name: Replit Agent
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.0
+    embedding_cosine_similarity: 0.8181
+    shared_tags: []
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '004'
+      case_name: Cline
+    - case_id: '016'
+      case_name: CrewAI
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.1976
+    embedding_cosine_similarity: 0.8165
+    shared_tags:
+    - action_safety
+    - existing_workflow
+    - extensibility
+    - mcp
+    - observability
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '001'
+      case_name: Cursor
+    - case_id: '005'
+      case_name: Browser Use
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.0575
+    embedding_cosine_similarity: 0.8161
+    shared_tags:
+    - reliability
+    - structured_output
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '004'
+      case_name: Cline
+    - case_id: '005'
+      case_name: Browser Use
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.0865
+    embedding_cosine_similarity: 0.816
+    shared_tags:
+    - browser_automation
+    - browser_reliability
+    - reliability
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '007'
+      case_name: Manus
+    - case_id: '030'
+      case_name: OpenHands
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.1803
+    embedding_cosine_similarity: 0.8144
+    shared_tags:
+    - developer_framework
+    - reliability
+    - sandbox_execution
+    - tool_surface
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: 018
+      case_name: Dify
+    - case_id: 019
+      case_name: Coze / 扣子
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.2157
+    embedding_cosine_similarity: 0.812
+    shared_tags:
+    - extensibility
+    - low_code
+    - reliability
+    - workflow_builder
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '006'
+      case_name: Skyvern
+    - case_id: 018
+      case_name: Dify
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.197
+    embedding_cosine_similarity: 0.8115
+    shared_tags:
+    - action_safety
+    - visual_grounding
+    - workflow
+    - workflow_design
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '006'
+      case_name: Skyvern
+    - case_id: '033'
+      case_name: Stagehand
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.1075
+    embedding_cosine_similarity: 0.8109
+    shared_tags:
+    - browser_automation
+    - browser_reliability
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '006'
+      case_name: Skyvern
+    - case_id: 028
+      case_name: Replit Agent
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.0952
+    embedding_cosine_similarity: 0.81
+    shared_tags:
+    - action_safety
+    - installation_friction
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '001'
+      case_name: Cursor
+    - case_id: '007'
+      case_name: Manus
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.1549
+    embedding_cosine_similarity: 0.8099
+    shared_tags:
+    - action_safety
+    - reliability
+    - user_group
+    - user_trust
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '003'
+      case_name: Aider
+    - case_id: '030'
+      case_name: OpenHands
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.0674
+    embedding_cosine_similarity: 0.8093
+    shared_tags:
+    - reliability
+    - tool_surface
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '042'
+      case_name: Inflection Pi
+    - case_id: 081
+      case_name: Replika
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.2481
+    embedding_cosine_similarity: 0.8092
+    shared_tags:
+    - business_continuity
+    - companionship
+    - roleplay
+    - scope_limit
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '003'
+      case_name: Aider
+    - case_id: '007'
+      case_name: Manus
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.3252
+    embedding_cosine_similarity: 0.8091
+    shared_tags:
+    - action_safety
+    - reliability
+    - tool_surface
+    - user_group
+    - user_trust
+    - workflow_reliability
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '004'
+      case_name: Cline
+    - case_id: '007'
+      case_name: Manus
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.1255
+    embedding_cosine_similarity: 0.8067
+    shared_tags:
+    - action_safety
+    - reliability
+    - user_group
+    - workflow_reliability
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '006'
+      case_name: Skyvern
+    - case_id: '020'
+      case_name: AgentGPT
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.0926
+    embedding_cosine_similarity: 0.8061
+    shared_tags:
+    - browser_automation
+    - installation_friction
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '004'
+      case_name: Cline
+    - case_id: '006'
+      case_name: Skyvern
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.2469
+    embedding_cosine_similarity: 0.8053
+    shared_tags:
+    - action_safety
+    - browser_automation
+    - browser_reliability
+    - human_in_the_loop
+    - open_source
+    - visual_grounding
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '004'
+      case_name: Cline
+    - case_id: '076'
+      case_name: LaVague
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.0935
+    embedding_cosine_similarity: 0.8041
+    shared_tags:
+    - browser_automation
+    - browser_reliability
+    - reliability
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '005'
+      case_name: Browser Use
+    - case_id: '023'
+      case_name: 智谱 AutoGLM
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.1774
+    embedding_cosine_similarity: 0.8033
+    shared_tags:
+    - browser_reliability
+    - no_api_workflow
+    - react_loop
+    - reliability
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '004'
+      case_name: Cline
+    - case_id: '024'
+      case_name: ChatDev
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.0804
+    embedding_cosine_similarity: 0.8032
+    shared_tags:
+    - memory_management
+    - open_source
+    - reliability
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '001'
+      case_name: Cursor
+    - case_id: '017'
+      case_name: AutoGen
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.108
+    embedding_cosine_similarity: 0.8022
+    shared_tags:
+    - action_safety
+    - human_in_the_loop
+    - reliability
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '001'
+      case_name: Cursor
+    - case_id: 018
+      case_name: Dify
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.148
+    embedding_cosine_similarity: 0.8014
+    shared_tags:
+    - action_safety
+    - extensibility
+    - reliability
+    - visual_grounding
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: 086
+      case_name: LlamaIndex
+    - case_id: 089
+      case_name: PydanticAI
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.2025
+    embedding_cosine_similarity: 0.8009
+    shared_tags:
+    - provider_variance
+    - reliability
+    - tool_calling
+    - workflow
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '023'
+      case_name: 智谱 AutoGLM
+    - case_id: 028
+      case_name: Replit Agent
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.0985
+    embedding_cosine_similarity: 0.8007
+    shared_tags:
+    - installation_friction
+    - user_group
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '005'
+      case_name: Browser Use
+    - case_id: '020'
+      case_name: AgentGPT
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.0777
+    embedding_cosine_similarity: 0.8006
+    shared_tags:
+    - browser_automation
+    - reliability
+    - scope_limit
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: 018
+      case_name: Dify
+    - case_id: '034'
+      case_name: Anchor Browser
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.0602
+    embedding_cosine_similarity: 0.8004
+    shared_tags:
+    - provider_variance
+    - reliability
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: 086
+      case_name: LlamaIndex
+    - case_id: 094
+      case_name: DB-GPT
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.1237
+    embedding_cosine_similarity: 0.7993
+    shared_tags:
+    - data_analysis
+    - rag
+    - reliability
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '002'
+      case_name: Claude Code
+    - case_id: '020'
+      case_name: AgentGPT
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.2315
+    embedding_cosine_similarity: 0.7982
+    shared_tags:
+    - context_management
+    - cost_pressure
+    - tool_failure
+    - user_group
+    - workflow_reliability
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '006'
+      case_name: Skyvern
+    - case_id: '034'
+      case_name: Anchor Browser
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.0463
+    embedding_cosine_similarity: 0.7967
+    shared_tags:
+    - browser_reliability
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '003'
+      case_name: Aider
+    - case_id: '024'
+      case_name: ChatDev
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.0133
+    embedding_cosine_similarity: 0.7965
+    shared_tags:
+    - reliability
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '003'
+      case_name: Aider
+    - case_id: '006'
+      case_name: Skyvern
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.0469
+    embedding_cosine_similarity: 0.7961
+    shared_tags:
+    - action_safety
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '004'
+      case_name: Cline
+    - case_id: '017'
+      case_name: AutoGen
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.1304
+    embedding_cosine_similarity: 0.7961
+    shared_tags:
+    - action_safety
+    - human_in_the_loop
+    - reliability
+    - workflow_reliability
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。
+  - pair:
+    - case_id: '003'
+      case_name: Aider
+    - case_id: 018
+      case_name: Dify
+    kind: B_only
+    tag_jaccard_similarity_weighted: 0.061
+    embedding_cosine_similarity: 0.7958
+    shared_tags:
+    - action_safety
+    - reliability
+    possible_reason: 约束文本语义相近，但 canonical tags 捕捉到的设计模式或工具边界不同。

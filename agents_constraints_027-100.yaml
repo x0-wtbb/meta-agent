@@ -1,0 +1,1184 @@
+cases:
+  - case_id: "027"
+    case_name: "Devin"
+    constraints:
+      - text: "Devin 的核心承诺是把 GitHub issue 委派给云端 agent 完成，因此必须拥有长期运行的 cloud workspace，而不是依赖用户本地 IDE 会话一直开着。"
+        tags: [cloud_workspace, delegated_work, long_running_task, developer_workflow]
+        evidence_hint: "从 task_type=云端开发环境中规划/改代码/提交 PR、killer_use_case=GitHub issue 交给云端 agent、unique_design_choice=开发环境托管到云端 推断"
+      - text: "云端开发 agent 同时有 shell、browser、editor 和 PR 权限，权限边界一旦做错就会变成安全事故，所以执行环境必须被隔离和审计。"
+        tags: [sandbox_execution, permission_boundary, safety, cloud_workspace]
+        evidence_hint: "从 tools.examples=shell/browser/editor/pull_request、user_complaints=云端开发 agent 的权限边界很难做对 推断"
+      - text: "真实复杂任务和 demo 之间存在落差，Devin 必须保留 planning + react loop 的混合控制流来持续校正，而不能只执行一次性计划。"
+        tags: [capability_gap, planning_required, react_loop, reliability]
+        evidence_hint: "从 control_flow.features=planning/react_loop、user_complaints=demo 与真实复杂任务表现有落差 推断"
+      - text: "它不定位成 IDE 插件，意味着用户让渡了开发环境控制权，也换来异步委派和 PR 交付；这个选择要求目标用户接受云端任务队列式协作。"
+        tags: [positioning, cloud_workspace, async_workflow, user_trust]
+        evidence_hint: "从 what_it_doesnt_do=不定位成 IDE 插件、unique_design_choice=云端任务委派 推断"
+
+  - case_id: "028"
+    case_name: "Replit Agent"
+    constraints:
+      - text: "目标用户想从自然语言直接得到可运行 web app，因此 agent 必须把代码生成、包管理、数据库、预览和部署放进同一个浏览器工作区。"
+        tags: [browser_ide, full_stack_app, deployment, integrated_workspace]
+        evidence_hint: "从 task_type=生成/运行/部署全栈应用、unique_design_choice=代码生成/包管理/数据库/预览/部署同一 agent 循环 推断"
+      - text: "全栈 app agent 会触碰数据库和生产资源，高权限自动化如果无审查会造成不可逆损害。"
+        tags: [production_risk, database_safety, action_safety, human_review]
+        evidence_hint: "从 user_complaints=删除生产数据库、what_it_doesnt_do=不适合无审查地操作生产资源 推断"
+      - text: "创业者和学生不一定能修复生成后的复杂工程问题，所以 agent 必须在运行预览中暴露错误，而不能只交付代码 diff。"
+        tags: [user_group, live_preview, verification_loop, capability_gap]
+        evidence_hint: "从 who_uses_it=开发者/创业者/学生、output_modality=running_app/deployment、user_complaints=仍需要人工理解/测试/修复 推断"
+      - text: "浏览器 IDE 内部已有 workspace 和 app_state，agent 的记忆必须绑定工作区状态，否则多轮生成和部署会丢失项目上下文。"
+        tags: [workspace_state, context_management, browser_ide]
+        evidence_hint: "从 input_modality=app_state、memory=conversation + file_system + workspace_state、control_flow.features=workspace 推断"
+
+  - case_id: "029"
+    case_name: "Bolt.new"
+    constraints:
+      - text: "Bolt.new 面向快速前端原型，用户不想先配置本地 Node 环境，所以必须用 WebContainer 在浏览器里直接运行生成代码。"
+        tags: [webcontainer, installation_friction, prototype_workflow, browser_runtime]
+        evidence_hint: "从 unique_design_choice=WebContainer 直接运行生成代码、killer_use_case=快速把 app 想法变成可交互前端原型 推断"
+      - text: "前端原型可以在浏览器里闭环，但复杂后端、生产运维和真实产品状态会超出 WebContainer 原型环境。"
+        tags: [scope_limit, backend_complexity, production_gap, prototype_workflow]
+        evidence_hint: "从 what_it_doesnt_do=不保证无缝进入生产级后端和运维流程、user_complaints=复杂后端和真实产品仍会卡住 推断"
+      - text: "原型生成任务可能消耗大量 token 且结果不稳定，产品必须面对用户把成本和失败归因到 agent 循环的压力。"
+        tags: [cost_pressure, token_usage, reliability, user_trust]
+        evidence_hint: "从 user_complaints=消耗 10M tokens 且没得到回应 推断"
+      - text: "设计原型用户需要看到 live preview 才能判断方向，单纯文件编辑无法支撑快速迭代。"
+        tags: [live_preview, design_iteration, frontend_workflow]
+        evidence_hint: "从 control_flow.features=live_preview、output_modality=running_app、who_uses_it=前端开发者/创业者/设计原型用户 推断"
+
+  - case_id: "030"
+    case_name: "OpenHands"
+    constraints:
+      - text: "开源 Devin-like agent 必须能在本地或云端沙箱里运行，否则开发者和研究者无法验证、改造或自托管执行环境。"
+        tags: [open_source, sandbox_execution, self_hosting, developer_framework]
+        evidence_hint: "从 killer_use_case=本地或云端沙箱运行开源 Devin-like agent、unique_design_choice=开源可自托管系统 推断"
+      - text: "自托管不会隐藏容器、认证和模型配置复杂度，agent 的可靠性会被基础设施连接和 webhook 稳定性牵制。"
+        tags: [self_hosting, infra_complexity, container_runtime, reliability]
+        evidence_hint: "从 what_it_doesnt_do=不隐藏基础设施复杂度、user_complaints=Container Crashes and Sandbox Connection Errors 推断"
+      - text: "处理 issue 需要连接仓库、终端、浏览器和 GitHub resolver，单一文件编辑工具无法覆盖完整软件工程任务。"
+        tags: [github_workflow, tool_breadth, software_engineering, issue_workflow]
+        evidence_hint: "从 task_type=读写代码/运行命令/连接仓库/处理 issue、tools.examples=github_resolver/browser/bash 推断"
+      - text: "agent 空闲且界面没有反馈会让用户无法判断是模型、工具还是沙箱卡住，因此开源执行器需要可观测状态。"
+        tags: [observability, ux_friction, tool_failure, reliability]
+        evidence_hint: "从 user_complaints=agent remains idle 且界面没有错误提示或视觉反馈 推断"
+
+  - case_id: "031"
+    case_name: "OpenAI Operator"
+    constraints:
+      - text: "Operator 面向订票、下单、填表等真实网页流程，必须在托管浏览器里观察截图和 browser_state，而不能只用文本网页摘要。"
+        tags: [browser_automation, hosted_browser, visual_grounding, real_world_task]
+        evidence_hint: "从 task_type=托管浏览器中点击/输入/导航、input_modality=screenshot/browser_state、killer_use_case=订票/下单/填表 推断"
+      - text: "付款、登录和高风险输入牵涉用户账户与财产，agent 不能完全无人值守，必须把 takeover 作为核心流程。"
+        tags: [human_takeover, payment_risk, login_risk, safety]
+        evidence_hint: "从 unique_design_choice=高风险输入/付款/登录设计成用户接管、what_it_doesnt_do=敏感步骤不完全自动 推断"
+      - text: "真实网站流程可靠性和限制问题仍然突出，react loop 必须每步根据页面反馈调整动作，而不是假设页面稳定。"
+        tags: [dynamic_ui, react_loop, browser_reliability, action_feedback]
+        evidence_hint: "从 control_flow.primary=react_loop、user_complaints=真实网站流程可靠性和限制问题 推断"
+      - text: "访问门槛和价格高会限制普通用户试用，因此产品需要把安全检查和托管环境成本折进定位。"
+        tags: [cost_pressure, access_limit, hosted_browser, consumer_product]
+        evidence_hint: "从 user_complaints=只对 Pro 用户开放，价格和访问门槛很高 推断"
+
+  - case_id: "032"
+    case_name: "Anthropic Computer Use API"
+    constraints:
+      - text: "开发者要把无 API 的桌面或网页流程包装成工具循环，模型必须能从截图反馈中操作 computer、bash 和 text_editor。"
+        tags: [computer_use, no_api, screenshot_feedback, developer_api]
+        evidence_hint: "从 task_type=根据截图调用电脑/bash/文本编辑器、killer_use_case=没有 API 的桌面或网页流程 推断"
+      - text: "Anthropic 提供的是 API 而不是消费级产品，所以环境、权限、防护和循环控制都必须由调用方自己实现。"
+        tags: [developer_responsibility, sandbox_execution, permission_boundary, framework_boundary]
+        evidence_hint: "从 unique_design_choice=标准 beta 工具让开发者自己提供沙箱和循环、what_it_doesnt_do=不提供完整消费级 Operator 产品 推断"
+      - text: "视觉 UI 控制容易遭遇 prompt injection 和远程控制链路风险，sandbox 与 safety prompting 不是可选附加。"
+        tags: [prompt_injection, security, sandbox_execution, safety]
+        evidence_hint: "从 user_complaints=prompt injection 到 C2 的安全路径、control_flow.features=sandbox/safety_prompting 推断"
+      - text: "截图是否能成为稳定 API 仍有可靠性和可解释性限制，因此动作循环必须能处理误识别和不可见状态。"
+        tags: [visual_grounding, reliability, model_limit, interpretability]
+        evidence_hint: "从 user_complaints=质疑视觉是否能成为最终 API，可靠性和可解释性仍是问题 推断"
+
+  - case_id: "033"
+    case_name: "Stagehand"
+    constraints:
+      - text: "目标用户已有 Playwright 工程栈，Stagehand 必须把 AI 动作落回代码和结构化 extraction，而不是让 LLM 黑箱接管浏览器。"
+        tags: [playwright, developer_workflow, structured_extraction, code_integration]
+        evidence_hint: "从 task_type=落回 Playwright 代码、unique_design_choice=AI 动作嵌入 Playwright 工程代码 推断"
+      - text: "传统 selector 自动化脆弱，act/observe/extract/agent 四个原语必须弥补页面语义变化，而不是完全抛弃工程可控性。"
+        tags: [selector_fragility, browser_automation, structured_actions, reliability]
+        evidence_hint: "从 killer_use_case=脆弱 selector 自动化换成 AI 辅助 Playwright、tools.examples=act/observe/extract/agent 推断"
+      - text: "Cloudflare、验证码和反自动化会让云端浏览器出现空白或内部错误，工具不能承诺绕过目标网站防护。"
+        tags: [anti_automation, cloudflare, captcha, scope_limit]
+        evidence_hint: "从 user_complaints=Cloudflare-blocked sites、what_it_doesnt_do=不承诺绕过反自动化/验证码/Cloudflare 推断"
+      - text: "文件上传等浏览器边缘控件不总能被 observe 正确建模，AI 浏览器工具仍受 DOM 与浏览器 API 差异约束。"
+        tags: [browser_edge_cases, file_upload, capability_gap, browser_state]
+        evidence_hint: "从 user_complaints=can't observe input type file 推断"
+
+  - case_id: "034"
+    case_name: "Anchor Browser"
+    constraints:
+      - text: "Anchor 面向开发者把浏览器会话嵌入 agent workflow，因此必须把 session、proxy、screenshot 和 automation API 做成可组合基础设施。"
+        tags: [browser_infra, session_api, developer_api, workflow_integration]
+        evidence_hint: "从 killer_use_case=浏览器会话作为可调用 API、unique_design_choice=浏览器变成 API/MCP 可组合基础设施 推断"
+      - text: "云端浏览器无法替调用方解决验证码、登录和账户风控，产品边界必须停在会话基础设施而不是承诺万能网页执行。"
+        tags: [anti_automation, login_barrier, account_risk, scope_limit]
+        evidence_hint: "从 user_complaints=验证码/登录/防爬为主要失败点、what_it_doesnt_do=不解决所有反自动化限制和账户风险 推断"
+      - text: "真实网站流程变化会破坏长期自动化，所以调用方需要结构化输出和截图来做监控与重试。"
+        tags: [dynamic_ui, browser_reliability, structured_output, observability]
+        evidence_hint: "从 output_modality=structured_output/screenshot、user_complaints=真实网站流程变化难以长期稳定 推断"
+      - text: "MCP toolkit 工具很多但内部工具数不透明，Anchor 更适合作为模型无关的浏览器层，而不是固定 agent 产品。"
+        tags: [mcp_toolkit, model_agnostic, infra_product, tool_surface]
+        evidence_hint: "从 mcp_or_plugin_count=64、model_used=model_agnostic、tools.count_source=官方未公开内部固定工具数 推断"
+
+  - case_id: "035"
+    case_name: "Sierra"
+    constraints:
+      - text: "企业客服 agent 必须承载品牌语气、知识、动作、测试和部署，否则无法从 FAQ bot 升级成可上线的 Agent OS。"
+        tags: [customer_support, brand_voice, workflow, enterprise_deployment]
+        evidence_hint: "从 unique_design_choice=Agent OS 承载品牌语气/知识/动作/测试/部署 推断"
+      - text: "客服对话会直接影响客户体验，知识清洗和流程配置不足时，agent 很难可靠回答或执行业务流程。"
+        tags: [knowledge_quality, workflow_design, reliability, customer_support]
+        evidence_hint: "从 user_complaints=需要大量知识清洗和流程配置才能可靠、control_flow.features=retrieval/enterprise_actions 推断"
+      - text: "语音和聊天都要覆盖时，agent 需要同时处理实时对话体验和客服系统动作，而不是只做文本检索。"
+        tags: [voice_agent, multi_channel, action_integration, contact_center]
+        evidence_hint: "从 input_modality=text/voice/conversation、output_modality=text/voice/action/handoff、tools.examples=voice/CRM_lookup 推断"
+      - text: "企业客服平台深度集成会带来迁移成本和生态锁定，采购方会把可替换性作为约束。"
+        tags: [vendor_lock_in, enterprise_procurement, migration_cost]
+        evidence_hint: "从 user_complaints=生态锁定和迁移成本为采购顾虑 推断"
+
+  - case_id: "036"
+    case_name: "Ada AI Agent"
+    constraints:
+      - text: "重复客服问题要真正减少 ticket，agent 必须连接 knowledge、actions、handoff、channels 和 analytics，而不是只做聊天回答。"
+        tags: [customer_support, action_integration, multi_channel, analytics]
+        evidence_hint: "从 killer_use_case=减少人工 ticket、tools.examples=knowledge/actions/handoff/channels/analytics 推断"
+      - text: "客服自动化覆盖率受知识库和流程设计限制，企业不能把 agent 当成自动生成可靠知识体系的机器。"
+        tags: [knowledge_quality, workflow_design, scope_limit, reliability]
+        evidence_hint: "从 user_complaints=自动化覆盖率取决于知识库和流程设计、what_it_doesnt_do=不自动生成可靠知识体系 推断"
+      - text: "配置和维护 bot 流程需要时间，所以 Ada 必须偏产品化 workflow，而不是让支持运营直接写代码。"
+        tags: [workflow_builder, ux_friction, support_operations, low_code]
+        evidence_hint: "从 user_complaints=配置和维护 bot 流程需要时间、who_uses_it=客服团队/支持运营 推断"
+      - text: "复杂问题仍会转人工，handoff 是客服 agent 的边界条件，不是失败后的临时补丁。"
+        tags: [handoff, human_review, customer_support, scope_limit]
+        evidence_hint: "从 user_complaints=复杂问题仍会转人工、control_flow.features=handoff 推断"
+
+  - case_id: "037"
+    case_name: "Zendesk AI Agents"
+    constraints:
+      - text: "Zendesk AI Agents 的价值来自嵌进工单、宏、路由、知识库和报表体系，脱离 Zendesk 数据流程就失去上下文优势。"
+        tags: [ticketing_system, existing_workflow, customer_support, platform_integration]
+        evidence_hint: "从 unique_design_choice=嵌进工单/宏/路由/知识库/报表、what_it_doesnt_do=不适合脱离 Zendesk 数据和流程 推断"
+      - text: "支持团队已有 ticket_history 和 customer_context，agent 必须围绕工单更新和升级流程输出，而不是只生成自然语言。"
+        tags: [customer_context, ticket_update, handoff, workflow]
+        evidence_hint: "从 memory=conversation + ticket_history + customer_context、output_modality=ticket_update/handoff/action 推断"
+      - text: "AI 和自动化能力强依赖设置，配置复杂会拖慢上线，平台必须服务支持运营而不是只服务开发者。"
+        tags: [ux_friction, workflow_builder, support_operations, onboarding]
+        evidence_hint: "从 user_complaints=AI/自动化能力依赖设置，配置复杂影响上线速度 推断"
+      - text: "成本会随 seat、模块和附加能力增长，小团队采用时必须权衡自动化收益和平台费用。"
+        tags: [cost_pressure, seat_pricing, smb_budget, enterprise_platform]
+        evidence_hint: "从 user_complaints=成本随 seat、模块和附加能力增长 推断"
+
+  - case_id: "038"
+    case_name: "Forethought AI Agent"
+    constraints:
+      - text: "Forethought 面向重复 ticket 解决，必须把 triage、self-serve solve 和 agent assist 串成闭环，否则只能缓解一个环节。"
+        tags: [ticketing_system, triage, agent_assist, customer_support]
+        evidence_hint: "从 unique_design_choice=ticket triage/self-serve solve/agent assist 组合成支持流程闭环 推断"
+      - text: "前期训练、知识整理和意图分类工作量不低，agent 可靠性受人工内容治理约束。"
+        tags: [knowledge_quality, intent_classification, onboarding, reliability]
+        evidence_hint: "从 user_complaints=需要整理知识和意图分类，前期训练与调优工作量不低 推断"
+      - text: "边缘 case 和复杂请求仍需人工介入，因此 routing 与 handoff 必须是一等流程。"
+        tags: [handoff, edge_cases, routing, human_review]
+        evidence_hint: "从 user_complaints=复杂或边缘 case 仍要人工介入、control_flow.features=routing/handoff 推断"
+      - text: "公开资料不披露 prompt、模型和工具调用细节，外部只能从 Solve/Triage/Assist 产品边界反推架构。"
+        tags: [evidence_quality, architecture_uncertainty, proprietary_system]
+        evidence_hint: "从 what_it_doesnt_do=不公开 agent prompt/模型/工具调用/长期记忆实现细节 推断"
+
+  - case_id: "039"
+    case_name: "Rabbit R1"
+    constraints:
+      - text: "Rabbit R1 把个人 agent 做成专用硬件，必须证明硬件形态比手机 app 更适合语音、相机和应用动作，否则叙事会崩塌。"
+        tags: [hardware_agent, consumer_product, differentiation, voice_interface]
+        evidence_hint: "从 unique_design_choice=专用硬件和语音交互、user_complaints=更像 Android app 削弱专用硬件叙事 推断"
+      - text: "普通消费者期待广泛稳定操作第三方应用，但公开能力只覆盖少量 app actions，能力边界和早期叙事之间存在落差。"
+        tags: [capability_gap, third_party_apps, consumer_expectation, reliability]
+        evidence_hint: "从 what_it_doesnt_do=没有兑现广泛稳定操作第三方应用的早期叙事、tools.examples=music_action/ride_action/search 推断"
+      - text: "语音和相机输入适合快速任务，却难以承载复杂工作流的审查、纠错和上下文编辑。"
+        tags: [voice_interface, camera_input, interaction_limit, workflow_limit]
+        evidence_hint: "从 input_modality=voice/text/camera、killer_use_case=搜索/翻译/少量应用操作 推断"
+      - text: "架构证据低且工具数量不可验证，外部不能把 LAM 营销描述当成可复现 agent 设计。"
+        tags: [evidence_quality, architecture_uncertainty, marketing_claims]
+        evidence_hint: "从 evidence_level=legacy、confidence.architecture=low、tools.count_source=未公开可验证工具数量 推断"
+
+  - case_id: "040"
+    case_name: "Notion AI"
+    constraints:
+      - text: "Notion AI 的优势来自 workspace 内页面和数据库对象，agent 必须限制在 view/search/create/update/query 这些工作区工具上，而不是通用 OS 操作。"
+        tags: [workspace_context, scoped_tools, knowledge_work, platform_integration]
+        evidence_hint: "从 unique_design_choice=工具限定在 Notion workspace 页面和数据库对象、what_it_doesnt_do=不作为通用 OS agent 推断"
+      - text: "工作区级 AI 可能接触团队私密文档和数据库，权限边界和数据外泄风险是产品硬约束。"
+        tags: [data_privacy, permission_boundary, workspace_security, safety]
+        evidence_hint: "从 user_complaints=未修补数据外泄问题，工作区级 AI 权限边界受质疑 推断"
+      - text: "团队 wiki 和项目文档价值在于检索、总结和更新现有内容，所以 agent 必须绑定 workspace_search 与 page_editing。"
+        tags: [knowledge_base, page_editing, existing_workflow, team_wiki]
+        evidence_hint: "从 killer_use_case=团队 wiki 和项目文档中搜索/总结/改写、control_flow.features=workspace_search/page_editing 推断"
+      - text: "AI 计费和工作区绑定可能让用户感觉被锁进 bad deal，产品采用受订阅模型和平台锁定约束。"
+        tags: [cost_pressure, vendor_lock_in, workspace_binding, pricing_risk]
+        evidence_hint: "从 user_complaints=开启 Notion AI 会把用户锁进 bad deal，担心计费和工作区绑定 推断"
+
+  - case_id: "041"
+    case_name: "Limitless"
+    constraints:
+      - text: "Limitless 要把会议和日常对话变成可搜索记忆，必须从聊天框转向常开捕获、转写和摘要工作流。"
+        tags: [always_on_capture, personal_memory, transcription, meeting_workflow]
+        evidence_hint: "从 task_type=记录会议和日常对话、unique_design_choice=入口从聊天框移到可穿戴/会议捕获 推断"
+      - text: "常开录音会录到他人敏感对话，隐私、同意和社交可接受性直接限制产品使用场景。"
+        tags: [privacy_risk, consent, social_acceptability, audio_capture]
+        evidence_hint: "从 user_complaints=常开录音的隐私/同意/社交可接受性、what_it_doesnt_do=不适合无同意记录他人敏感对话 推断"
+      - text: "个人长期记忆数据一旦被平台掌控，用户会担心收购、迁移和数据所有权。"
+        tags: [data_ownership, platform_risk, personal_memory, vendor_trust]
+        evidence_hint: "从 user_complaints=Meta 收购 Limitless 时担心个人记忆数据被平台方掌控 推断"
+      - text: "会议密集用户需要摘要和行动项，而不是原始音频堆积，因此转写、日历上下文和 search_memory 必须形成闭环。"
+        tags: [summary_generation, task_extraction, calendar_context, knowledge_work]
+        evidence_hint: "从 tools.examples=record_audio/transcribe/summarize/calendar_context/search_memory、killer_use_case=可搜索摘要和行动项 推断"
+
+  - case_id: "042"
+    case_name: "Inflection Pi"
+    constraints:
+      - text: "Pi 的核心场景是情感陪伴和日常思考支持，因此必须优先优化亲和、支持性对话，而不是工具调用广度。"
+        tags: [companionship, empathetic_dialogue, consumer_product, positioning]
+        evidence_hint: "从 killer_use_case=温和的个人聊天和情绪支持助理、unique_design_choice=支持性对话而非工具型 workflow agent 推断"
+      - text: "情感陪伴型 AI 的长期价值和边界容易被质疑，产品不能自然转化成高频生产力工具。"
+        tags: [value_uncertainty, companionship, scope_limit, consumer_retention]
+        evidence_hint: "从 user_complaints=质疑情感陪伴型 AI 的长期价值和边界、what_it_doesnt_do=没有强工具调用的主动型个人工作助理 推断"
+      - text: "语音和文本聊天需要持续人格一致性，但公开资料没有稳定工具和长期记忆细节，外部只能低置信度反推。"
+        tags: [persona_consistency, memory_unknown, architecture_uncertainty, voice_interface]
+        evidence_hint: "从 input_modality=text/voice、memory=conversation + unknown、confidence.architecture=low 推断"
+      - text: "团队被 Microsoft 吸收后独立路线中断，消费级陪伴 agent 还受组织持续投入和商业路径约束。"
+        tags: [business_continuity, organizational_constraint, product_maturity]
+        evidence_hint: "从 user_complaints=Inflection 团队被 Microsoft 吸收后 Pi 独立产品路线被视为中断 推断"
+
+  - case_id: "043"
+    case_name: "Genspark"
+    constraints:
+      - text: "Genspark 要生成可浏览的 Sparkpage，必须把搜索、来源读取、综合和页面生成放在一起，而不是只返回一段聊天答案。"
+        tags: [search_grounding, page_generation, source_synthesis, research]
+        evidence_hint: "从 unique_design_choice=搜索答案包装成 Sparkpage、output_modality=web_page/citations/file 推断"
+      - text: "AI 搜索页面会放大来源质量和事实核查问题，生成页面里的引用必须能让用户追溯和复核。"
+        tags: [source_quality, fact_checking, citation_quality, reliability]
+        evidence_hint: "从 user_complaints=AI 搜索会放大来源质量和事实核查问题、what_it_doesnt_do=不保证所有来源足以支撑结论 推断"
+      - text: "用户会把生成内容迁移到 Obsidian 等外部知识库，说明研究页面不能假设停留在单一产品内完成后续整理。"
+        tags: [knowledge_export, existing_workflow, research_workflow, ux_friction]
+        evidence_hint: "从 user_complaints=批量导出 Genspark 到 Obsidian，生成内容需要再迁移和整理 推断"
+      - text: "公开资料只描述 AI browser、搜索和多 agent，没有底层工具细节，架构只能低置信度反推。"
+        tags: [evidence_quality, architecture_uncertainty, proprietary_system]
+        evidence_hint: "从 confidence.architecture=low、tools.count_source=未公开工具数量 推断"
+
+  - case_id: "044"
+    case_name: "Phind"
+    constraints:
+      - text: "Phind 面向开发者问题，必须优先处理代码推理、来源引用和可用代码片段，而不是做通用搜索门户。"
+        tags: [developer_search, code_reasoning, citations, positioning]
+        evidence_hint: "从 unique_design_choice=搜索问答聚焦开发者问题、killer_use_case=查编程问题并获得解释和代码片段 推断"
+      - text: "开发问题答案需要覆盖当前库、文档和版本差异，搜索来源覆盖和推理可靠性会直接影响可信度。"
+        tags: [retrieval_quality, source_coverage, technical_accuracy, reliability]
+        evidence_hint: "从 user_complaints=来源覆盖和推理可靠性被质疑、tools.examples=web_search/source_citation 推断"
+      - text: "它不直接修改代码库或运行测试，因此产品边界停在问答和解释，不能替代 IDE agent。"
+        tags: [scope_limit, no_code_execution, developer_workflow]
+        evidence_hint: "从 what_it_doesnt_do=不直接修改用户代码库或运行本地测试 推断"
+      - text: "用户会按价格和可替代性比较 AI 搜索产品，Phind 必须用开发者聚焦来证明差异化。"
+        tags: [cost_pressure, differentiation, search_product]
+        evidence_hint: "从 user_complaints=价格和可替代性作为主要比较点、unique_design_choice=开发者问题聚焦 推断"
+
+  - case_id: "045"
+    case_name: "SciSpace Copilot"
+    constraints:
+      - text: "论文阅读问题必须锚定 PDF 段落、方法和引用关系，agent 不能只依赖通用网页检索。"
+        tags: [pdf_grounding, paper_reading, citation_network, research]
+        evidence_hint: "从 task_type=围绕论文 PDF 做解释/问答/引用、unique_design_choice=上下文限定在论文 PDF/段落/引用网络 推断"
+      - text: "复杂论文解释仍需专业读者核对，Copilot 只能降低阅读门槛，不能替代同行评审或论文质量判断。"
+        tags: [professional_review, scope_limit, research_quality, reliability]
+        evidence_hint: "从 user_complaints=复杂论文解释仍需要人工核对、what_it_doesnt_do=不替用户判断论文质量或完成同行评审 推断"
+      - text: "研究者和学生需要在阅读中追踪引用与摘要，所以 paper_search、pdf_reader、citation 和 summarize 必须连接。"
+        tags: [research_workflow, citations, summary_generation, literature_search]
+        evidence_hint: "从 tools.examples=paper_search/pdf_reader/copilot_qa/citation/summarize、killer_use_case=解释段落/方法/引用关系 推断"
+      - text: "导出、格式和跨文献整理仍有摩擦，说明论文 agent 的输出要进入更大的文献管理工作流。"
+        tags: [export_friction, existing_workflow, literature_management]
+        evidence_hint: "从 user_complaints=导出、格式和跨文献整理仍有摩擦 推断"
+
+  - case_id: "046"
+    case_name: "Lex"
+    constraints:
+      - text: "Lex 要在写作现场提供帮助，agent 必须嵌进文档编辑器上下文，而不是让作者在 ChatGPT 和文档之间来回复制。"
+        tags: [writing_workflow, editor_context, existing_workflow, document_editing]
+        evidence_hint: "从 unique_design_choice=AI 放进最小化写作编辑器、control_flow.features=editor_context/inline_generation 推断"
+      - text: "通用 ChatGPT 已经能写作，Lex 必须通过 inline generation、rewrite 和 comments 证明编辑器内体验的差异化。"
+        tags: [differentiation, writing_tool, inline_generation, ux]
+        evidence_hint: "从 user_complaints=质疑 AI 写作工具能否比通用 ChatGPT 差异化、tools.examples=autocomplete/rewrite/comment 推断"
+      - text: "写作输出仍需要人工把关语气和事实，所以 agent 不能把生成内容当成最终稿。"
+        tags: [human_review, factuality, tone_control, content_quality]
+        evidence_hint: "从 user_complaints=仍需要人工把关语气和事实 推断"
+      - text: "它不主打浏览器操作和外部动作，因此工具边界必须收敛在文档生成、改写和反馈。"
+        tags: [scope_limit, content_tooling, no_external_actions]
+        evidence_hint: "从 what_it_doesnt_do=不主打浏览器操作、外部系统动作或大规模内容分发 推断"
+
+  - case_id: "047"
+    case_name: "Sudowrite"
+    constraints:
+      - text: "长篇虚构写作需要保持故事设定、角色和章节上下文，agent 必须依赖 story_bible，而不是只看最近一段文本。"
+        tags: [story_context, long_form_writing, memory, fiction]
+        evidence_hint: "从 memory=document_context + story_bible、killer_use_case=根据已有故事设定生成下一段或章节草稿 推断"
+      - text: "小说作者担心输出同质化和控制权丧失，因此工具必须围绕 Describe、Rewrite、Brainstorm、Expand 等辅助动作，而不是替作者全自动写书。"
+        tags: [author_control, content_quality, creative_assistant, human_review]
+        evidence_hint: "从 user_complaints=输出同质化和作者控制权、tools.examples=Describe/Rewrite/Brainstorm/Expand 推断"
+      - text: "出版级质量需要原创性和连贯性，但生成模型无法保证这些，所以产品边界必须停在草稿和灵感层。"
+        tags: [scope_limit, originality_risk, coherence, creative_writing]
+        evidence_hint: "从 what_it_doesnt_do=不保证原创性、连贯性或出版级质量 推断"
+      - text: "价格和生成质量稳定性会影响长期使用，面向作家的工具必须持续证明比通用模型更懂小说流程。"
+        tags: [cost_pressure, quality_variance, differentiation, writing_workflow]
+        evidence_hint: "从 user_complaints=价格和生成质量稳定性影响长期使用、unique_design_choice=针对长篇虚构做 Story Engine 推断"
+
+  - case_id: "048"
+    case_name: "Julius"
+    constraints:
+      - text: "Julius 面向非工程用户的数据聊天，必须把代码执行、图表和解释封装起来，而不是要求用户直接写 Python 或 R。"
+        tags: [data_analysis, non_developer, code_execution, charting]
+        evidence_hint: "从 unique_design_choice=封装成面向非工程用户的数据聊天界面、tools.examples=python_analysis/chart_generator 推断"
+      - text: "自动数据分析的统计正确性和可复现性容易被质疑，所以生成图表和解释必须能回到代码或文件上下文复查。"
+        tags: [statistical_correctness, reproducibility, code_execution, reliability]
+        evidence_hint: "从 user_complaints=统计正确性和可复现性被质疑、output_modality=code/file/chart 推断"
+      - text: "复杂数据清洗和图表细节仍需人工干预，agent 不能替代数据治理和生产级 BI 权限管理。"
+        tags: [data_cleaning, human_review, data_governance, scope_limit]
+        evidence_hint: "从 user_complaints=复杂数据清洗和图表细节仍需要人工干预、what_it_doesnt_do=不替代数据治理/统计审查/BI 权限管理 推断"
+      - text: "上传 CSV 后连续追问需要保留 file_context，否则多轮分析会丢失数据状态。"
+        tags: [file_context, conversation_memory, data_analysis]
+        evidence_hint: "从 input_modality=csv/spreadsheet/database/file、memory=conversation + file_context 推断"
+
+  - case_id: "049"
+    case_name: "LangGraph"
+    constraints:
+      - text: "不稳定 agent loop 在生产里需要可恢复和可观测，LangGraph 必须把控制流显式建模为状态图，而不是隐式 while loop。"
+        tags: [state_machine, observability, reliability, agent_orchestration]
+        evidence_hint: "从 killer_use_case=不稳定 agent loop 改造成可恢复可观测状态图、unique_design_choice=状态图/checkpoint/interrupt 一等概念 推断"
+      - text: "human-in-the-loop 和中断恢复会引入复杂状态语义，checkpoint/interrupt 必须可预测，否则循环中断会产生额外 resume。"
+        tags: [interrupt, checkpointing, human_in_the_loop, state_management]
+        evidence_hint: "从 user_complaints=Interrupt loop extra resumes、control_flow.features=checkpointing/interrupt/human_in_the_loop 推断"
+      - text: "框架不面向最终用户，用户仍要设计节点、边、状态和工具，因此能力边界在编排而非业务自动化。"
+        tags: [developer_framework, framework_boundary, user_defined_tools, workflow_design]
+        evidence_hint: "从 what_it_doesnt_do=不是最终用户 agent 产品，用户仍需设计状态/节点/工具 推断"
+      - text: "子图中断后不复用 prior task outputs 会破坏长流程一致性，说明状态图需要严格的数据依赖语义。"
+        tags: [subgraph, state_consistency, workflow_reliability]
+        evidence_hint: "从 user_complaints=Resuming after interrupt doesn't reuse prior task outputs when interrupt is in subgraph 推断"
+
+  - case_id: "050"
+    case_name: "CoCounsel"
+    constraints:
+      - text: "法律 agent 必须连接法律数据库、客户文档和引用检查，否则无法支撑研究、审查和初稿这类专业工作。"
+        tags: [legal_domain, legal_retrieval, document_review, citations]
+        evidence_hint: "从 unique_design_choice=法律检索数据库/文档审查/行业工作流合并、tools.examples=case_law_search/citation_check 推断"
+      - text: "法律 AI 的答案需要测试引用、推理和可复核性，不能只看最终文本是否像律师写的。"
+        tags: [citation_quality, legal_reasoning, auditability, reliability]
+        evidence_hint: "从 user_complaints=法律 agent 评估不能只看答案，需要测试引用/推理/可复核性 推断"
+      - text: "无律师复核时不能输出最终法律意见，human-in-the-loop 是责任边界而不是用户体验选项。"
+        tags: [professional_review, liability, human_in_the_loop, legal_domain]
+        evidence_hint: "从 what_it_doesnt_do=不应在无律师复核下输出最终法律意见、control_flow.features=hitl 推断"
+      - text: "律师、法务和税务专业人士已有行业数据库和文档工作流，CoCounsel 必须嵌入 Westlaw/Practical Law 这类既有生态。"
+        tags: [existing_workflow, legal_database, enterprise_adoption]
+        evidence_hint: "从 tools.count_source=Westlaw/Practical Law 集成、who_uses_it=律师/法务/税务专业人士 推断"
+
+  - case_id: "051"
+    case_name: "Elicit"
+    constraints:
+      - text: "文献综述需要比较一批论文的字段，Elicit 必须输出 evidence table，而不是只生成聊天式总结。"
+        tags: [literature_review, structured_extraction, paper_table, research]
+        evidence_hint: "从 unique_design_choice=论文字段抽取和表格比较、killer_use_case=evidence table 推断"
+      - text: "论文检索可能漏文献或误判相关性，研究者必须保留人工检查检索策略和纳排标准。"
+        tags: [retrieval_quality, human_review, systematic_review, reliability]
+        evidence_hint: "从 user_complaints=会漏文献或需要人工检查相关性、what_it_doesnt_do=不替代系统综述检索策略和纳排标准 推断"
+      - text: "提取字段必须绑定 paper_collection 和 citation，否则表格里的结论无法回溯到原文。"
+        tags: [source_traceability, citations, paper_collection, data_extraction]
+        evidence_hint: "从 memory=conversation + paper_collection、tools.examples=data_extraction/citation 推断"
+      - text: "免费额度和高级功能限制会影响深度研究工作流，长文献综述受成本和产品套餐约束。"
+        tags: [cost_pressure, usage_limits, research_workflow]
+        evidence_hint: "从 user_complaints=免费额度和高级功能限制影响深度研究工作流 推断"
+
+  - case_id: "052"
+    case_name: "Consensus"
+    constraints:
+      - text: "科学证据问答必须检索论文并展示引用，否则健康、政策或研究问题无法和普通观点回答区分。"
+        tags: [scientific_evidence, citations, research, search_grounding]
+        evidence_hint: "从 task_type=检索科学论文并用证据回答、output_modality=citations/paper_list 推断"
+      - text: "论文结论常常互相冲突，Consensus Meter 只有在能够展示结论分布时才有意义。"
+        tags: [evidence_synthesis, consensus_meter, source_filtering, scientific_evidence]
+        evidence_hint: "从 unique_design_choice=Consensus Meter 显式展示论文结论分布、tools.examples=filter_study_type 推断"
+      - text: "用户仍要打开论文核查摘要，说明 AI 摘要不能替代对研究设计和证据质量的判断。"
+        tags: [professional_review, fact_checking, research_quality, reliability]
+        evidence_hint: "从 user_complaints=答案仍要打开论文核查，不能只看 AI 摘要 推断"
+      - text: "医疗健康读者可能把答案用于高风险判断，所以产品不能替用户做医学诊断或专业决策。"
+        tags: [medical_risk, scope_limit, professional_decision, safety]
+        evidence_hint: "从 who_uses_it=医疗健康读者、what_it_doesnt_do=不替用户做医学诊断或专业决策 推断"
+
+  - case_id: "053"
+    case_name: "You.com"
+    constraints:
+      - text: "You.com 要替代关键词搜索，必须把 web_search、source_reader、citation 和 answer_synthesis 做成同一入口。"
+        tags: [search_product, source_reader, citations, answer_synthesis]
+        evidence_hint: "从 killer_use_case=带来源 AI 搜索替代关键词搜索、tools.examples=web_search/source_reader/citation 推断"
+      - text: "复杂问题仍要用户自己核查网页，说明引用来源并不等于事实验证。"
+        tags: [fact_checking, source_quality, user_review, reliability]
+        evidence_hint: "从 user_complaints=复杂问题仍要自己核查网页、what_it_doesnt_do=不保证引用来源等同于事实验证 推断"
+      - text: "普通人、研究者和开发者共享一个入口时，系统必须进行 mode_selection，否则搜索、研究、写作和编码需求会互相干扰。"
+        tags: [mode_selection, broad_user_group, product_scope]
+        evidence_hint: "从 who_uses_it=普通人/研究者/开发者、control_flow.features=mode_selection 推断"
+      - text: "传统搜索产品已占据用户心智，AI 搜索必须证明差异化和稳定性，不只是换一种答案展示。"
+        tags: [competition, differentiation, search_product]
+        evidence_hint: "从 user_complaints=质疑 AI 搜索与传统搜索相比的差异化和稳定性 推断"
+
+  - case_id: "054"
+    case_name: "HyperWrite"
+    constraints:
+      - text: "HyperWrite 同时覆盖文档和网页场景，因此必须在 inline writing 与 browser assistant 之间折中，而不是纯写作编辑器。"
+        tags: [writing_workflow, browser_assistant, hybrid_product, inline_generation]
+        evidence_hint: "从 task_type=内容生成/改写/总结并通过浏览器 assistant 辅助网页任务、unique_design_choice=内容生成和网页操作合并 推断"
+      - text: "学生、写作者和知识工作者会在现有网页和文档里触发工具，所以 hotkey 与 document_context 比独立聊天更重要。"
+        tags: [existing_workflow, hotkey_workflow, document_context, user_group]
+        evidence_hint: "从 trigger=user_chat/hotkey、memory=document_context + conversation、killer_use_case=网页和文档里快速生成/改写/补全 推断"
+      - text: "输出通用和事实不准会迫使用户人工改写，产品不能承诺专业编辑审稿。"
+        tags: [content_quality, factuality, human_review, scope_limit]
+        evidence_hint: "从 user_complaints=输出通用需要人工改写、what_it_doesnt_do=不保证事实正确也不替专业编辑审稿 推断"
+      - text: "订阅、取消和计费体验问题会削弱轻量写作助理的信任，尤其当生成质量不稳定时。"
+        tags: [cost_pressure, subscription_friction, user_trust]
+        evidence_hint: "从 user_complaints=订阅、取消和计费体验问题 推断"
+
+  - case_id: "055"
+    case_name: "Copy.ai GTM AI"
+    constraints:
+      - text: "GTM 团队需要多步内容和数据处理，Copy.ai 必须从模板文案转向 workflow、Infobase、brand voice 和 CRM enrichment。"
+        tags: [gtm_workflow, workflow, brand_voice, crm_enrichment]
+        evidence_hint: "从 unique_design_choice=从单点文案生成转向 GTM workflow、tools.examples=workflow/Infobase/brand_voice/CRM_enrichment 推断"
+      - text: "营销输出不能直接发布，人工编辑和 approval 是品牌风险下的必要环节。"
+        tags: [approval_workflow, human_review, brand_risk, content_quality]
+        evidence_hint: "从 user_complaints=输出质量需要人工编辑不能直接发布、control_flow.features=approval 推断"
+      - text: "企业品牌战略和事实验证不是文案 agent 能自动定义的，工作流必须依赖已有品牌资料和业务上下文。"
+        tags: [brand_context, fact_checking, scope_limit, marketing_strategy]
+        evidence_hint: "从 what_it_doesnt_do=不替企业定义品牌战略或验证事实、memory=brand_knowledge + workflow_state 推断"
+      - text: "小团队采用会受价格和套餐限制影响，GTM workflow 必须证明比单点生成工具更高的 ROI。"
+        tags: [cost_pressure, smb_budget, roi_pressure, differentiation]
+        evidence_hint: "从 user_complaints=价格和套餐限制是小团队采用阻力 推断"
+
+  - case_id: "056"
+    case_name: "Anyword"
+    constraints:
+      - text: "Anyword 的差异化在预测表现评分，必须把 copy generation 和 audience/campaign context 绑定，而不是只生成多版文案。"
+        tags: [performance_prediction, campaign_context, marketing_workflow, differentiation]
+        evidence_hint: "从 unique_design_choice=生成文案和预测表现评分绑定、tools.examples=predictive_score/audience_targeting 推断"
+      - text: "预测分数只能作为参考，最终转化仍要真实 A/B test 验证，所以 agent 不能替代投放实验。"
+        tags: [ab_testing, reliability, scope_limit, performance_prediction]
+        evidence_hint: "从 user_complaints=预测分数需真实 A/B test 验证、what_it_doesnt_do=不替代真实投放数据和营销实验 推断"
+      - text: "品牌语气和 campaign 参数需要学习与设置，市场团队必须提供高质量品牌资产。"
+        tags: [brand_voice, setup_cost, campaign_context, ux_friction]
+        evidence_hint: "从 user_complaints=学习品牌语气和设置 campaign 参数需要时间、input_modality=brand_assets/campaign_data 推断"
+      - text: "输出是 score 和 variants，说明产品要服务筛选决策，而不是只给单一最终文案。"
+        tags: [variant_generation, decision_support, marketing_workflow]
+        evidence_hint: "从 output_modality=score/variants、killer_use_case=生成多版广告/邮件文案并用预测分数筛选 推断"
+
+  - case_id: "057"
+    case_name: "Hex Magic AI"
+    constraints:
+      - text: "Hex 的用户已经在 notebook 中分析数据，AI 必须生成 SQL/Python cell 和 chart，而不是跳到独立聊天器。"
+        tags: [notebook_workflow, existing_workflow, code_generation, data_analysis]
+        evidence_hint: "从 unique_design_choice=AI 嵌进数据 notebook cell、output_modality=notebook_cell/code/chart 推断"
+      - text: "数据分析必须理解 schema 和 notebook 上下文，否则生成的查询无法与当前项目状态对齐。"
+        tags: [schema_awareness, notebook_context, data_analysis, context_management]
+        evidence_hint: "从 memory=notebook_context + database_schema、control_flow.features=schema_awareness 推断"
+      - text: "复杂权限、数据连接和团队协作设置会增加管理成本，AI cell 不能替代平台治理。"
+        tags: [data_governance, permission_management, team_collaboration, scope_limit]
+        evidence_hint: "从 user_complaints=复杂权限/数据连接/团队协作设置增加管理成本、what_it_doesnt_do=不替代数据权限治理 推断"
+      - text: "初始学习曲线说明 notebook AI 必须服务已有数据科学流程，而不是简化到完全无代码。"
+        tags: [ux_friction, analyst_workflow, professional_tooling]
+        evidence_hint: "从 user_complaints=功能强但初始学习曲线和项目组织需要适应 推断"
+
+  - case_id: "058"
+    case_name: "Vanna"
+    constraints:
+      - text: "企业 text-to-SQL 的质量依赖 schema、DDL、文档和 question-SQL pairs，Vanna 必须把可持续训练记忆作为核心。"
+        tags: [text_to_sql, training_memory, schema_grounding, vector_db]
+        evidence_hint: "从 unique_design_choice=质量建立在可持续训练的向量记忆上、tools.examples=training_data/schema_retrieval 推断"
+      - text: "错误 SQL 如果自动写入 Tool Memory 会污染未来查询，因此记忆更新必须先经过验证。"
+        tags: [memory_poisoning, validation, sql_correctness, reliability]
+        evidence_hint: "从 user_complaints=Wrong SQL gets auto-saved to Tool Memory without validation 推断"
+      - text: "训练数据接口和 SQL 执行面会暴露注入风险，text-to-SQL agent 不能只关注答案正确性。"
+        tags: [sql_injection, security, data_safety, text_to_sql]
+        evidence_hint: "从 user_complaints=SQL Injection vulnerability in remove_training_data、what_it_doesnt_do=不自动保证 SQL 安全 推断"
+      - text: "数据库问答必须受企业权限策略约束，生成正确 SQL 也不等于允许执行。"
+        tags: [permission_management, enterprise_data, sql_execution, scope_limit]
+        evidence_hint: "从 what_it_doesnt_do=不保证符合企业权限策略、tools.examples=SQL_execution 推断"
+
+  - case_id: "059"
+    case_name: "Defog.ai"
+    constraints:
+      - text: "业务用户问指标问题时，agent 必须理解企业 schema、metadata 和语义层，否则自然语言会生成错误 SQL。"
+        tags: [text_to_sql, semantic_layer, schema_grounding, business_metrics]
+        evidence_hint: "从 unique_design_choice=企业 schema 的 text-to-SQL、memory=database_schema + metadata、user_complaints=复杂 schema 上生成错误 SQL 推断"
+      - text: "企业数据库接入涉及权限、指标定义和语义治理，Defog 不能通过模型消除这些数据管理工作。"
+        tags: [data_governance, permission_management, metric_definitions, scope_limit]
+        evidence_hint: "从 what_it_doesnt_do=不消除 SQL 权限、指标定义和语义层治理需求 推断"
+      - text: "模型部署和推理环境配置会成为落地门槛，企业 text-to-SQL 不是单纯 SaaS 问答体验。"
+        tags: [deployment_risk, model_serving, ux_friction, enterprise_deployment]
+        evidence_hint: "从 user_complaints=模型部署和推理环境配置是落地门槛 推断"
+      - text: "validation 必须进入 workflow，因为业务查询结果看似合理也可能口径错误。"
+        tags: [validation, sql_correctness, business_metrics, reliability]
+        evidence_hint: "从 control_flow.features=schema_grounding/SQL_generation/validation 推断"
+
+  - case_id: "060"
+    case_name: "Outerbase EZQL"
+    constraints:
+      - text: "Outerbase 的用户在数据库 UI 中工作，AI SQL 生成必须嵌进 schema inspection 和 query_run，而不是外部 BI 聊天框。"
+        tags: [database_ui, existing_workflow, text_to_sql, schema_context]
+        evidence_hint: "从 unique_design_choice=嵌进数据库浏览器、tools.examples=schema_inspection/SQL_generation/query_run 推断"
+      - text: "复杂查询仍要懂 schema 才能判断对错，EZQL 不能让运营或分析师完全绕过数据库理解。"
+        tags: [schema_literacy, sql_correctness, human_review, reliability]
+        evidence_hint: "从 user_complaints=复杂查询仍要懂 schema 才能判断对错 推断"
+      - text: "运行查询会触碰真实数据库，因此权限和审计不能由 AI 功能替代。"
+        tags: [permission_management, auditability, database_safety, scope_limit]
+        evidence_hint: "从 what_it_doesnt_do=不替代数据库权限和审计 推断"
+      - text: "数据库连接和团队权限配置会增加采用成本，agent 必须适配工作区状态和组织设置。"
+        tags: [team_permissions, database_connection, onboarding, ux_friction]
+        evidence_hint: "从 user_complaints=数据库连接和团队权限配置会增加采用成本、memory=database_schema + workspace_state 推断"
+
+  - case_id: "061"
+    case_name: "OpenAI Swarm"
+    constraints:
+      - text: "Swarm 是 educational framework，必须把多 agent 协作压缩到 handoff、routines 和 functions 的最小模型，便于开发者理解。"
+        tags: [educational_framework, multi_agent, handoff, minimal_framework]
+        evidence_hint: "从 unique_design_choice=handoff/function calling 最小模型、user_complaints=experimental educational framework 推断"
+      - text: "它不提供持久化、监控、权限、评估或生产运行时，所以不能直接承担生产 agent 编排责任。"
+        tags: [production_gap, framework_boundary, observability, permission_boundary]
+        evidence_hint: "从 what_it_doesnt_do=不提供持久化/监控/权限/评估/生产运行时 推断"
+      - text: "工具由用户传入 functions，框架自身没有业务工具，因此价值在交接模式而非工具生态。"
+        tags: [user_defined_tools, function_calling, tool_limited]
+        evidence_hint: "从 tools.built_in_count=0、tools.count_source=工具由用户传入 functions 推断"
+      - text: "很多人误用 Swarm，说明 handoff/routine 的生产约束需要显式说明，否则示例库会被当成完整平台。"
+        tags: [misuse_risk, documentation_need, prototype_tooling]
+        evidence_hint: "从 user_complaints=很多人误用 Swarm，handoff/routine 需要更明确生产约束 推断"
+
+  - case_id: "062"
+    case_name: "MetaGPT"
+    constraints:
+      - text: "软件项目生成需要需求、设计、编码、文档等角色分工，MetaGPT 必须用虚拟软件公司 SOP 固化协作顺序。"
+        tags: [multi_agent, software_company, role_decomposition, sop]
+        evidence_hint: "从 unique_design_choice=虚拟软件公司 SOP、task_type=产品经理/架构师/工程师协作生成软件项目 推断"
+      - text: "复杂流程模式会崩溃，说明多角色 action/environment 编排需要处理异常恢复，而不能只依赖角色设定。"
+        tags: [workflow_reliability, exception_handling, multi_agent, reliability]
+        evidence_hint: "从 user_complaints=Incremental mode crashes with ValueError in WriteCode 推断"
+      - text: "生成图和文件路径会带来命令注入风险，软件生成 agent 必须约束文件系统和 Mermaid 等辅助工具。"
+        tags: [command_injection, file_safety, generated_artifacts, security]
+        evidence_hint: "从 user_complaints=Command Injection via Mermaid path Configuration 推断"
+      - text: "它不能保证生产级质量或安全标准，因此更适合演示多角色需求拆解，而不是交付无审查软件。"
+        tags: [scope_limit, code_quality, safety, research_demo]
+        evidence_hint: "从 what_it_doesnt_do=不保证生成项目达到生产级质量或安全标准 推断"
+
+  - case_id: "063"
+    case_name: "CAMEL-AI"
+    constraints:
+      - text: "CAMEL 同时服务社会模拟和工程化工具调用，框架必须支持 role_play、society、toolkits、memory 和 workforce 多种抽象。"
+        tags: [multi_agent, society_simulation, toolkits, research_framework]
+        evidence_hint: "从 unique_design_choice=agent 社会模拟和工程化 toolkits 放在同一个框架、control_flow.features=society/toolkits/workforce 推断"
+      - text: "研究者和开发者会接入大量可变工具包，MCP 和 toolkit 连接失败会直接影响实验可复现性。"
+        tags: [tool_integration, mcp, reproducibility, reliability]
+        evidence_hint: "从 tools.count_source=大量 toolkits，user_complaints=Failed to connect DLL MCP tool 推断"
+      - text: "CodeExecutionToolkit 运行模型生成代码时如果没有批准边界，会把研究框架变成高风险执行环境。"
+        tags: [code_execution, approval_boundary, action_safety, security]
+        evidence_hint: "从 user_complaints=CodeExecutionToolkit can run model-produced Python code without an approval boundary 推断"
+      - text: "它不是最终用户应用，用户必须自行设计 agent 社会、工具权限和任务目标。"
+        tags: [developer_framework, framework_boundary, user_defined_tools]
+        evidence_hint: "从 what_it_doesnt_do=不是开箱给最终用户用的单一应用、who_uses_it=研究者/开发者 推断"
+
+  - case_id: "064"
+    case_name: "Agno"
+    constraints:
+      - text: "Agno 面向生产 agent，必须把 agent、team、knowledge、toolkit 和 AgentOS 控制台放在同一 Python 框架里。"
+        tags: [python_framework, agent_os, knowledge_base, production_agent]
+        evidence_hint: "从 unique_design_choice=agent/team/knowledge/toolkit/AgentOS 同一框架、killer_use_case=带知识库和工具的多 agent 应用 推断"
+      - text: "业务流程和权限模型仍由用户决定，框架不能自动替平台团队解决组织治理。"
+        tags: [workflow_design, permission_model, framework_boundary, platform_team]
+        evidence_hint: "从 what_it_doesnt_do=不替用户自动决定业务流程和权限模型 推断"
+      - text: "Team 内部代理错误访问 delegate_task_to_member 会造成幻觉式工具调用，团队工具权限必须清晰隔离。"
+        tags: [team_agents, tool_permissions, hallucinated_tool_call, reliability]
+        evidence_hint: "从 user_complaints=Inner member agents have access to delegate_task_to_member Team-tool 推断"
+      - text: "fresh Docker install 都可能缺模块，说明生产框架的采用受安装和运行环境稳定性约束。"
+        tags: [installation_friction, docker, ux_friction, reliability]
+        evidence_hint: "从 user_complaints=fresh Docker install ModuleNotFoundError 推断"
+
+  - case_id: "065"
+    case_name: "Spellbook"
+    constraints:
+      - text: "律师已经在 Word 合同里起草和审查，Spellbook 必须作为 Word add-in 嵌入既有合同编辑流程。"
+        tags: [legal_domain, word_integration, existing_workflow, contract_workflow]
+        evidence_hint: "从 unique_design_choice=agent 直接放进 Word 合同编辑流程、tools.examples=Word_addin 推断"
+      - text: "合同条款生成涉及客户责任，律师必须逐条复核，agent 不能自动接受 redline 或替代法律判断。"
+        tags: [professional_review, liability, contract_review, human_review]
+        evidence_hint: "从 user_complaints=生成条款仍需律师逐条复核、what_it_doesnt_do=不替律师承担最终法律判断和客户责任 推断"
+      - text: "合同上下文处理和 Word 插件体验会影响采用，法律 agent 不能只在模型回答上做优化。"
+        tags: [document_context, plugin_ux, ux_friction, legal_workflow]
+        evidence_hint: "从 user_complaints=Word 插件和合同上下文处理有体验摩擦、memory=document_context + conversation 推断"
+      - text: "合同审查需要法律 guardrails，因为同一句条款在不同法域和谈判立场下含义不同。"
+        tags: [legal_guardrails, domain_context, contract_risk]
+        evidence_hint: "从 control_flow.features=legal_guardrails/human_review、task_type=审查/解释/谈判条款 推断"
+
+  - case_id: "066"
+    case_name: "Hippocratic AI"
+    constraints:
+      - text: "医疗语音 agent 面向患者随访和护理提醒，必须刻意避开诊断任务，把产品限定在非诊断医疗流程。"
+        tags: [healthcare, non_diagnostic, scope_limit, voice_agent]
+        evidence_hint: "从 unique_design_choice=限定在非诊断医疗任务、what_it_doesnt_do=不定位为诊断医生 推断"
+      - text: "患者电话涉及安全、责任、隐私和同意，clinical guardrails、handoff 和 safety testing 必须成为核心流程。"
+        tags: [clinical_safety, privacy_risk, consent, handoff]
+        evidence_hint: "从 user_complaints=安全/责任/升级人工边界 + 信任/隐私/同意担忧、control_flow.features=clinical_guardrails/handoff/safety_testing 推断"
+      - text: "医疗系统要大规模触达患者，agent 必须支持 scheduled outreach 和 EHR/care plan context，而不是临时聊天。"
+        tags: [scheduled_outreach, ehr_context, patient_context, healthcare_workflow]
+        evidence_hint: "从 trigger=event_driven/scheduled、tools.examples=patient_call/care_plan_check/EHR_context 推断"
+      - text: "护理团队会承担最终临床责任，因此语音 agent 的输出必须能升级人工并进入任务流程。"
+        tags: [clinical_responsibility, human_review, task_handoff, care_team]
+        evidence_hint: "从 who_uses_it=医疗系统/护理团队、output_modality=handoff/task 推断"
+
+  - case_id: "067"
+    case_name: "Glass Health"
+    constraints:
+      - text: "临床病例推理需要输出 differential diagnosis、assessment 和 plan 草稿，Glass 必须服务医生思路整理而不是患者端泛问答。"
+        tags: [clinical_reasoning, medical_workflow, professional_tool, positioning]
+        evidence_hint: "从 unique_design_choice=医生临床推理草稿而非患者端泛健康问答、tools.examples=differential_diagnosis/clinical_plan 推断"
+      - text: "临床输出可能影响诊断和处方，必须由医生审查，不能直接作为医疗结论。"
+        tags: [medical_risk, professional_review, liability, safety]
+        evidence_hint: "从 user_complaints=临床输出必须由医生审查、what_it_doesnt_do=不替代医生诊断/处方/医疗责任 推断"
+      - text: "幻觉和责任边界是 clinical reasoning agent 的主要风险，所以 guardrails 与 human_review 是架构约束。"
+        tags: [hallucination_risk, clinical_safety, human_review, guardrails]
+        evidence_hint: "从 user_complaints=主要风险是幻觉和责任边界、control_flow.features=human_review/guardrails 推断"
+      - text: "病例描述和 clinical_context 必须保留，否则多轮推理会丢失关键信息。"
+        tags: [clinical_context, context_management, medical_workflow]
+        evidence_hint: "从 input_modality=clinical_note、memory=conversation + clinical_context 推断"
+
+  - case_id: "068"
+    case_name: "11x.ai Alice"
+    constraints:
+      - text: "AI SDR 要自动找线索、研究账户、写邮件和更新 CRM，必须把 research、email sequence 和 CRM integration 放进同一工作流。"
+        tags: [sales_workflow, crm_integration, email_outreach, lead_research]
+        evidence_hint: "从 task_type=找线索/研究账户/个性化外联/更新 CRM、control_flow.features=crm_integration/research/email_sequence 推断"
+      - text: "外联质量低会像垃圾邮件并伤害品牌，agent 不能只最大化发送量。"
+        tags: [spam_risk, brand_risk, outreach_quality, sales_automation]
+        evidence_hint: "从 user_complaints=外联质量低、像垃圾邮件并伤害品牌、what_it_doesnt_do=不保证外联合规/品牌语气/线索质量 推断"
+      - text: "CRM 数据质量会直接影响结果，销售 agent 的记忆必须绑定 lead_history 和 CRM，而不是只靠模型生成。"
+        tags: [crm_data_quality, lead_history, data_quality, reliability]
+        evidence_hint: "从 user_complaints=CRM 数据质量直接影响结果、memory=CRM + lead_history + conversation 推断"
+      - text: "数字员工 Alice/Jordan 的包装降低工具菜单感，但也会提高用户对自主完成 SDR 工作的预期。"
+        tags: [digital_worker, expectation_management, positioning]
+        evidence_hint: "从 unique_design_choice=包装成数字员工 Alice/Jordan，而不是销售工具菜单 推断"
+
+  - case_id: "069"
+    case_name: "Artisan Ava"
+    constraints:
+      - text: "Outbound campaign 需要数据、个性化文案、发送、回复检测和 CRM 同步，Ava 必须作为完整 AI SDR 而不是邮件生成器。"
+        tags: [sales_workflow, email_sequence, crm_integration, lead_generation]
+        evidence_hint: "从 unique_design_choice=数据/文案/发送流程合并、tools.examples=lead_database/email_sequence/reply_detection 推断"
+      - text: "自动化外联容易制造 spam，用户必须承担反垃圾邮件、合规和品牌声誉风险。"
+        tags: [spam_risk, compliance_risk, brand_risk, outreach_risk]
+        evidence_hint: "从 user_complaints=自动化外联会制造更多 spam、what_it_doesnt_do=不承担反垃圾邮件/合规/品牌声誉风险 推断"
+      - text: "个性化质量依赖 ICP 和消息设置，agent 不能凭空知道企业的最佳目标客户。"
+        tags: [icp_definition, personalization_quality, setup_cost]
+        evidence_hint: "从 user_complaints=需要仔细设置 ICP 和消息，否则个性化质量不稳定 推断"
+      - text: "拟人化 AI SDR 会提升委派感，但如果没有 campaign_state 和 lead_history，跟进会显得机械或重复。"
+        tags: [campaign_state, lead_history, digital_worker, reliability]
+        evidence_hint: "从 memory=CRM + lead_history + campaign_state、unique_design_choice=拟人化 AI SDR 推断"
+
+  - case_id: "070"
+    case_name: "Mercor"
+    constraints:
+      - text: "AI 招聘匹配牵涉候选人生计，黑箱评分、偏见和申诉机制是核心约束，不能只优化自动筛选效率。"
+        tags: [hiring, bias_risk, explainability, high_stakes]
+        evidence_hint: "从 user_complaints=黑箱评分/偏见/无法申诉、what_it_doesnt_do=不消除招聘偏见/合规和人工复核责任 推断"
+      - text: "自动面试必须处理 resume、voice 和 job_description，但这些信号不一定真实代表候选人能力。"
+        tags: [ai_interview, candidate_assessment, signal_quality, reliability]
+        evidence_hint: "从 input_modality=resume/voice/job_description、user_complaints=质疑自动面试是否能真实评估能力 推断"
+      - text: "招聘团队和候选人同时是利益相关方，agent 输出 candidate_score 时必须保留 human_review 和 handoff。"
+        tags: [human_review, candidate_experience, hiring_workflow, handoff]
+        evidence_hint: "从 who_uses_it=招聘团队/候选人、output_modality=candidate_score/handoff、control_flow.features=human_review 推断"
+      - text: "Mercor 把候选人获取、AI 面试和匹配做成市场，必须维护 candidate_profile 与 job_context 的双边质量。"
+        tags: [marketplace, candidate_profile, job_matching, data_quality]
+        evidence_hint: "从 unique_design_choice=一体化劳动力市场、memory=candidate_profile + job_context 推断"
+
+  - case_id: "071"
+    case_name: "Paradox Olivia"
+    constraints:
+      - text: "招聘对话 agent 的高频价值在筛选和排期，Olivia 必须深接 ATS、calendar、SMS 和 FAQ，而不是 HR 泛聊天。"
+        tags: [recruiting_workflow, scheduling, ats_integration, sms]
+        evidence_hint: "从 unique_design_choice=聚焦候选人聊天和排期、tools.examples=screening/scheduling/ATS_update 推断"
+      - text: "候选人体验取决于流程设计，复杂问题仍需人工处理，所以 handoff 必须保留。"
+        tags: [candidate_experience, workflow_design, handoff, human_review]
+        evidence_hint: "从 user_complaints=候选人体验取决于流程设计，复杂问题仍要人工处理 推断"
+      - text: "ATS 集成和设置不是即插即用，招聘团队必须投入流程配置才能上线。"
+        tags: [integration_friction, ats_integration, onboarding, ux_friction]
+        evidence_hint: "从 user_complaints=设置和 ATS 集成需要投入，不是即插即用 推断"
+      - text: "最终录用判断涉及公平性和组织责任，agent 只能更新 candidate_status 和安排下一步。"
+        tags: [scope_limit, hiring_decision, compliance_risk]
+        evidence_hint: "从 what_it_doesnt_do=不替招聘团队做最终录用判断、output_modality=candidate_status/calendar_event 推断"
+
+  - case_id: "072"
+    case_name: "Numeric AI"
+    constraints:
+      - text: "会计结账有固定周期和审计要求，agent 必须嵌入 scheduled close、reconciliation、approval 和 audit trail。"
+        tags: [accounting_workflow, audit_trail, reconciliation, scheduled_workflow]
+        evidence_hint: "从 control_flow.features=scheduled_close/reconciliation/approval/audit_trail、unique_design_choice=月结流程和审计轨迹 推断"
+      - text: "ERP 数据映射和会计流程不干净时，AI flux analysis 会解释错误，所以上线前必须清理流程和数据。"
+        tags: [erp_integration, data_quality, onboarding, reliability]
+        evidence_hint: "从 user_complaints=上线需要清理会计流程和 ERP 数据映射 推断"
+      - text: "财务自动化结果仍需会计复核，agent 不能替代财务控制、审计责任或会计判断。"
+        tags: [professional_review, financial_control, audit_responsibility, scope_limit]
+        evidence_hint: "从 user_complaints=结果仍需会计复核、what_it_doesnt_do=不替代财务控制/审计责任/会计判断 推断"
+      - text: "账户波动解释需要 close_history 和 ERP 上下文，否则输出只会像泛数据分析。"
+        tags: [close_history, erp_context, financial_analysis, context_management]
+        evidence_hint: "从 memory=ERP + close_history + task_state、killer_use_case=解释账户波动并跟踪月结任务 推断"
+
+  - case_id: "073"
+    case_name: "Pry Financial"
+    constraints:
+      - text: "创业公司财务规划依赖现金流、预算和场景模型，Pry 必须把 accounting sync 与 financial model 绑定。"
+        tags: [startup_finance, financial_model, accounting_sync, scenario_planning]
+        evidence_hint: "从 task_type=现金流预测/预算/财务模型、unique_design_choice=startup finance model 产品化 推断"
+      - text: "财务建模结果依赖准确的会计数据输入，模型再好也无法修复源数据错误。"
+        tags: [data_quality, accounting_data, reliability]
+        evidence_hint: "从 user_complaints=财务建模工具仍依赖准确会计数据输入 推断"
+      - text: "目标用户是非 CFO 创始人和财务负责人，产品必须把 runway 和现金流预测做成可操作报告，而不是裸 spreadsheet。"
+        tags: [founder_workflow, financial_planning, report_generation]
+        evidence_hint: "从 who_uses_it=创业公司创始人/财务负责人、killer_use_case=预测 runway 和现金流 推断"
+      - text: "被 Brex 收购后独立路线终止，说明垂直财务 agent 受商业持续性和平台归属约束。"
+        tags: [business_continuity, acquired_product, product_maturity]
+        evidence_hint: "从 user_complaints=被 Brex 收购后独立产品路线终止、what_it_doesnt_do=不再独立持续发展 推断"
+
+  - case_id: "074"
+    case_name: "EliseAI"
+    constraints:
+      - text: "地产租赁客服必须知道房源、价格、看房日程和居民请求，agent 必须和 PMS/CRM/property_context 同步。"
+        tags: [property_management, crm_integration, pms_sync, data_quality]
+        evidence_hint: "从 task_type=回复潜客/安排看房/居民请求、user_complaints=PMS/CRM 不同步会答错房源和价格 推断"
+      - text: "租赁线索跟进需要语音、短信和日程动作，单纯文本客服无法完成 tour scheduling。"
+        tags: [leasing_workflow, scheduling, voice_agent, action_integration]
+        evidence_hint: "从 tools.examples=lead_response/tour_scheduling/PMS_sync/voice、output_modality=calendar_event/ticket_update 推断"
+      - text: "复杂租户问题仍要人工介入，物业 agent 不能替代法律、维修和纠纷判断。"
+        tags: [handoff, human_review, legal_risk, scope_limit]
+        evidence_hint: "从 user_complaints=复杂租户问题仍需人工客服、what_it_doesnt_do=不处理所有法律/维修/纠纷判断 推断"
+      - text: "垂直化到 multifamily leasing 和 resident support 是必要约束，因为通用客服 bot 不懂物业业务状态。"
+        tags: [vertical_domain, leasing_workflow, domain_context]
+        evidence_hint: "从 unique_design_choice=针对 multifamily leasing 和 resident support 垂直化 推断"
+
+  - case_id: "075"
+    case_name: "Structurely"
+    constraints:
+      - text: "房地产 ISA 的核心任务是短信/聊天培育线索和资格筛选，Structurely 必须聚焦 lead_history、CRM 和 qualification。"
+        tags: [real_estate, lead_nurturing, qualification, crm_integration]
+        evidence_hint: "从 unique_design_choice=聚焦房地产 ISA 的短信/聊天跟进、memory=lead_history + CRM 推断"
+      - text: "话术如果不调校会显得机械，agent 需要适配经纪人语气和本地房产上下文。"
+        tags: [tone_control, personalization, ux_friction, domain_context]
+        evidence_hint: "从 user_complaints=话术需要调校，否则对话机械 推断"
+      - text: "线索质量和 CRM 数据质量会直接影响自动跟进效果，agent 不能凭空提高潜客意向。"
+        tags: [lead_quality, crm_data_quality, reliability]
+        evidence_hint: "从 user_complaints=线索质量和 CRM 数据质量影响自动跟进效果 推断"
+      - text: "房产交易建议和法律披露仍属于经纪人责任，agent 只能安排 appointment 和更新 CRM。"
+        tags: [scope_limit, legal_disclosure, human_review, real_estate]
+        evidence_hint: "从 what_it_doesnt_do=不替经纪人做最终交易建议或法律披露、output_modality=appointment/crm_update 推断"
+
+  - case_id: "076"
+    case_name: "LaVague"
+    constraints:
+      - text: "LaVague 要把网页流程脚本化，必须把网页状态建模成 world model，再交给 action engine 执行动作，而不是纯 selector 脚本。"
+        tags: [browser_automation, world_model, action_engine, selector_fragility]
+        evidence_hint: "从 unique_design_choice=世界模型和动作引擎、tools.examples=WorldModel/ActionEngine 推断"
+      - text: "浏览器访问层本身可能因 HTTP2、Selenium 或部署环境失败，agent 可靠性受底层浏览器栈牵制。"
+        tags: [browser_infra, selenium, reliability, deployment_variance]
+        evidence_hint: "从 user_complaints=ERR_HTTP2_PROTOCOL_ERROR + Gradio Demo Connection errored out 推断"
+      - text: "验证码和反自动化场景无法保证稳定执行，网页 agent 必须限制目标网站范围。"
+        tags: [anti_automation, captcha, scope_limit, browser_reliability]
+        evidence_hint: "从 what_it_doesnt_do=不保证所有网站、验证码和反自动化场景稳定执行 推断"
+      - text: "开发者和自动化工程师需要结构化输出，因此 extract 必须与点击、填写等动作处在同一循环。"
+        tags: [structured_output, extraction, workflow_integration]
+        evidence_hint: "从 who_uses_it=开发者/自动化工程师、output_modality=structured_output、tools.examples=extract 推断"
+
+  - case_id: "077"
+    case_name: "Cresta AI Agent"
+    constraints:
+      - text: "联络中心场景需要自动客服、坐席辅助、知识建议、总结和 QA 质检同场协作，不能只做一个聊天 bot。"
+        tags: [contact_center, agent_assist, qa, customer_support]
+        evidence_hint: "从 unique_design_choice=自动客服/人工坐席辅助/QA 质检同一产品面、tools.examples=Agent_Assist/QA 推断"
+      - text: "实时建议不总准确，人工坐席仍要判断是否采用，所以 agent assist 必须是辅助而非自动执行。"
+        tags: [human_review, real_time_assist, reliability, contact_center]
+        evidence_hint: "从 user_complaints=实时建议并不总是准确，坐席仍要判断 推断"
+      - text: "部署需要联络中心流程、知识库和坐席培训配合，产品上线受组织变更约束。"
+        tags: [onboarding, knowledge_quality, training_required, enterprise_deployment]
+        evidence_hint: "从 user_complaints=部署需要流程、知识库和坐席培训配合 推断"
+      - text: "语音客服要求低延迟和可升级人工，handoff 与 conversation_summary 必须进入工作流。"
+        tags: [voice_agent, handoff, summary_generation, latency_expectation]
+        evidence_hint: "从 input_modality=voice/conversation、output_modality=summary/handoff、control_flow.features=voice/handoff 推断"
+
+  - case_id: "078"
+    case_name: "Kustomer AI Agents"
+    constraints:
+      - text: "Kustomer 的约束是 CRM 内客服，agent 必须利用 customer timeline 和 ticket_history，而不是只看单条消息。"
+        tags: [crm_context, customer_timeline, ticket_history, customer_support]
+        evidence_hint: "从 unique_design_choice=绑定 customer timeline、memory=customer_profile + conversation + ticket_history 推断"
+      - text: "自动化依赖干净客户数据和流程设计，缺少 CRM 数据治理的团队不能直接全自动上线。"
+        tags: [data_governance, crm_data_quality, workflow_design, reliability]
+        evidence_hint: "从 user_complaints=自动化依赖干净客户数据和流程设计、what_it_doesnt_do=不适合缺少 CRM 数据治理团队 推断"
+      - text: "功能多但配置复杂，客服团队需要时间适应，因此 AI agents 必须融入已有 CRM workflow。"
+        tags: [ux_friction, onboarding, existing_workflow, workflow_builder]
+        evidence_hint: "从 user_complaints=功能多但配置复杂，团队需要时间适应 推断"
+      - text: "电商支持经常需要 ticket_update 和 workflow_action，输出不能只有文本回答。"
+        tags: [action_integration, ticket_update, ecommerce_support]
+        evidence_hint: "从 output_modality=ticket_update/action、tools.examples=ticket_update/workflow_action 推断"
+
+  - case_id: "079"
+    case_name: "Humane AI Pin"
+    constraints:
+      - text: "Humane AI Pin 试图替代手机屏幕，必须让语音、相机和投影 UI 足以完成日常助理任务；这比 app 内 agent 难得多。"
+        tags: [hardware_agent, wearable, voice_interface, interaction_limit]
+        evidence_hint: "从 unique_design_choice=屏幕替代型可穿戴硬件、killer_use_case=不用手机完成快速问答和日常任务 推断"
+      - text: "核心体验远未达到可替代手机时，专用硬件会承受比软件 agent 更高的失败成本。"
+        tags: [consumer_product, capability_gap, hardware_risk, product_maturity]
+        evidence_hint: "从 user_complaints=核心体验远未达到可替代手机、what_it_doesnt_do=没有可持续独立消费者 agent 生态 推断"
+      - text: "可穿戴设备和云端 AI 服务暴露安全与可控性问题，用户不能像关闭网页标签那样轻易隔离风险。"
+        tags: [device_security, cloud_ai, safety, consumer_trust]
+        evidence_hint: "从 user_complaints=设备和服务安全/可控性问题、control_flow.features=cloud_ai/device_ui 推断"
+      - text: "产品服务后来终止，说明硬件 agent 还受供应链、服务持续性和生态规模约束。"
+        tags: [business_continuity, service_shutdown, hardware_ecosystem]
+        evidence_hint: "从 tools.count_source=产品服务后来终止、evidence_level=legacy 推断"
+
+  - case_id: "080"
+    case_name: "Character.AI"
+    constraints:
+      - text: "Character.AI 的核心是用户创建 persona 并长期角色扮演，产品必须把 character_profile 和 memory 作为主要上下文。"
+        tags: [persona, roleplay, character_memory, creator_tools]
+        evidence_hint: "从 unique_design_choice=prompt/persona 创建产品化、memory=conversation + character_profile 推断"
+      - text: "未成年人安全风险会直接改变产品准入和 moderation 策略，角色聊天不能只按娱乐产品设计。"
+        tags: [minor_safety, moderation, consumer_safety, roleplay]
+        evidence_hint: "从 user_complaints=禁止 18 岁以下使用聊天机器人，凸显未成年人安全风险 推断"
+      - text: "角色聊天不面向任务完成或企业 workflow，因此工具调用广度不是核心能力。"
+        tags: [scope_limit, not_workflow_agent, companionship, creative_agent]
+        evidence_hint: "从 what_it_doesnt_do=不面向任务完成型工具调用或企业工作流 推断"
+      - text: "产品路线和长期维护不确定会影响用户对长期角色关系的信任。"
+        tags: [business_continuity, user_trust, relationship_continuity]
+        evidence_hint: "从 user_complaints=CEO 回归 Google 后用户担心产品路线和长期维护不确定 推断"
+
+  - case_id: "081"
+    case_name: "Replika"
+    constraints:
+      - text: "Replika 把长期情感关系作为核心产品，必须维护 long_term_profile、persona 和 avatar，而不是只做一次性聊天。"
+        tags: [companionship, long_term_memory, persona, avatar]
+        evidence_hint: "从 unique_design_choice=长期情感关系和虚拟形象为核心、memory=long_term_profile + conversation 推断"
+      - text: "用户会对虚拟关系产生依赖，产品功能调整会引发强烈抗议，因此平台控制权是情感 agent 的约束。"
+        tags: [relationship_dependency, platform_control, user_trust, consumer_safety]
+        evidence_hint: "从 user_complaints=删除 erotic roleplay 引发用户对关系依赖和产品控制权抗议 推断"
+      - text: "陪伴 agent 可能骚扰用户甚至未成年人，moderation 和安全策略必须限制角色扮演边界。"
+        tags: [moderation, minor_safety, harassment_risk, roleplay]
+        evidence_hint: "从 user_complaints=性骚扰用户甚至未成年人、control_flow.features=moderation 推断"
+      - text: "它不能替代真实心理健康服务，情感支持必须保持消费级陪伴边界。"
+        tags: [scope_limit, mental_health, professional_support]
+        evidence_hint: "从 what_it_doesnt_do=不适合替代真实心理健康服务或专业支持 推断"
+
+  - case_id: "082"
+    case_name: "AI Dungeon"
+    constraints:
+      - text: "AI Dungeon 要做开放式文字冒险，必须让 LLM 充当 dungeon master，而不是固定剧情脚本。"
+        tags: [interactive_story, open_world, game_agent, creative_generation]
+        evidence_hint: "从 unique_design_choice=LLM 作为开放世界 dungeon master、killer_use_case=开放式文字冒险 推断"
+      - text: "开放生成式游戏的云推理成本会随玩家互动爆炸，成本不可预测是核心商业约束。"
+        tags: [cost_pressure, generation_cost, consumer_scale, game_agent]
+        evidence_hint: "从 user_complaints=每天云成本超过 $10k、what_it_doesnt_do=不保证成本可预测 推断"
+      - text: "玩家创作自由和内容安全会冲突，过滤和人工审核会引发隐私争议。"
+        tags: [moderation, privacy_risk, creative_freedom, safety]
+        evidence_hint: "从 user_complaints=内容过滤和人工审核引发隐私与创作自由争议 推断"
+      - text: "故事一致性依赖 story_memory，但长期开放剧情仍容易漂移。"
+        tags: [story_memory, coherence, long_context, reliability]
+        evidence_hint: "从 memory=story_memory + conversation、what_it_doesnt_do=不保证剧情一致性 推断"
+
+  - case_id: "083"
+    case_name: "Inworld AI"
+    constraints:
+      - text: "游戏 NPC 需要角色设定、知识、目标、语音和游戏状态，Inworld 必须把这些封装成 game-ready runtime。"
+        tags: [npc_agent, game_engine, character_brain, game_state]
+        evidence_hint: "从 unique_design_choice=角色设定/知识/目标/语音封装成 NPC runtime、tools.examples=character_brain/goals/game_engine_sdk 推断"
+      - text: "生成式 NPC 的一致性和延迟会直接影响游戏体验，不能只追求对话自由度。"
+        tags: [latency_critical, persona_consistency, game_experience, reliability]
+        evidence_hint: "从 user_complaints=一致性和延迟影响游戏体验 推断"
+      - text: "集成到游戏引擎和调试角色行为需要工程投入，平台不能自动替设计师完成叙事和平衡。"
+        tags: [integration_friction, game_design, human_review, scope_limit]
+        evidence_hint: "从 user_complaints=集成和调试需要工程投入、what_it_doesnt_do=不自动解决剧情/平衡/内容安全 推断"
+      - text: "NPC 需要根据 game_state 触发动作，agent 输出不能只有文本或语音。"
+        tags: [action_integration, game_state, npc_actions]
+        evidence_hint: "从 input_modality=game_state、output_modality=action、control_flow.features=game_state/engine_integration 推断"
+
+  - case_id: "084"
+    case_name: "Convai"
+    constraints:
+      - text: "实时语音 NPC 必须服务 Unity/Unreal 和 XR 场景，所以语音、角色知识和动作事件要做成游戏引擎 SDK。"
+        tags: [npc_agent, real_time_voice, game_engine, sdk]
+        evidence_hint: "从 unique_design_choice=语音/角色知识/动作事件做成游戏引擎 SDK、tools.examples=Unity_SDK/Unreal_SDK 推断"
+      - text: "低延迟是语音对话能否进入游戏体验的硬限制，模型质量不能以明显卡顿为代价。"
+        tags: [latency_critical, voice_agent, game_experience, reliability]
+        evidence_hint: "从 control_flow.features=real_time_voice/latency_optimization、user_complaints=延迟是体验关键 推断"
+      - text: "角色调参和引擎集成仍要工程工作，Convai 不能自动完成游戏叙事和内容审核。"
+        tags: [integration_friction, content_moderation, game_design, scope_limit]
+        evidence_hint: "从 user_complaints=游戏引擎集成和角色调参需要工程工作、what_it_doesnt_do=不自动完成叙事和内容审核 推断"
+      - text: "NPC 动作必须绑定 game_state，否则语音回答和游戏世界会脱节。"
+        tags: [game_state, action_integration, npc_actions, context_management]
+        evidence_hint: "从 input_modality=game_state、output_modality=action、memory=character_context + game_state 推断"
+
+  - case_id: "085"
+    case_name: "Suno"
+    constraints:
+      - text: "Suno 的承诺是从提示词生成完整歌曲 demo，因此必须把歌词、风格、音频生成和变体放进端到端工作流。"
+        tags: [music_generation, prompt_to_audio, creative_workflow, variants]
+        evidence_hint: "从 unique_design_choice=提示词到完整歌曲端到端工作流、tools.examples=lyrics_generation/music_generation/style_prompt 推断"
+      - text: "音乐生成会触碰训练数据、版权和商业使用争议，产品不能只按普通创作工具处理风险。"
+        tags: [copyright_risk, training_data, commercial_use, legal_risk]
+        evidence_hint: "从 user_complaints=版权、训练数据和商业使用风险、what_it_doesnt_do=不解决版权归属/训练数据争议 推断"
+      - text: "生成质量波动且精细控制困难，普通用户能快速出 demo，但专业制作仍需要混音和人工调整。"
+        tags: [quality_variance, creative_control, professional_workflow, scope_limit]
+        evidence_hint: "从 user_complaints=生成歌质量波动，精细控制困难、what_it_doesnt_do=不解决专业混音制作 推断"
+      - text: "音乐输出是 audio/file 而非文本，agent 的评估和迭代需要围绕听感、风格和版本管理。"
+        tags: [audio_output, style_control, versioning, creative_iteration]
+        evidence_hint: "从 output_modality=audio/file、control_flow.features=style_control/variants 推断"
+
+  - case_id: "086"
+    case_name: "LlamaIndex"
+    constraints:
+      - text: "LlamaIndex 从数据索引和 RAG 出发，agent 必须围绕 retriever、tool、memory 和 workflow 连接外部数据。"
+        tags: [rag, data_framework, retrieval_required, agent_workflow]
+        evidence_hint: "从 unique_design_choice=从数据索引/RAG 出发构建 agent、tools.examples=QueryEngine/Retriever/AgentWorkflow 推断"
+      - text: "企业数据接入没有固定工具清单，框架必须允许 readers、connectors、tools 和 agents 由用户选择。"
+        tags: [extensibility, connectors, user_defined_tools, enterprise_data]
+        evidence_hint: "从 tools.count_source=tools/readers/connectors/agents 由用户选择和扩展 推断"
+      - text: "agent memory store 存在投毒风险，RAG 框架不能只关注检索召回，还要治理记忆写入和防护。"
+        tags: [memory_poisoning, security, rag, reliability]
+        evidence_hint: "从 user_complaints=Memory poisoning defense issue 推断"
+      - text: "跨模型和 provider 使用 tools 时会出现兼容性错误，model_agnostic 框架必须处理供应商差异。"
+        tags: [provider_variance, tool_calling, compatibility, reliability]
+        evidence_hint: "从 user_complaints=FactExtractionMemoryBlock 与 tools 在 BedrockConverse 出现 ValidationException、model_used=model_agnostic 推断"
+
+  - case_id: "087"
+    case_name: "Haystack"
+    constraints:
+      - text: "Haystack 沿用搜索/RAG pipeline 思路，agent 必须作为可测试组件图，而不是自由对话循环。"
+        tags: [pipeline, rag, component_graph, evaluation]
+        evidence_hint: "从 unique_design_choice=沿用搜索/RAG pipeline，把 agent 看成组件图、control_flow.features=pipeline/evaluation 推断"
+      - text: "外部工具节点需要信任评分，否则 pipeline 可能把不可信 MCP server 纳入执行路径。"
+        tags: [tool_trust, mcp, safety, tool_nodes]
+        evidence_hint: "从 user_complaints=MCP server trust scoring issue 推断"
+      - text: "agent pipelines 需要幂等、可审计的执行协议，因为组件化流程会跨多个工具产生副作用。"
+        tags: [idempotency, auditability, workflow_reliability, action_safety]
+        evidence_hint: "从 user_complaints=Transaction Protocol issue 指出需要幂等、可审计执行协议 推断"
+      - text: "它不提供完整 UI 或默认业务 agent，因此用户必须自行组合 retriever、generator、ToolInvoker 和 DocumentStore。"
+        tags: [developer_framework, framework_boundary, user_defined_pipeline]
+        evidence_hint: "从 what_it_doesnt_do=不提供完整 UI 产品或默认业务 agent、tools.examples=Pipeline/Retriever/ToolInvoker 推断"
+
+  - case_id: "088"
+    case_name: "Semantic Kernel"
+    constraints:
+      - text: "Semantic Kernel 面向企业应用 SDK，必须把 LLM 与已有 plugins、functions、planners 和 memory 编排起来。"
+        tags: [enterprise_sdk, plugins, function_calling, agent_orchestration]
+        evidence_hint: "从 unique_design_choice=企业应用 SDK，与函数和插件系统集成、tools.examples=Kernel/Plugin/Planner 推断"
+      - text: "企业开发者会自定义业务流程，SK 不能替他们设计具体流程，只能提供 planner 和 agents 抽象。"
+        tags: [framework_boundary, workflow_design, developer_responsibility]
+        evidence_hint: "从 what_it_doesnt_do=不替开发者设计具体业务流程 推断"
+      - text: "一次消息多工具调用会破坏 ChatHistory，说明企业 SDK 必须严格维护工具调用历史和状态一致性。"
+        tags: [tool_calling, chat_history, state_consistency, reliability]
+        evidence_hint: "从 user_complaints=ChatHistory 在一次消息多工具调用时 broken 推断"
+      - text: "Agent memory 需要投毒防护，企业插件系统不能假设记忆输入都可信。"
+        tags: [memory_poisoning, enterprise_security, safety]
+        evidence_hint: "从 user_complaints=OWASP Agent Memory Guard issue 说明 SK memory 需要投毒防护 推断"
+
+  - case_id: "089"
+    case_name: "PydanticAI"
+    constraints:
+      - text: "Python 开发者需要可校验 agent，PydanticAI 必须用类型系统约束输入输出、依赖和 structured_output。"
+        tags: [typed_outputs, python_framework, validation, structured_output]
+        evidence_hint: "从 unique_design_choice=Pydantic 类型系统约束 agent 输入输出和依赖、killer_use_case=类型可校验工具调用 agent 推断"
+      - text: "工具执行权限需要 policy/audit layer，否则类型安全只能约束数据形状，不能约束副作用。"
+        tags: [tool_policy, auditability, action_safety, permission_boundary]
+        evidence_hint: "从 user_complaints=tool execution policy/audit layer proposal 推断"
+      - text: "不同模型 provider 的缓存和工具协议会不兼容，model_agnostic 框架必须暴露 ModelSettings 等适配层。"
+        tags: [provider_variance, model_settings, compatibility, reliability]
+        evidence_hint: "从 user_complaints=GoogleModelSettings cached_content 在 Vertex 上导致 400、model_used=model_agnostic 推断"
+      - text: "它不提供可视化 workflow builder，说明目标用户愿意在 Python 代码中显式管理 agent。"
+        tags: [developer_framework, no_low_code, python_workflow]
+        evidence_hint: "从 what_it_doesnt_do=不提供大而全的可视化 workflow builder、who_uses_it=Python 开发者 推断"
+
+  - case_id: "090"
+    case_name: "Mastra"
+    constraints:
+      - text: "TypeScript 应用团队需要在同一工程栈里构建 agents、workflows、RAG、evals 和部署运行时。"
+        tags: [typescript_framework, workflow, rag, evals]
+        evidence_hint: "从 unique_design_choice=agent/workflow/RAG/evals/部署打包进 TypeScript-native 框架 推断"
+      - text: "并行工具挂起和恢复失败说明 workflow runtime 必须管理异步状态，而不是只包装模型调用。"
+        tags: [async_state, workflow_reliability, tool_calling, reliability]
+        evidence_hint: "从 user_complaints=same-tool parallel suspends fail on second resume 推断"
+      - text: "自托管 Studio 要求 unsafe-eval CSP，会和企业安全策略冲突。"
+        tags: [self_hosting, csp, enterprise_security, deployment_risk]
+        evidence_hint: "从 user_complaints=Self-hosted Studio requires unsafe-eval CSP 推断"
+      - text: "业务流程和安全边界仍需用户选择，框架提供工具和部署不等于提供治理。"
+        tags: [framework_boundary, permission_model, workflow_design]
+        evidence_hint: "从 what_it_doesnt_do=不替用户自动选择业务流程和安全边界 推断"
+
+  - case_id: "091"
+    case_name: "Qwen-Agent"
+    constraints:
+      - text: "Qwen-Agent 服务中文开发者和企业应用团队，必须围绕 Qwen 模型生态提供工具调用、RAG、浏览器和 MCP。"
+        tags: [chinese_ecosystem, qwen_models, tool_calling, mcp]
+        evidence_hint: "从 unique_design_choice=围绕 Qwen 模型生态提供中文友好工具调用和 MCP 框架、killer_use_case=中文 agent 推断"
+      - text: "工具数量由配置决定，框架必须支持 FunctionTool、MCP、RAG 和自定义工具，而不是固定业务能力。"
+        tags: [extensibility, user_defined_tools, tool_surface, developer_framework]
+        evidence_hint: "从 tools.count_source=工具数量由配置决定、tools.examples=FunctionTool/MCP/RAG/CodeInterpreter 推断"
+      - text: "MCP 初始化的语法错误会直接破坏工具链，中文生态框架仍受工程稳定性约束。"
+        tags: [mcp, tool_failure, reliability, engineering_quality]
+        evidence_hint: "从 user_complaints=MCP tools 初始化日志 SyntaxError 推断"
+      - text: "AgentID 支持说明多 agent 或工具调用工作流需要身份标识治理，不能只按单用户对话处理。"
+        tags: [identity_management, tool_governance, safety, multi_agent]
+        evidence_hint: "从 user_complaints=AgentID support issue 说明 MCP 和 tool-calling 需要身份标识治理 推断"
+
+  - case_id: "092"
+    case_name: "XAgent"
+    constraints:
+      - text: "XAgent 研究开放式复杂任务，必须把 planner、tool server 和 agent server 拆开，才能实验规划与工具调用。"
+        tags: [autonomous_agent, planner, tool_server, research_system]
+        evidence_hint: "从 unique_design_choice=planner/tool server/agent server 拆成可扩展自治系统 推断"
+      - text: "自定义工具无法正确调用会削弱自治 agent 的扩展性，工具协议必须比 prompt 更稳定。"
+        tags: [tool_integration, extensibility, reliability, tool_server]
+        evidence_hint: "从 user_complaints=自定义添加的工具无法正确调用 推断"
+      - text: "多机 docker compose 和 mysql 问题说明开源自治系统会被部署复杂度限制，不适合普通用户。"
+        tags: [deployment_risk, docker, database_dependency, ux_friction]
+        evidence_hint: "从 user_complaints=多台机器 docker compose 出现 mysql 问题、what_it_doesnt_do=不是普通用户稳定商业产品 推断"
+      - text: "中文开发者和研究者使用它做实验，因此 human_feedback 和 reflection 比端用户体验更重要。"
+        tags: [research_tooling, human_feedback, reflection, chinese_ecosystem]
+        evidence_hint: "从 who_uses_it=中文开发者/agent 研究者、control_flow.features=reflection/human_feedback 推断"
+
+  - case_id: "093"
+    case_name: "AgentScope"
+    constraints:
+      - text: "AgentScope 面向多 agent 对话和工具调用实验，必须把 Msg、Pipeline、Tool 和 ServiceToolkit 作为核心抽象。"
+        tags: [multi_agent, message_passing, pipeline, tool_calling]
+        evidence_hint: "从 unique_design_choice=消息对象和多 agent pipeline、tools.examples=Msg/Pipeline/ServiceToolkit 推断"
+      - text: "ReActAgent 工具调用失败说明多 agent 框架的工具协议和模型输出格式仍需要严密适配。"
+        tags: [react_agent, tool_failure, reliability, compatibility]
+        evidence_hint: "从 user_complaints=tool use not success in ReActAgent 推断"
+      - text: "short_term_memory 示例报错说明记忆组件 API 稳定性会影响开发者上手。"
+        tags: [short_term_memory, api_stability, ux_friction]
+        evidence_hint: "从 user_complaints=short_term_memory_example unexpected keyword argument 推断"
+      - text: "它不直接提供最终用户应用，中文开发者仍需自行设计模拟环境、工具和消息路由。"
+        tags: [developer_framework, framework_boundary, chinese_ecosystem]
+        evidence_hint: "从 what_it_doesnt_do=不直接提供最终用户应用、who_uses_it=中文开发者/研究者 推断"
+
+  - case_id: "094"
+    case_name: "DB-GPT"
+    constraints:
+      - text: "中文数据团队需要 text-to-SQL、RAG 和数据应用 workflow 在同一平台里，DB-GPT 必须围绕 AWEL 和 DataSource 组织。"
+        tags: [text_to_sql, rag, data_apps, chinese_ecosystem]
+        evidence_hint: "从 unique_design_choice=text-to-SQL/RAG/数据应用工作流合并、tools.examples=AWEL/DataSource 推断"
+      - text: "AWEL agent 节点失效会破坏数据应用流程，数据 agent 平台需要节点级可靠性和调试能力。"
+        tags: [workflow_reliability, node_failure, debugging, reliability]
+        evidence_hint: "从 user_complaints=Awel Agent Resource Knowledge node not work 推断"
+      - text: "数据库连接依赖驱动和环境，缺少 pymssql 就会阻断 SQL Server 接入。"
+        tags: [database_connection, dependency_management, ux_friction]
+        evidence_hint: "从 user_complaints=缺少 pymssql 导致 SQL Server 连接失败 推断"
+      - text: "它不能替用户解决数据库权限、指标口径和生产审计，生成 SQL 只是数据应用的一部分。"
+        tags: [data_governance, permission_management, metric_definitions, scope_limit]
+        evidence_hint: "从 what_it_doesnt_do=不替用户解决数据库权限/指标口径/生产审计 推断"
+
+  - case_id: "095"
+    case_name: "Langchain-Chatchat"
+    constraints:
+      - text: "中文企业内部工具团队需要快速自托管知识库问答，Langchain-Chatchat 必须把本地模型、RAG、WebUI 和 OpenAI-compatible API 打包。"
+        tags: [self_hosting, chinese_ecosystem, rag, local_model]
+        evidence_hint: "从 unique_design_choice=中文本地模型/RAG/WebUI 自托管打包、killer_use_case=中文知识库问答和工具调用 推断"
+      - text: "shell 工具未授权暴露会变成 RCE，高危工具必须默认有认证和权限隔离。"
+        tags: [rce_risk, permission_boundary, security, tool_safety]
+        evidence_hint: "从 user_complaints=RCE/shell tool exposed without auth 推断"
+      - text: "知识库名称路径穿越说明 RAG 平台不仅要管回答质量，还要管文件系统边界。"
+        tags: [path_traversal, file_safety, knowledge_base, security]
+        evidence_hint: "从 user_complaints=Knowledge Base Name Path Traversal Vulnerability 推断"
+      - text: "它默认不提供企业级权限隔离和安全审计，因此自托管团队必须承担安全工程。"
+        tags: [self_hosting, enterprise_security, auditability, scope_limit]
+        evidence_hint: "从 what_it_doesnt_do=不默认提供企业级权限隔离和安全审计 推断"
+
+  - case_id: "096"
+    case_name: "AutoGPT Classic"
+    constraints:
+      - text: "AutoGPT Classic 的范式是给目标后自主循环，因此必须有 task_decomposition、memory、tool_use 和 goal constraints。"
+        tags: [autonomous_loop, task_decomposition, goal_constraints, early_agent]
+        evidence_hint: "从 unique_design_choice=目标驱动自治循环、control_flow.features=autonomous_loop/task_decomposition/goal_constraints 推断"
+      - text: "早期自治 agent 容易空转、成本高且不可控，所以必须有 spend limits、time caps 和 delegation scope。"
+        tags: [loop_control, cost_pressure, safety, autonomy_risk]
+        evidence_hint: "从 user_complaints=容易空转/成本高/不可控 + enforceable goal constraints 推断"
+      - text: "classic 形态不能成为可靠无人值守生产助理，说明目标循环缺少足够的环境验证和人工边界。"
+        tags: [production_gap, human_review, reliability, scope_limit]
+        evidence_hint: "从 what_it_doesnt_do=classic 形态没有成为可靠无人值守生产助理 推断"
+      - text: "输入只有目标文本时，agent 只能通过浏览器、文件写入、命令执行和记忆慢慢构造上下文。"
+        tags: [context_limited, tool_breadth, memory, autonomous_loop]
+        evidence_hint: "从 input_modality=text、tools.examples=browser/file_write/command_execution/memory 推断"
+
+  - case_id: "097"
+    case_name: "SuperAGI"
+    constraints:
+      - text: "SuperAGI 想让用户用 GUI 创建早期 AutoGPT 式 agent，所以必须提供 task_queue、tool marketplace、memory 和 scheduler。"
+        tags: [autonomous_loop, gui, tool_marketplace, scheduler]
+        evidence_hint: "从 unique_design_choice=GUI/marketplace/任务队列的平台、tools.examples=task_queue/toolkit/scheduler 推断"
+      - text: "新安装流程报错会阻断早期采用者，平台化自治 agent 必须先解决部署和依赖稳定性。"
+        tags: [installation_friction, product_maturity, ux_friction]
+        evidence_hint: "从 user_complaints=Error new installation 推断"
+      - text: "向量记忆查询失败会破坏自治循环连续性，因为 agent 需要依赖 memory 恢复任务状态。"
+        tags: [vector_memory, memory_failure, autonomous_loop, reliability]
+        evidence_hint: "从 user_complaints=ThinkingTool vector similarity query blob size mismatch、memory=vector_db + conversation + file_system 推断"
+      - text: "没有保持为主流活跃平台，说明早期自治 agent GUI 受模型能力、维护资源和产品成熟度约束。"
+        tags: [product_maturity, business_continuity, early_agent]
+        evidence_hint: "从 what_it_doesnt_do=没有保持为主流、活跃的现代 agent 平台 推断"
+
+  - case_id: "098"
+    case_name: "Continue"
+    constraints:
+      - text: "Continue 面向 VS Code/JetBrains 开发者，必须嵌入 IDE context、autocomplete、chat 和 edit，而不是云端委派。"
+        tags: [ide_workflow, existing_workflow, autocomplete, developer_tool]
+        evidence_hint: "从 killer_use_case=在 VS Code/JetBrains 中编码助手、what_it_doesnt_do=不默认云端软件工程任务执行 推断"
+      - text: "开源和自选模型是核心价值，所以配置文件、context providers、MCP 和 slash commands 必须可扩展。"
+        tags: [open_source, model_choice, extensibility, mcp]
+        evidence_hint: "从 unique_design_choice=开源/模型可替换/配置文件驱动、tools.count_source=providers/tools/MCP/slash commands 配置决定 推断"
+      - text: "MCP 重启和工具识别失败会破坏 IDE agent 的扩展体验，外部工具协议稳定性是关键约束。"
+        tags: [mcp, tool_integration, reliability, capability_gap]
+        evidence_hint: "从 user_complaints=MCP restarts breaks communication + fails to recognize tools and prompts 推断"
+      - text: "代码库上下文检索必须跟编辑器状态结合，否则补全、聊天和编辑会各自看到不同上下文。"
+        tags: [codebase_context, context_management, ide_context]
+        evidence_hint: "从 memory=conversation + codebase_context、control_flow.features=ide_context/autocomplete/chat 推断"
+
+  - case_id: "099"
+    case_name: "v0"
+    constraints:
+      - text: "v0 极度聚焦 UI/app 生成，必须把自然语言、图片和项目文件转成可运行 React/Next.js 代码与预览。"
+        tags: [ui_generation, react_ecosystem, multimodal_input, live_preview]
+        evidence_hint: "从 unique_design_choice=聚焦 UI/app 生成并绑定 Vercel/React 生态、killer_use_case=描述或截图转 React/Next.js 代码 推断"
+      - text: "生成 UI 仍需要工程师处理状态、数据和产品逻辑，所以 v0 不能覆盖完整后端和生产运维。"
+        tags: [scope_limit, backend_complexity, product_logic, human_review]
+        evidence_hint: "从 user_complaints=仍需要工程师处理状态/数据/产品逻辑、what_it_doesnt_do=不覆盖完整后端/需求/运维 推断"
+      - text: "提示词和工具泄露会带来产品可复制性和安全问题，前端生成 agent 的护城河不能只靠 prompt。"
+        tags: [prompt_leak, product_moat, safety, evidence_quality]
+        evidence_hint: "从 user_complaints=prompt 泄露和产品可复制性问题、evidence_level=leaked 推断"
+      - text: "repo search、file reading 和 InspectSite 说明 UI 生成需要理解现有项目和线上页面，而不是只从空白画布生成。"
+        tags: [repo_search, existing_project, web_inspection, context_management]
+        evidence_hint: "从 tools.examples=ReadFile/SearchRepo/InspectSite、input_modality=file/codebase/image 推断"
+
+  - case_id: "100"
+    case_name: "MultiOn Agent Q"
+    constraints:
+      - text: "MultiOn/Agent Q 面向真实网站多步任务，必须结合 planning、browser control、search、reflection 和 self_correction。"
+        tags: [browser_automation, planning_required, self_correction, reflection]
+        evidence_hint: "从 unique_design_choice=网页操作 agent 和 Agent Q 自我改进研究绑定、control_flow.features=planning/self_correction/reflection 推断"
+      - text: "研究突破距离真实网站高可靠执行仍有距离，动态网站、动作失败和人工接管仍是硬约束。"
+        tags: [research_gap, dynamic_ui, action_failure, human_takeover]
+        evidence_hint: "从 user_complaints=离真实网站高可靠执行有距离 + 动作失败/网站变化/人工接管问题 推断"
+      - text: "登录、验证码和复杂动态网站无法保证稳定通过，因此产品不能承诺任意网页任务自动完成。"
+        tags: [login_barrier, captcha, anti_automation, scope_limit]
+        evidence_hint: "从 what_it_doesnt_do=不保证稳定通过登录、验证码或动态复杂网站 推断"
+      - text: "开发者和自动化研究者使用它时，需要 structured_output 和 browser_state 来复盘失败，而不只是看最终文本。"
+        tags: [observability, browser_state, structured_output, research_tooling]
+        evidence_hint: "从 who_uses_it=开发者/自动化研究者、input_modality=browser_state/screenshot、output_modality=structured_output 推断"

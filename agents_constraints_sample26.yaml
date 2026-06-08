@@ -1,0 +1,639 @@
+cases:
+  - case_id: "001"
+    case_name: "Cursor"
+    constraints:
+      - text: "目标用户是在已有项目里持续写代码的开发者，agent 不能脱离编辑器上下文单独运行，否则跨文件修改、审 diff、运行检查都会打断主工作流。"
+        tags: [user_group, existing_workflow, ide_workflow, developer_productivity]
+        evidence_hint: "从 one_liner=IDE 内代码修改 agent、task_type=在 IDE 中理解代码库/生成补丁/运行检查、unique_design_choice=合在同一个 IDE 工作面里 推断"
+      - text: "跨文件实现功能或修 bug 需要同时看到聊天意图、文件内容、代码库索引和编辑器状态，单纯聊天窗口无法提供足够定位能力。"
+        tags: [codebase_scale, codebase_index, context_management, multi_file_editing]
+        evidence_hint: "从 killer_use_case=在现有项目里跨文件实现功能或修 bug、memory=codebase_index、tools.examples=codebase_search/read_file/edit_file 推断"
+      - text: "模型会误改文件或扩大编辑范围，产品必须把修改落到编辑器 diff 和用户审查流程里，而不能默认把 agent 作为无人值守执行器。"
+        tags: [edit_safety, human_in_the_loop, reliability, trust]
+        evidence_hint: "从 user_complaints=改错文件或扩大编辑范围，需要反复审 diff + what_it_doesnt_do=不把主要体验设计成无人值守云端任务队列 推断"
+      - text: "企业和高级开发者项目常有本地规则、团队约定和外部工具，agent 需要 rules 与 MCP 这类扩展入口，否则很难适配不同代码库。"
+        tags: [team_conventions, extensibility, mcp, project_rules]
+        evidence_hint: "从 control_flow.features=rules/mcp、tools.mcp_or_plugin_count=0、unique_design_choice=规则、MCP 和编辑器 diff 合在 IDE 工作面里 推断"
+      - text: "Agent 任务的模型调用成本和 fast request 消耗对用户不透明，产品不能只追求长链路自动化，还要受制于额度、计费可预测性和用户预算焦虑。"
+        tags: [cost_pressure, usage_limits, pricing_uncertainty, user_trust]
+        evidence_hint: "从 user_complaints=新版计费和 fast request 用量难预测，Agent 任务很快消耗额度 推断"
+      - text: "Cursor 需要处理文本、文件、代码库和图片等多模态输入，但最终仍要落到代码 diff 或可执行动作，流程必须在理解上下文和可控编辑之间折中。"
+        tags: [multimodal_input, controlled_output, ide_workflow]
+        evidence_hint: "从 input_modality=text/file/codebase/image、output_modality=text/code_diff/action、task_type=理解代码库/生成补丁/运行检查 推断"
+    follow_up_questions:
+      - "Cursor 的 codebase_index 是本地索引、云端索引还是混合方案？这会影响约束里对隐私、延迟和基础设施成本的判断。"
+    notes:
+      - "样本审核时曾列出 evidence_quality 约束；这里为保持每条约束都解释产品设计选择，将其移出 constraints。"
+  
+  - case_id: "002"
+    case_name: "Claude Code"
+    constraints:
+      - text: "目标用户是在本地仓库中工作的开发者，agent 必须能读写文件、运行命令并跟随终端工作流，否则多步代码任务会被迫回到 IDE 或网页聊天里拆开完成。"
+        tags: [user_group, existing_workflow, cli_preference, local_runtime]
+        evidence_hint: "从 one_liner=终端里的代码 agent、task_type=在本地仓库中读写文件/运行命令、killer_use_case=在终端里完成多步代码修改 推断"
+      - text: "本地命令和文件编辑可能造成真实副作用，agent 默认不能绕过权限直接执行高风险操作，必须把 Bash、Edit 等动作放进可确认的工具边界内。"
+        tags: [permission_gate, edit_safety, local_side_effects, trust]
+        evidence_hint: "从 tools.examples=Bash/Edit、control_flow.features=permission_gate、what_it_doesnt_do=默认不绕过本地权限 推断"
+      - text: "长任务容易被模型遗忘目标和项目约定，必须用 CLAUDE.md 和 TodoWrite 之类的显式记忆/任务结构把上下文固定住。"
+        tags: [context_management, project_rules, task_tracking, model_limit]
+        evidence_hint: "从 memory=conversation + file_system + CLAUDE.md、tools.examples=TodoWrite、unique_design_choice=项目约定与任务进度显式放进终端环境 推断"
+      - text: "复杂代码任务会自然分裂成搜索、编辑、验证、子问题探索等阶段，单一线性对话不够稳定，因此需要 Task 子代理和任务清单来分担上下文与执行节奏。"
+        tags: [task_decomposition, sub_agents, multi_step_task, context_management]
+        evidence_hint: "从 control_flow.features=planning/task_list/sub_agents、tools.examples=Task/TodoWrite、killer_use_case=多步代码修改并运行验证命令 推断"
+      - text: "命令行长任务的 token 成本会很快撞到预算或用量上限，agent 的循环深度和验证次数不能无限扩张。"
+        tags: [cost_pressure, usage_limits, long_running_task]
+        evidence_hint: "从 user_complaints=长任务 token 成本高，命令行会话很快撞到用量或预算上限 推断"
+      - text: "权限确认、任务推进和工具失败都会打断长任务，终端 agent 必须在安全确认和流畅执行之间折中。"
+        tags: [ux_friction, permission_gate, tool_failure, human_in_the_loop]
+        evidence_hint: "从 user_complaints=权限确认、TodoWrite 任务推进和工具调用失败会打断长任务 推断"
+  
+  - case_id: "003"
+    case_name: "Aider"
+    constraints:
+      - text: "目标用户是在终端里工作的开发者，他们希望 agent 直接嵌入命令行和 git 流程，而不是切到完整 IDE、浏览器或云端任务面板。"
+        tags: [user_group, existing_workflow, cli_preference, git_workflow]
+        evidence_hint: "从 task_type=在命令行里修改仓库文件、killer_use_case=在终端里让模型改文件、what_it_doesnt_do=不提供完整 IDE UI 推断"
+      - text: "真实代码仓库通常大到无法完整放进模型上下文，agent 必须先把仓库压缩成模型可读的导航表示，否则跨文件定位会失控。"
+        tags: [context_window, codebase_scale, context_management, retrieval_quality]
+        evidence_hint: "从 unique_design_choice=repo map 作为代码库压缩表示 + user_complaints=大仓库会话容易被上下文挤爆 推断"
+      - text: "直接让模型改文件有误改风险，开发者需要每一步都有 git diff 或 commit 可追踪、可回滚，否则很难信任命令行 agent。"
+        tags: [edit_safety, git_workflow, trust, existing_workflow]
+        evidence_hint: "从 output_modality=code_diff/git_commit、memory=git_history、killer_use_case=用 git 追踪每步变化 推断"
+      - text: "Aider 不依赖完整 IDE 状态，因此只能主要借助文件系统、git 历史、shell 测试和 lint 命令建立反馈闭环。"
+        tags: [no_ide_ui, local_runtime, verification_loop, tool_limited]
+        evidence_hint: "从 memory=conversation + file_system + git_history、tools.examples=run_tests/lint_command、what_it_doesnt_do=不提供完整 IDE UI 推断"
+      - text: "模型生成的 SEARCH/REPLACE 或补丁块会因为上下文漂移、局部代码变化而无法匹配，编辑格式必须围绕可应用性和失败恢复来设计。"
+        tags: [patch_reliability, model_limit, diff_application]
+        evidence_hint: "从 control_flow.features=diff_application + user_complaints=SEARCH/REPLACE block failed to match 推断"
+      - text: "工具表面不是一个稳定的插件注册表，能力边界更像 repo map、edit-format、git 和 shell 的组合，因此设计必须保持轻量、可组合，而不能假设有大量外部插件补足能力。"
+        tags: [tool_surface, extensibility_limited, lightweight_architecture]
+        evidence_hint: "从 tools.built_in_count=-1、mcp_or_plugin_count=0、tools.count_source=未暴露稳定工具注册表 推断"
+    follow_up_questions:
+      - "Aider 早期是否试过向量检索或后台索引方案，后来因为质量、成本或维护复杂度放弃？"
+    notes:
+      - "关于 repo map 对抗上下文限制的约束证据较强；关于插件能力边界的约束来自现有字段推断，仍可用源码演进史补证。"
+  
+  - case_id: "004"
+    case_name: "Cline"
+    constraints:
+      - text: "VS Code 用户既想让 agent 执行完整开发任务，又需要在编辑器里看见计划、修改和验证结果，因此产品不能只做后台脚本或外部聊天窗口。"
+        tags: [user_group, ide_workflow, existing_workflow, developer_productivity]
+        evidence_hint: "从 one_liner=VS Code 开源编码 agent、task_type=在 VS Code 中读取项目/编辑文件/运行命令/用浏览器验证、killer_use_case=在编辑器里计划修改运行验证 推断"
+      - text: "文件编辑工具在真实项目里容易出现 replace_in_file、write_to_file 或 diff 失败，agent 必须把编辑动作做成可审查、可重试的工具调用，而不是让模型自由吐整文件。"
+        tags: [patch_reliability, edit_safety, tool_failure, reliability]
+        evidence_hint: "从 tools.examples=replace_in_file、user_complaints=文件编辑工具可靠性/diff 失败、control_flow.features=hitl 推断"
+      - text: "开发任务常常先需要澄清和规划，后面才适合真正改文件或执行命令，所以 Plan 与 Act 必须分离来降低误操作风险。"
+        tags: [planning_required, human_in_the_loop, edit_safety, mode_separation]
+        evidence_hint: "从 unique_design_choice=显式区分 Plan 与 Act、control_flow.features=dual_mode/planning/hitl、what_it_doesnt_do=强调用户批准 推断"
+      - text: "开源编码 agent 面对不同模型、MCP server、项目规则和 Memory Bank，必须把 prompt 和工具体系公开且可配置，否则难以被开发者信任和扩展。"
+        tags: [open_source, extensibility, mcp, project_rules, memory_bank]
+        evidence_hint: "从 evidence_level=primary_sources_ok、control_flow.features=mcp、memory=memory_bank、unique_design_choice=工具/MCP/规则/Memory Bank 放进开源 prompt 体系 推断"
+      - text: "浏览器验证和截图输入说明很多开发任务涉及真实 UI 状态，单靠代码静态分析不够，agent 需要把运行后的网页反馈纳入闭环。"
+        tags: [browser_validation, multimodal_input, verification_loop, ui_state]
+        evidence_hint: "从 input_modality=screenshot、tools.examples=browser_action、control_flow.features=browser_validation 推断"
+      - text: "多步 agent 调用会消耗大量 token，用户需要成本可见性，否则很难决定何时继续让 agent 自动探索。"
+        tags: [cost_pressure, observability, usage_limits]
+        evidence_hint: "从 user_complaints=Token Usage Analytics and Cost Tracking，用户需要看见 token 与成本 推断"
+  
+  - case_id: "005"
+    case_name: "Browser Use"
+    constraints:
+      - text: "目标场景是把网页流程包装成可调用自动化任务，但网页没有统一 API，agent 必须从浏览器状态、截图和 DOM 里还原可操作对象。"
+        tags: [browser_automation, no_api, browser_state, structured_actions]
+        evidence_hint: "从 task_type=驱动浏览器打开网页/点击/输入/提取结果、input_modality=browser_state/screenshot、unique_design_choice=结构化动作空间 推断"
+      - text: "任意网站的按钮、布局和异步状态都会变化，单纯录制脚本或固定 selector 很脆弱，所以需要 react_loop 持续观察和修正动作。"
+        tags: [dynamic_ui, react_loop, selector_fragility, reliability]
+        evidence_hint: "从 control_flow.primary=react_loop、features=browser_state/vision/structured_actions、tools.examples=click/scroll/extract_content 推断"
+      - text: "远程浏览器会话和 CDP 连接可能卡死，agent 必须面对底层浏览器基础设施不稳定，而不是假设每次动作都有可靠返回。"
+        tags: [browser_infra, cdp_instability, reliability, deployment_variance]
+        evidence_hint: "从 user_complaints=CDP connection instability causing indefinite hangs 推断"
+      - text: "headless Linux、云端浏览器和本地浏览器行为不完全一致，自动化部署必须处理环境差异带来的 watchdog timeout 和渲染问题。"
+        tags: [headless_browser, deployment_variance, timeout, reliability]
+        evidence_hint: "从 user_complaints=headless Linux 上 watchdog timeout、unique_design_choice=提供云端浏览器会话 推断"
+      - text: "真实网页常有验证码、登录和反自动化机制，产品不能承诺任意网站都能完成任务，只能把可操作范围限制在合法可访问流程内。"
+        tags: [anti_automation, login_barrier, captcha, scope_limit]
+        evidence_hint: "从 what_it_doesnt_do=不保证任意网站都能绕过反自动化、验证码或登录限制 推断"
+      - text: "开发者和自动化工程师需要把结果接入后续系统，因此输出不能只有自然语言，还必须支持结构化结果和文件。"
+        tags: [developer_api, structured_output, file_output, workflow_integration]
+        evidence_hint: "从 who_uses_it=开发者/自动化工程师、output_modality=action/text/structured_output/file、trigger=api_call 推断"
+  
+  - case_id: "006"
+    case_name: "Skyvern"
+    constraints:
+      - text: "目标任务发生在没有稳定 API 的网页后台，agent 必须像人一样看界面、填表、下载和提取数据，而不能依赖后端接口。"
+        tags: [browser_automation, no_api, backoffice_workflow, vision]
+        evidence_hint: "从 killer_use_case=自动完成没有稳定 API 的网页后台流程、task_type=表单填写/数据提取/下载、多步工作流 推断"
+      - text: "很多企业网页的 CSS selector 易变且语义贫弱，固定 selector 脚本维护成本高，所以设计上必须更多依赖截图、视觉状态和工作流节点。"
+        tags: [selector_fragility, vision, dynamic_ui, workflow_blocks]
+        evidence_hint: "从 unique_design_choice=少依赖 CSS selector，更多依赖截图/视觉状态和工作流节点 推断"
+      - text: "运营自动化流程通常跨多个页面和条件分支，单步浏览器动作不够表达业务逻辑，必须用 workflow block 保留状态和分支。"
+        tags: [workflow_state, multi_step_task, backoffice_workflow, statefulness]
+        evidence_hint: "从 control_flow.primary=workflow、features=workflow_blocks/browser_actions、memory=file_system + workflow_state 推断"
+      - text: "网页动作可能涉及提交表单、下载文件或触发业务系统，必须保留 HITL 入口来处理低置信度步骤和高风险动作。"
+        tags: [human_in_the_loop, action_safety, business_side_effects, workflow]
+        evidence_hint: "从 control_flow.features=hitl、task_type=表单填写/下载/多步工作流、who_uses_it=运营自动化团队 推断"
+      - text: "本地安装和依赖版本本身就会卡住用户，开源网页自动化平台必须应对 Python/package/browser 生态的部署复杂度。"
+        tags: [installation_friction, dependency_management, open_source, ux_friction]
+        evidence_hint: "从 user_complaints=Local quickstart and repo install not working + spam-installing all different versions of packages 推断"
+  
+  - case_id: "007"
+    case_name: "Manus"
+    constraints:
+      - text: "目标用户把任务描述得很开放，agent 需要同时研究、浏览网页、写文件、跑 shell、部署页面，否则无法把任务收束成可交付物。"
+        tags: [open_ended_task, general_agent, tool_breadth, deliverable_oriented]
+        evidence_hint: "从 task_type=开放式任务后在浏览器/文件/shell 环境中完成交付物、tools.examples=browser/file/shell/search/deploy/page、killer_use_case=研究/网页操作/文件整理合成交付任务 推断"
+      - text: "普通人和知识工作者不想设计工具链，只想拿到文件或页面，因此 agent 必须把复杂执行藏在沙箱里，而不是暴露成开发者框架。"
+        tags: [user_group, low_code, sandbox_execution, deliverable_oriented]
+        evidence_hint: "从 who_uses_it=普通人/知识工作者、output_modality=file/web_page、unique_design_choice=通用任务沙箱 推断"
+      - text: "通用任务的失败面太宽，等待时间、稳定性和结果复核会直接决定用户信任，所以不能把长任务完全当作无人值守黑箱。"
+        tags: [long_running_task, reliability, human_review, user_trust]
+        evidence_hint: "从 user_complaints=可用性/稳定性/结果复核 + 等待名单/长任务不稳定/交付结果需要人工检查 推断"
+      - text: "浏览器、shell、文件和部署工具都有真实副作用，统一 agent 沙箱必须隔离执行环境，避免把用户本机或线上系统直接暴露给开放式指令。"
+        tags: [sandbox_execution, action_safety, local_side_effects, deployment_risk]
+        evidence_hint: "从 tools.examples=shell_exec/file_write/deploy_apply_deployment、unique_design_choice=通用任务沙箱 推断"
+      - text: "公开资料没有足够说明底层模型、评估和长期记忆，外部知识库只能对架构做中等置信度反推，不能假设存在成熟的记忆/评估闭环。"
+        tags: [architecture_uncertainty, evidence_quality, memory_unknown]
+        evidence_hint: "从 what_it_doesnt_do=公开资料没有足够细节说明底层模型/评估/长期记忆、confidence=medium 推断"
+  
+  - case_id: "008"
+    case_name: "Intercom Fin"
+    constraints:
+      - text: "客服 agent 的答案直接面对客户，错误或幻觉会损害品牌和支持成本，因此必须把回答锚定在知识库、流程和升级规则上。"
+        tags: [customer_support, hallucination_risk, knowledge_grounding, brand_risk]
+        evidence_hint: "从 task_type=基于知识库和客户上下文回答支持问题/升级人工、user_complaints=担心答错或幻觉，必须整理知识库和升级规则 推断"
+      - text: "一线客服问题经常需要查客户上下文或触发后台流程，单纯 FAQ 检索不够，agent 必须能调用 actions 和 handoff。"
+        tags: [customer_context, action_integration, handoff, workflow]
+        evidence_hint: "从 tools.examples=Fin Actions/workflow_handoff、memory=customer_context、control_flow.features=actions/handoff 推断"
+      - text: "企业客服团队需要衡量解决率和成本，产品必须把 analytics 与 outcome 计费嵌入客服系统，而不能只按聊天次数展示价值。"
+        tags: [analytics, outcome_pricing, b2b_support, cost_pressure]
+        evidence_hint: "从 control_flow.features=analytics、unique_design_choice=outcome 计费放在客服系统内部、user_complaints=按 seat 和 resolution 计费有压力 推断"
+      - text: "缺少可靠支持内容时，agent 没有足够事实来源承担高风险决策，必须限制在有知识源覆盖的支持范围内。"
+        tags: [knowledge_quality, scope_limit, reliability, safety]
+        evidence_hint: "从 what_it_doesnt_do=不适合在缺少可靠支持内容时直接承担高风险决策、tools.examples=knowledge_sources 推断"
+      - text: "客服场景容忍不了长时间探索，agent 的流程必须偏 workflow 与 guardrails，而不是开放式自由规划。"
+        tags: [latency_expectation, workflow, guardrails, customer_support]
+        evidence_hint: "从 trigger=event_driven、control_flow.primary=workflow、features=retrieval/handoff/actions/guardrails 推断"
+  
+  - case_id: "009"
+    case_name: "Decagon"
+    constraints:
+      - text: "企业客服自动化必须连接工单、CRM 和定制后台系统，否则 bot 只能聊天，无法真正处理客户请求。"
+        tags: [enterprise_integrations, customer_support, action_integration, b2b_enterprise]
+        evidence_hint: "从 task_type=调用后台系统处理请求、tools.examples=ticketing_system/CRM/custom_actions、unique_design_choice=企业级定制和系统集成 推断"
+      - text: "当 bot 无法创建工单或转接真人时，客户会被卡在订阅等问题上，所以 handoff 和失败恢复不是附加功能，而是客服 agent 的硬约束。"
+        tags: [handoff, failure_recovery, customer_support, ux_friction]
+        evidence_hint: "从 user_complaints=无法创建工单或连接真人客服，订阅问题被卡住、control_flow.features=handoff 推断"
+      - text: "企业客户的知识库、权限和系统流程高度定制，公开的自助式 bot builder 很难覆盖，因此产品位置必须偏定制集成而不是纯自助搭建。"
+        tags: [b2b_enterprise, customization, enterprise_integrations, low_evidence]
+        evidence_hint: "从 unique_design_choice=强调企业级定制和系统集成，而不是自助式 bot builder、tools.count_source=集成数量按客户定制 推断"
+      - text: "客服平台一旦绑定知识、流程和集成，迁移成本会升高，产品必须面对生态锁定带来的采购和续约顾虑。"
+        tags: [vendor_lock_in, platform_risk, enterprise_procurement]
+        evidence_hint: "从 user_complaints=生态锁定风险真实存在，迁移出客服平台会很痛 推断"
+      - text: "公开资料不足以验证 prompt、工具清单和长期记忆，约束反推必须保持低置信度，不能把营销叙述当成完整架构事实。"
+        tags: [evidence_quality, architecture_uncertainty, low_evidence]
+        evidence_hint: "从 evidence_level=low_evidence、what_it_doesnt_do=公开资料不足以验证 prompt/工具清单/长期记忆、confidence.architecture=low 推断"
+  
+  - case_id: "010"
+    case_name: "Lindy"
+    constraints:
+      - text: "个人和团队助理必须跨邮箱、日历、CRM、Slack 和表单工作，否则无法承接真实知识工作里的触发器和后续动作。"
+        tags: [cross_app_workflow, app_integrations, knowledge_work, workflow]
+        evidence_hint: "从 task_type=基于日历/邮箱/CRM/表单触发自动化、tools.examples=Gmail/Google Calendar/Slack/HubSpot/webhook 推断"
+      - text: "很多助理任务不是用户主动聊天开始，而是由邮件、日程或定时事件触发，所以 agent 必须作为可触发流程存在，而不能只在聊天框里被动回答。"
+        tags: [event_driven, scheduled_task, proactive_agent, workflow]
+        evidence_hint: "从 trigger=scheduled/event_driven/user_chat、unique_design_choice=可触发的 Lindy，而不是只在聊天框里被动回答 推断"
+      - text: "邮件、日历和 CRM 动作容易造成外部关系或业务记录错误，高风险自动化必须保留人工确认。"
+        tags: [human_in_the_loop, action_safety, crm_risk, calendar_risk]
+        evidence_hint: "从 control_flow.features=hitl、user_complaints=高风险自动化仍需要人工确认，否则邮件/日历/CRM 动作容易出错 推断"
+      - text: "目标用户包括创始人、销售、运营和普通知识工作者，不能要求他们从开发者框架开始写代码，因此能力要产品化成 trigger/action/workflow。"
+        tags: [user_group, low_code, workflow_builder, non_developer]
+        evidence_hint: "从 who_uses_it=创始人/销售/运营/普通知识工作者、what_it_doesnt_do=不把所有能力暴露成开发者框架 推断"
+      - text: "跨应用自动化的第一次配置有学习成本，产品必须把触发器、动作和权限连接做成可理解的工作流，否则用户会卡在搭建阶段。"
+        tags: [ux_friction, workflow_builder, app_integrations, onboarding]
+        evidence_hint: "从 user_complaints=配置工作流要花时间，第一次把触发器和动作串起来有学习成本 推断"
+  
+  - case_id: "011"
+    case_name: "Perplexity"
+    constraints:
+      - text: "用户来这里是为了快速查资料而不是闲聊，答案必须显式绑定可点击来源，否则无法区别于普通聊天模型的无来源回答。"
+        tags: [search_grounding, citations, user_expectation, research]
+        evidence_hint: "从 one_liner=带引用的搜索问答 agent、killer_use_case=快速查资料并获得可点击来源、unique_design_choice=搜索结果/答案/引用为核心交互 推断"
+      - text: "网页来源质量参差不齐，引用存在不能支撑答案的风险，agent 必须面对检索质量、引用质量和答案校验三者同时约束。"
+        tags: [retrieval_quality, citation_quality, fact_checking, reliability]
+        evidence_hint: "从 user_complaints=引用有时不能支撑答案 + HN 难点是检索质量/引用质量/答案校验 推断"
+      - text: "普通人、研究者和产品经理需要的是综合后的答案，不是搜索结果列表，因此系统必须做 source ranking 和 answer synthesis。"
+        tags: [answer_synthesis, source_ranking, user_group, research]
+        evidence_hint: "从 who_uses_it=普通人/研究者/产品经理、control_flow.features=source_ranking/answer_synthesis 推断"
+      - text: "搜索问答需要尽量覆盖当前网页信息，但模型记忆本身会过期，所以 web_search 和 source_retrieval 不能只是可选增强。"
+        tags: [freshness, web_search, retrieval_required, model_limit]
+        evidence_hint: "从 task_type=搜索网页/综合来源、tools.examples=web_search/source_retrieval/citation 推断"
+      - text: "引用不等于事实核验，产品不能承担专业审稿或高风险决策责任，必须让用户保留逐条打开来源复核的路径。"
+        tags: [scope_limit, fact_checking, professional_review, user_review]
+        evidence_hint: "从 what_it_doesnt_do=不保证引用等同于事实核验，也不替代专业审稿、user_complaints=需要逐条打开来源核查 推断"
+  
+  - case_id: "012"
+    case_name: "GPT Researcher"
+    constraints:
+      - text: "长报告研究无法靠一次搜索和一次回答完成，必须拆成规划、检索、写作、编辑等阶段来控制覆盖面和结构。"
+        tags: [research, long_form_report, planning_required, task_decomposition]
+        evidence_hint: "从 task_type=搜索资料/整理来源/生成长报告、control_flow.features=planning/researcher_writer_split、unique_design_choice=planner/researcher/writer/editor 角色 推断"
+      - text: "开源用户会接入不同 search、scraper、retriever 和模型 provider，系统不能把工具数量写死，只能围绕可配置 provider 运行。"
+        tags: [open_source, provider_variance, tool_surface, extensibility]
+        evidence_hint: "从 tools.count_source=retriever/scraper/writer 由配置和 provider 决定、model_used=多模型路由 推断"
+      - text: "自动研究报告容易编造来源，citation_manager 和 trust layer 不是装饰，而是为了对抗来源幻觉和错误归因。"
+        tags: [hallucination_risk, citation_quality, trust_layer, reliability]
+        evidence_hint: "从 user_complaints=Report Generator Halluzinates Sources + 需要 trust layer 评估来源可信度 推断"
+      - text: "研究者、开发者和分析师需要可追溯来源与文件化输出，agent 不能只给短答案，必须生成 report、citations 和 file。"
+        tags: [research, citations, file_output, analyst_workflow]
+        evidence_hint: "从 who_uses_it=研究者/开发者/分析师、output_modality=report/citations/file、killer_use_case=开源代码生成带来源研究报告 推断"
+      - text: "来源权威性无法由模型自动保证，因此产品必须把人工事实核查留在边界之外，而不是承诺替代研究审稿。"
+        tags: [source_authority, fact_checking, professional_review, scope_limit]
+        evidence_hint: "从 what_it_doesnt_do=不保证所有来源权威，也不替代人工事实核查 推断"
+  
+  - case_id: "013"
+    case_name: "STORM"
+    constraints:
+      - text: "从零写主题综述需要先发现问题视角，再组织大纲和正文，单个 writer 直接生成容易漏掉关键角度。"
+        tags: [research, perspective_coverage, planning_required, long_form_article]
+        evidence_hint: "从 task_type=模拟提问/生成长文章、control_flow.features=perspective_simulation/outline、unique_design_choice=多个视角提问者模拟资料采访 推断"
+      - text: "维基式文章需要可追溯来源，retriever 和 citation_manager 必须参与生成链路，否则文章结构再好也无法被读者验证。"
+        tags: [citations, retrieval_required, source_traceability, article_generation]
+        evidence_hint: "从 output_modality=article/citations、tools.examples=retriever/citation_manager、killer_use_case=可追溯来源的主题综述 推断"
+      - text: "外部搜索 provider 会频繁变化或失效，研究 agent 的质量会被 Google、DuckDuckGo 等检索模块稳定性牵制。"
+        tags: [provider_variance, retrieval_quality, external_dependency, reliability]
+        evidence_hint: "从 user_complaints=GoogleSearch TypeError + DuckDuckGoSearchRM is not working 推断"
+      - text: "STORM 面向研究者、学生和内容团队的长文生成，不适合实时网页操作或企业流程自动化，因此控制流可以专注于检索、提问、大纲和写作。"
+        tags: [scope_limit, research, article_generation, not_workflow_automation]
+        evidence_hint: "从 who_uses_it=研究者/学生/内容团队、what_it_doesnt_do=不面向实时网页操作或企业工作流自动化 推断"
+      - text: "作为开源研究系统，它必须把模块拆成 retriever、question asker、outline 和 writer，而不是封闭成一个不可观察的产品流程。"
+        tags: [open_source, modular_architecture, research_system, observability]
+        evidence_hint: "从 tools.count_source=模块组合而非固定工具注册表、evidence_level=primary_sources_ok 推断"
+  
+  - case_id: "014"
+    case_name: "Jasper Agents"
+    constraints:
+      - text: "营销团队需要内容符合品牌语气和 campaign 目标，开放式通用写作会产生通用或跑调文案，所以 agent 必须被品牌知识和流程约束。"
+        tags: [marketing_workflow, brand_voice, brand_knowledge, content_quality]
+        evidence_hint: "从 task_type=按品牌语气和营销流程生成/改写/复用内容、unique_design_choice=围绕品牌知识和营销流程约束生成、user_complaints=输出通用或重复 推断"
+      - text: "内容资产通常要反复改写、复用和优化，agent 必须接入 knowledge、brand voice、rewrite 和 search optimization，而不是只生成一次性草稿。"
+        tags: [content_reuse, brand_voice, knowledge_grounding, seo]
+        evidence_hint: "从 tools.examples=generate_content/query_knowledge/apply_brand_voice/rewrite_content/optimize_for_search 推断"
+      - text: "营销内容发布前有品牌和合规风险，approval 流程必须保留，不能默认把 agent 输出直接发布。"
+        tags: [approval_workflow, brand_risk, content_governance, human_review]
+        evidence_hint: "从 control_flow.features=approval/campaign_steps、who_uses_it=市场团队/内容团队 推断"
+      - text: "小团队会把价格和性价比作为主要顾虑，产品必须通过品牌知识与流程化产出证明价值，而不能只卖通用文本生成。"
+        tags: [cost_pressure, smb_budget, differentiation, marketing_workflow]
+        evidence_hint: "从 user_complaints=价格和小团队性价比为主要顾虑、unique_design_choice=不是开放式通用聊天 推断"
+      - text: "Jasper 不主打代码、浏览器和复杂外部系统自动化，因此工具面必须收敛在内容生产而非通用 action agent。"
+        tags: [scope_limit, content_tooling, not_general_agent]
+        evidence_hint: "从 what_it_doesnt_do=不主打代码执行/浏览器操作/复杂外部系统自动化 推断"
+  
+  - case_id: "015"
+    case_name: "PandasAI"
+    constraints:
+      - text: "用户想用自然语言问数据表，但真正可验证的分析仍要落到 pandas 或 SQL 代码执行上，agent 必须把语言问题转成可运行分析。"
+        tags: [data_analysis, code_generation, executable_reasoning, structured_data]
+        evidence_hint: "从 task_type=自然语言问题转成 pandas/SQL 分析、unique_design_choice=LLM 生成可执行分析代码 推断"
+      - text: "数据表有 schema、列名和类型约束，模型如果看不懂数据结构就会写错查询，因此必须显式提供 dataframe_schema 或数据库结构。"
+        tags: [data_schema, structured_data, model_limit, query_generation]
+        evidence_hint: "从 tools.examples=dataframe_schema/SQL_query、input_modality=csv/dataframe/database 推断"
+      - text: "执行生成代码会失败或报错，系统必须有 error_correction 闭环，而不能把第一版代码当作最终答案。"
+        tags: [execution_feedback, error_correction, code_generation, reliability]
+        evidence_hint: "从 control_flow.features=code_generation/execution/error_correction、unique_design_choice=错误修正 prompt 处理执行失败 推断"
+      - text: "生成图表和文件会触碰文件系统边界，图表创建必须防止路径穿越等安全问题。"
+        tags: [file_safety, path_traversal, security, chart_generation]
+        evidence_hint: "从 output_modality=chart/file、user_complaints=Path Traversal in Chart Creation 推断"
+      - text: "数据分析常依赖前文提问和中间结果，如果 SQL prompt 或工具链忽略 conversation history，用户会得到断裂的分析流程。"
+        tags: [conversation_memory, data_analysis, reliability, context_management]
+        evidence_hint: "从 memory=conversation + vector_db、user_complaints=Agent ignores Conversation History 推断"
+      - text: "自然语言数据分析不能替代权限治理和统计判断，因此产品边界必须停在辅助生成分析与解释，而不是承担数据治理或最终决策。"
+        tags: [scope_limit, data_governance, professional_review, statistics_judgment]
+        evidence_hint: "从 what_it_doesnt_do=不承诺替代数据建模、权限治理或人工统计判断 推断"
+  
+  - case_id: "016"
+    case_name: "CrewAI"
+    constraints:
+      - text: "业务流程往往由多个职责不同的角色完成，单个 prompt 很难保持角色边界和交接顺序，所以框架必须显式建模 agents、tasks、crews 和 flows。"
+        tags: [multi_agent, role_decomposition, workflow, task_decomposition]
+        evidence_hint: "从 task_type=用 agents/tasks/crews/flows 组织多角色协作任务、unique_design_choice=角色/目标/任务/流程显式建模 推断"
+      - text: "CrewAI 面向开发者和自动化团队，不是单一成品应用，因此工具、模型和 MCP 都必须由用户动态接入。"
+        tags: [developer_framework, extensibility, mcp, user_defined_tools]
+        evidence_hint: "从 who_uses_it=开发者/自动化团队、what_it_doesnt_do=不是单一开箱产品、tools.count_source=工具由用户/工具库/MCP 动态接入 推断"
+      - text: "多 agent 重试如果没有幂等保护，可能重复付款、发邮件或交易，所以框架级任务重试必须面对真实副作用。"
+        tags: [idempotency, action_safety, retry_risk, business_side_effects]
+        evidence_hint: "从 user_complaints=Tool re-execution on task retry has no idempotency guard，可能重复付款/发邮件/交易 推断"
+      - text: "角色化协作会让执行路径变长且不透明，用户需要 per-step tracing 才能调试为什么某一步失败。"
+        tags: [observability, tracing, multi_agent, debugging]
+        evidence_hint: "从 user_complaints=需要 per-step agent execution tracing、control_flow.features=task_delegation/hierarchical_manager 推断"
+      - text: "业务流程既有可自由协作的部分，也有必须确定执行的部分，因此 CrewAI 需要同时支持 crews 的角色协作和 flows 的流程控制。"
+        tags: [workflow_control, multi_agent, determinism, business_process]
+        evidence_hint: "从 control_flow.features=roles/task_delegation/hierarchical_manager/flows、task_type=组织多角色协作任务 推断"
+  
+  - case_id: "017"
+    case_name: "AutoGen"
+    constraints:
+      - text: "研究者和开发者需要实验不同 agent 协作拓扑，框架不能固定成一个产品流程，必须把 agent、tools、teams 和 code executor 作为可编程组件。"
+        tags: [developer_framework, research_tooling, composability, multi_agent]
+        evidence_hint: "从 who_uses_it=开发者/研究者、tools.count_source=agent/tools/teams/code executor 组合、what_it_doesnt_do=不直接提供最终用户完整应用 推断"
+      - text: "多 agent 通过消息传递协作时容易互相追问或循环，必须有 termination_conditions 和 deterministic loop-breaking 来限制对话。"
+        tags: [loop_control, multi_agent, reliability, termination]
+        evidence_hint: "从 control_flow.features=message_passing/group_chat/termination_conditions、user_complaints=需要 deterministic loop-breaking 推断"
+      - text: "代码执行和工具调用会产生真实结果或副作用，框架必须把 human_feedback 与 UserProxyAgent 放进协作协议里，而不是完全自动运行。"
+        tags: [human_in_the_loop, tool_execution, code_execution, action_safety]
+        evidence_hint: "从 tools.examples=UserProxyAgent/code_executor/tool_call、control_flow.features=human_feedback/tool_execution 推断"
+      - text: "异步聊天比同步流程更容易被 human input feedback 打断，框架必须处理并发、等待和人类输入插入带来的状态复杂度。"
+        tags: [async_complexity, human_feedback, state_management, ux_friction]
+        evidence_hint: "从 user_complaints=Async initiate chat 比同步流程更容易被 human input feedback 打断 推断"
+      - text: "AutoGen 的记忆由用户定义，框架不能假设所有任务都有同一种长期记忆或知识库，只能围绕 conversation 和外部组件组合。"
+        tags: [user_defined_memory, framework_boundary, composability]
+        evidence_hint: "从 memory=conversation + user_defined、tools.count_source=工具数量由用户传入和扩展决定 推断"
+  
+  - case_id: "018"
+    case_name: "Dify"
+    constraints:
+      - text: "企业内部工具团队和产品经理需要低代码搭建 AI 应用，平台必须把 Agent、RAG、Workflow、插件和 API 发布放在同一个可视化环境里。"
+        tags: [low_code, visual_workflow, rag, enterprise_internal_tools]
+        evidence_hint: "从 who_uses_it=开发者/产品经理/企业内部工具团队、killer_use_case=低代码搭建企业 AI 应用、unique_design_choice=合成可视化应用平台 推断"
+      - text: "业务流程不能由平台自动猜出，用户仍要设计流程图、知识库和工具连接，所以 Dify 必须提供 workflow node 而不是只给自由 agent。"
+        tags: [workflow_builder, business_process, human_design, visual_workflow]
+        evidence_hint: "从 what_it_doesnt_do=不替用户自动决定业务流程、tools.examples=workflow_node、control_flow.primary=workflow 推断"
+      - text: "企业 AI 应用会接入不同模型 provider、插件和知识库，平台不能假设固定工具清单，必须通过插件和 provider 市场扩展。"
+        tags: [extensibility, plugin_ecosystem, provider_variance, b2b_enterprise]
+        evidence_hint: "从 tools.count_source=插件/模型 provider/workflow node/工具市场扩展，官方未给固定总数、model_used=多模型路由 推断"
+      - text: "插件升级如果不更新已有 workflow 引用，会造成静默工具失败，因此平台必须管理版本兼容和依赖引用。"
+        tags: [plugin_versioning, backward_compatibility, reliability, workflow]
+        evidence_hint: "从 user_complaints=Plugin upgrade does not update existing workflow references，升级后静默工具失败 推断"
+      - text: "自托管部署依赖向量库等外部服务，升级时 Qdrant 这类组件连接失败会直接破坏应用可用性。"
+        tags: [self_hosting, vector_db, deployment_risk, external_dependency]
+        evidence_hint: "从 user_complaints=Qdrant connection refused after Dify upgrade、自托管升级触发外部服务连接问题 推断"
+      - text: "多模态输入和 API/event/user_chat 多触发方式意味着 Dify 要服务多种应用形态，控制流必须比单一聊天机器人更工程化。"
+        tags: [multimodal_input, multi_trigger, platform_complexity, app_builder]
+        evidence_hint: "从 trigger=api_call/user_chat/event_driven、input_modality=text/file/image/audio/api_event、output_modality=structured_output/file/action 推断"
+  
+  - case_id: "019"
+    case_name: "Coze / 扣子"
+    constraints:
+      - text: "运营、内容团队和开发者希望不用从零写后端就发布 bot，因此平台必须把工作流、插件、知识库和发布渠道绑定在一起。"
+        tags: [low_code, bot_builder, multi_channel_publish, workflow_builder]
+        evidence_hint: "从 who_uses_it=开发者/运营/内容团队、killer_use_case=不用从零写后端，发布到多个渠道、unique_design_choice=Agent builder 和发布渠道绑定 推断"
+      - text: "用户会把插件、变量和节点参数配错，低代码平台必须面对可视化工作流调试成本，而不是只增加节点能力。"
+        tags: [ux_friction, workflow_builder, debugging, low_code]
+        evidence_hint: "从 user_complaints=插件/变量/节点调试问题 + 工作流跑不通/插件授权/节点参数不会配 推断"
+      - text: "多渠道 bot 需要把同一个 agent 适配不同入口，平台必须抽象 publish_channel，而不能让每个渠道都重新开发。"
+        tags: [multi_channel_publish, platform_distribution, bot_builder]
+        evidence_hint: "从 tools.examples=publish_channel、control_flow.features=multi_channel_publish、killer_use_case=发布到多个渠道 推断"
+      - text: "扣子不暴露底层 agent 运行时完整控制权，换来的是运营可用的低代码搭建体验，但会限制高级开发者深度定制。"
+        tags: [runtime_abstraction, low_code, customization_limit]
+        evidence_hint: "从 what_it_doesnt_do=不暴露底层 agent 运行时的完整控制权、unique_design_choice=低代码组合 推断"
+      - text: "插件、知识库、数据库和工作流的数量持续变化，平台必须用开放扩展模型维护生态，而不是维护固定工具表。"
+        tags: [plugin_ecosystem, extensibility, tool_surface, platform_complexity]
+        evidence_hint: "从 tools.count_source=插件/工作流/知识库/数据库/发布渠道扩展，公开文档未给固定工具总数 推断"
+  
+  - case_id: "020"
+    case_name: "AgentGPT"
+    constraints:
+      - text: "早期 AutoGPT 热潮里的普通人想体验目标驱动自治 agent，但多数人不会本地跑脚本，所以 AgentGPT 必须把循环做成浏览器产品。"
+        tags: [era_2023, user_group, browser_ui, autonomy_demo]
+        evidence_hint: "从 one_liner=已归档的自治任务 agent、killer_use_case=体验早期 AutoGPT 式目标驱动自治 agent、unique_design_choice=做成浏览器产品 推断"
+      - text: "目标驱动 agent 容易在创建任务、执行任务和总结之间空转，必须设置 loop_limit，否则会无限消耗模型调用而不前进。"
+        tags: [loop_control, autonomous_loop, cost_pressure, reliability]
+        evidence_hint: "从 control_flow.features=task_creation/task_execution/loop_limit、user_complaints=This agent has maxed out on loops 推断"
+      - text: "早期工具集合很小且环境配置脆弱，搜索、代码、图片或总结工具加载失败就会直接阻塞任务执行。"
+        tags: [tool_failure, installation_friction, tool_limited, early_agent]
+        evidence_hint: "从 tools.built_in_count=7、tools.examples=reason/search/code/conclude、user_complaints=Error loading tools 推断"
+      - text: "只有 conversation 记忆不足以支撑长期复杂任务，产品难以从演示型自治循环成长为稳定个人助理。"
+        tags: [memory_limited, long_running_task, product_maturity, autonomous_loop]
+        evidence_hint: "从 memory=conversation、what_it_doesnt_do=没有发展成稳定维护的生产级个人助理 推断"
+      - text: "输入只有文本目标，缺少文件、应用状态和用户上下文，agent 的执行空间天然受限，只适合演示目标循环而不适合复杂真实工作流。"
+        tags: [input_limited, context_limited, scope_limit, autonomy_demo]
+        evidence_hint: "从 input_modality=text、task_type=输入目标后自动拆任务/执行/总结、killer_use_case=体验早期目标驱动自治 agent 推断"
+  
+  - case_id: "021"
+    case_name: "Harvey"
+    constraints:
+      - text: "法律任务对幻觉和责任归属极敏感，agent 不能给未复核的最终法律意见，只能嵌入律师复核的研究、文档分析和起草流程。"
+        tags: [legal_domain, hallucination_risk, professional_review, liability]
+        evidence_hint: "从 user_complaints=法律 AI 幻觉/责任归属/律师复核成本、what_it_doesnt_do=不应在没有律师复核时给最终法律意见 推断"
+      - text: "律师工作依赖案卷、合同和律所知识库，通用模型记忆不够，必须围绕 Vault、document_store 和 retrieval 构建。"
+        tags: [domain_knowledge, document_store, retrieval_required, legal_workflow]
+        evidence_hint: "从 input_modality=legal_document/knowledge_base、memory=vector_db + document_store + conversation、tools.examples=vault_search/document_review/legal_research 推断"
+      - text: "律所和法务团队已有严谨的文档审查与起草流程，agent 必须包装进 Workflows，而不是作为开放式写作玩具。"
+        tags: [legal_workflow, workflow, enterprise_adoption, existing_workflow]
+        evidence_hint: "从 unique_design_choice=包装进法律文档/律所知识库/审查工作流、tools.examples=workflow/drafting 推断"
+      - text: "法律 AI 价格高且只能作为辅助，产品必须证明节省律师时间，而不是承诺替代律师判断。"
+        tags: [cost_pressure, professional_review, value_proof, legal_domain]
+        evidence_hint: "从 user_complaints=价格高，只能作为辅助，不能直接替代律师判断 推断"
+      - text: "公开资料不披露底层工具清单和 prompt，外部只能中等置信度推断其 guardrails 与工作流细节。"
+        tags: [evidence_quality, architecture_uncertainty, proprietary_system]
+        evidence_hint: "从 system_prompt_url=unknown、tools.count_source=不公开底层工具清单、confidence.architecture=medium 推断"
+  
+  - case_id: "022"
+    case_name: "Claygent / Clay"
+    constraints:
+      - text: "销售线索研究的输入和输出天然是表格，agent 必须落在 spreadsheet-like 工作面里，才能让每一行公司或联系人都被逐列 enrich。"
+        tags: [sales_workflow, table_workflow, structured_output, existing_workflow]
+        evidence_hint: "从 input_modality=table/crm_data、output_modality=structured_output/table、unique_design_choice=agent 放在 spreadsheet-like 表格里 推断"
+      - text: "GTM 团队需要把网页研究、email finder、CRM sync 和外联素材串起来，单个聊天回答无法形成可用销售名单。"
+        tags: [gtm_workflow, enrichment, crm_integration, workflow]
+        evidence_hint: "从 task_type=查找线索/丰富公司联系人信息/生成外联素材、tools.examples=AI_research/web_enrichment/CRM_sync/email_finder 推断"
+      - text: "第三方 enrichment 数据源会收费且准确性不一，产品必须面对 credits 成本和数据质量双重约束。"
+        tags: [cost_pressure, data_quality, enrichment, third_party_data]
+        evidence_hint: "从 user_complaints=Clay credits 和 enrichment 成本为主要门槛、what_it_doesnt_do=不保证所有第三方数据源都准确 推断"
+      - text: "复杂表格和公式工作流学习曲线陡，agent 设计必须让用户能调试每一列研究步骤，而不是把销售研究藏成黑箱。"
+        tags: [ux_friction, table_workflow, debugging, workflow_builder]
+        evidence_hint: "从 user_complaints=学习曲线偏陡，复杂表格和公式工作流需要反复调试 推断"
+      - text: "销售自动化不能替用户决定最终外联策略，因为语气、时机和合规风险仍取决于 GTM 团队判断。"
+        tags: [human_review, sales_workflow, scope_limit, outreach_risk]
+        evidence_hint: "从 what_it_doesnt_do=不自动替销售决定最终外联策略、who_uses_it=销售/增长团队/GTM 运营 推断"
+  
+  - case_id: "023"
+    case_name: "智谱 AutoGLM"
+    constraints:
+      - text: "中文用户常见任务发生在网页和手机 GUI 中，很多 app 没有可用 API，agent 必须通过截图理解和点击/输入/滚动动作完成操作。"
+        tags: [gui_automation, mobile_control, no_api, chinese_user]
+        evidence_hint: "从 task_type=网页或移动端 GUI 中点击/输入/查询、input_modality=screenshot/mobile_state、tools.examples=click/input/scroll/screenshot_parse 推断"
+      - text: "中文界面和系统编码会影响截图捕获与解析，GUI agent 不能只按英文/UTF-8 理想环境设计。"
+        tags: [chinese_locale, encoding_issue, vision, reliability]
+        evidence_hint: "从 user_complaints=截图捕获中的 UTF-8 编码错误，中文/系统编码会影响 GUI 自动化 推断"
+      - text: "手机控制依赖 adb keyboard 和设备连接状态，多设备调试会让动作路由和校验变复杂。"
+        tags: [mobile_control, adb, device_management, ux_friction]
+        evidence_hint: "从 tools.examples=adb_keyboard、user_complaints=一台主机连接多台设备时 adb keyboard 校验不通过 推断"
+      - text: "作为开源研究与开发基座，AutoGLM 不能假设普通用户愿意处理模型、设备和环境配置，因此不适合直接包装成完整商业助理体验。"
+        tags: [open_source, research_system, product_maturity, installation_friction]
+        evidence_hint: "从 who_uses_it=中文开发者/自动化研究者、what_it_doesnt_do=更像开源研究与开发基座 推断"
+      - text: "GUI 操作状态变化快，agent 需要 react_loop 持续观察 screen_state，否则单次规划无法可靠应对页面跳转、弹窗和输入反馈。"
+        tags: [react_loop, screen_state, dynamic_ui, gui_automation]
+        evidence_hint: "从 control_flow.primary=react_loop、features=vision/gui_actions/mobile_control/browser_control、memory=screen_state 推断"
+  
+  - case_id: "024"
+    case_name: "ChatDev"
+    constraints:
+      - text: "演示多 agent 写软件时，单个 agent 一口气写代码很难体现需求、设计、编码和测试的分工，所以必须把流程拆成公司角色和阶段。"
+        tags: [multi_agent, role_decomposition, phased_workflow, software_generation]
+        evidence_hint: "从 task_type=CEO/CTO/程序员/测试等角色协作、unique_design_choice=软件开发流程拆成公司角色和阶段 推断"
+      - text: "虚拟软件公司模式更适合研究演示和小项目原型，真实生产软件的质量、维护性和人工接管仍是硬限制。"
+        tags: [research_demo, product_maturity, code_quality, scope_limit]
+        evidence_hint: "从 what_it_doesnt_do=不适合直接生成生产级复杂软件、user_complaints=真实软件质量和可维护性仍需人工接管 推断"
+      - text: "角色、阶段和聊天链需要可配置，否则不同软件任务无法复用同一套公司流程。"
+        tags: [config_driven, phased_workflow, workflow, modular_architecture]
+        evidence_hint: "从 tools.count_source=角色/阶段/聊天链由 CompanyConfig JSON 配置驱动、tools.examples=ChatChain/Phase/RoleConfig 推断"
+      - text: "开源演示项目容易被依赖版本变化破坏运行，用户体验会被环境安装问题拖住，而不是只受 agent 设计影响。"
+        tags: [dependency_management, installation_friction, open_source, ux_friction]
+        evidence_hint: "从 user_complaints=TypeError unexpected keyword argument annotations，依赖版本变化导致运行失败 推断"
+      - text: "生成代码、文件和报告需要落地到文件系统，但 memory 主要是 conversation + file_system，缺少生产级项目长期维护记忆。"
+        tags: [memory_limited, file_system, code_generation, product_maturity]
+        evidence_hint: "从 output_modality=code/file/report、memory=conversation + file_system、what_it_doesnt_do=不适合生产级复杂软件 推断"
+  
+  - case_id: "025"
+    case_name: "BabyAGI"
+    constraints:
+      - text: "早期目标驱动自治 agent 的核心问题是如何让模型自己创建、排序、执行任务，所以设计必须极小化到 task queue 和 objective loop。"
+        tags: [era_2023, autonomous_loop, task_queue, research_prototype]
+        evidence_hint: "从 task_type=根据目标持续创建/排序/执行任务、unique_design_choice=极小循环串起任务创建/排序/执行/记忆 推断"
+      - text: "当时模型还不能可靠执行真实复杂任务，BabyAGI 必须作为思想原型而不是稳定个人助理来定位。"
+        tags: [model_limit, product_maturity, research_prototype, scope_limit]
+        evidence_hint: "从 user_complaints=离可靠执行真实任务还有距离、what_it_doesnt_do=更多作为思想原型存在 推断"
+      - text: "自治循环如果只有目标和文本输出，很容易缺少外部状态反馈，因此向量记忆只能缓解任务连续性，不能替代真实工具和应用上下文。"
+        tags: [memory_limited, vector_memory, context_limited, autonomous_loop]
+        evidence_hint: "从 input_modality=text、output_modality=text/task_list、memory=vector_db + conversation、tools.examples=memory_vector_store 推断"
+      - text: "后续仓库演化为框架且未保留单一固定工具数，说明早期 BabyAGI 的约束不在工具广度，而在自治循环范式本身的可行性。"
+        tags: [tool_limited, framework_evolution, early_agent, autonomous_loop]
+        evidence_hint: "从 tools.count_source=后续仓库演化为框架，未保留单一固定工具数、killer_use_case=演示早期目标驱动自治 agent 的任务循环 推断"
+      - text: "用户 issue 多为概念、集成和运行问题，说明面向开发者和 agent 研究者的原型需要解释性和可配置性，而不是普通用户的完整体验。"
+        tags: [developer_framework, research_tooling, ux_friction, concept_complexity]
+        evidence_hint: "从 who_uses_it=开发者/agent 研究者、user_complaints=概念/集成/运行问题、what_it_doesnt_do=没有成为商业 agent 推断"
+  
+  - case_id: "026"
+    case_name: "Adept ACT-1"
+    constraints:
+      - text: "ACT-1 试图跨浏览器和桌面软件执行用户指令，目标界面没有统一 API，因此必须把 UI grounding 和动作预测做成模型能力本身。"
+        tags: [gui_automation, ui_grounding, no_api, action_model]
+        evidence_hint: "从 task_type=浏览器和桌面软件中执行用户指令、unique_design_choice=transformer 训练成 UI action model、tools.examples=software_ui_action/web_navigation 推断"
+      - text: "网页和软件界面状态高度动态，动作模型必须在每一步根据界面反馈重新决定，而不能只生成静态脚本。"
+        tags: [react_loop, dynamic_ui, ui_state, action_model]
+        evidence_hint: "从 control_flow.primary=react_loop、features=action_transformer/ui_grounding/browser_control/human_instruction 推断"
+      - text: "早期 demo 展示可行性不等于能可靠处理真实复杂工作流，产品必须面对从研究展示到生产可靠性的巨大落差。"
+        tags: [research_demo, reliability, product_maturity, capability_gap]
+        evidence_hint: "从 user_complaints=demo 距离可靠处理真实复杂工作流仍有差距、killer_use_case=展示可行性 推断"
+      - text: "底层模型和工具/API 清单未公开，外部无法验证其动作空间、失败恢复和记忆设计，因此只能保留中等架构置信度。"
+        tags: [evidence_quality, architecture_uncertainty, proprietary_system]
+        evidence_hint: "从 system_prompt_url=unknown、tools.count_source=未公开工具/API 清单、confidence.architecture=medium 推断"
+      - text: "Adept 团队被 Amazon 吸收后，ACT-1 没有作为独立 agent 延续，说明前沿 UI 操作模型还受商业化路径和组织持续投入约束。"
+        tags: [business_continuity, product_maturity, organizational_constraint, legacy_system]
+        evidence_hint: "从 user_complaints=Amazon 吸收 Adept 团队后 ACT-1 没有继续作为独立产品发展、what_it_doesnt_do=没有长期维护独立产品 推断"
+  
+cross_case_tag_review:
+  repeated_tags_min_count: 3
+  notes:
+    - "以下统计基于本文件 constraints.tags；开放 tag 池里保留了少量近义 tag，方便后续人工决定是否合并。"
+  tags:
+    - tag: reliability
+      count: 17
+    - tag: scope_limit
+      count: 11
+    - tag: ux_friction
+      count: 10
+    - tag: workflow
+      count: 10
+    - tag: cost_pressure
+      count: 8
+    - tag: user_group
+      count: 8
+    - tag: existing_workflow
+      count: 7
+    - tag: product_maturity
+      count: 7
+    - tag: extensibility
+      count: 6
+    - tag: human_in_the_loop
+      count: 6
+    - tag: low_code
+      count: 6
+    - tag: multi_agent
+      count: 6
+    - tag: open_source
+      count: 6
+    - tag: research
+      count: 6
+    - tag: workflow_builder
+      count: 6
+    - tag: action_safety
+      count: 5
+    - tag: autonomous_loop
+      count: 5
+    - tag: context_management
+      count: 5
+    - tag: edit_safety
+      count: 5
+    - tag: model_limit
+      count: 5
+    - tag: professional_review
+      count: 5
+    - tag: architecture_uncertainty
+      count: 4
+    - tag: customer_support
+      count: 4
+    - tag: dynamic_ui
+      count: 4
+    - tag: evidence_quality
+      count: 4
+    - tag: installation_friction
+      count: 4
+    - tag: no_api
+      count: 4
+    - tag: b2b_enterprise
+      count: 3
+    - tag: citations
+      count: 3
+    - tag: code_generation
+      count: 3
+    - tag: debugging
+      count: 3
+    - tag: developer_framework
+      count: 3
+    - tag: fact_checking
+      count: 3
+    - tag: gui_automation
+      count: 3
+    - tag: hallucination_risk
+      count: 3
+    - tag: human_review
+      count: 3
+    - tag: ide_workflow
+      count: 3
+    - tag: long_running_task
+      count: 3
+    - tag: mcp
+      count: 3
+    - tag: memory_limited
+      count: 3
+    - tag: multimodal_input
+      count: 3
+    - tag: observability
+      count: 3
+    - tag: planning_required
+      count: 3
+    - tag: project_rules
+      count: 3
+    - tag: provider_variance
+      count: 3
+    - tag: react_loop
+      count: 3
+    - tag: retrieval_quality
+      count: 3
+    - tag: retrieval_required
+      count: 3
+    - tag: task_decomposition
+      count: 3
+    - tag: tool_failure
+      count: 3
+    - tag: tool_limited
+      count: 3
+    - tag: tool_surface
+      count: 3
+    - tag: trust
+      count: 3
+    - tag: usage_limits
+      count: 3
+    - tag: vision
+      count: 3

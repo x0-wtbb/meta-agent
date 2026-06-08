@@ -1,0 +1,139 @@
+pattern_id: P-03
+name: "无 API 浏览器与 GUI 操作代理"
+cluster_id: 3
+size: 10
+
+defining_constraints:
+  - constraint: "目标任务发生在没有稳定 API 的网页、桌面或手机界面里,agent 必须从截图、DOM、browser_state 或 screen_state 中还原可点击、可输入、可提取的对象"
+    evidence_cases: ["005", "006", "023", "026", "031", "032", "033", "034", "076", "100"]
+  - constraint: "真实网页和 GUI 的布局、按钮、异步状态和控件语义会不断变化,固定 selector 或一次性脚本不够可靠,必须采用观察-动作-反馈的循环"
+    evidence_cases: ["005", "006", "023", "026", "031", "033", "034", "076", "100"]
+  - constraint: "浏览器自动化的失败常来自底层基础设施,包括 CDP、headless Linux、Cloudflare、HTTP2、Selenium、云端会话和代理环境,不是模型推理本身就能解决"
+    evidence_cases: ["005", "006", "031", "033", "034", "076"]
+  - constraint: "登录、验证码、付款、账户风控和反自动化会限制可操作范围,产品必须保留用户接管、HITL 或明确的 scope boundary"
+    evidence_cases: ["005", "006", "031", "033", "034", "076", "100"]
+  - constraint: "开发者和自动化团队需要把浏览器执行结果接入后续系统,输出必须包含结构化提取、session/API、截图或可复盘状态,不能只返回自然语言"
+    evidence_cases: ["005", "006", "032", "033", "034", "076", "100"]
+
+typical_design_choices:
+  control_flow:
+    primary: "react_loop"
+    primary_distribution: "react_loop 6/10, workflow 3/10, hybrid 1/10"
+    common_features: ["vision", "browser_control"]
+  trigger: "api_call for developer automation, with some user_chat products"
+  memory:
+    main_pattern: "conversation + browser_state/screen_state"
+    notes: "开发者框架会额外保存 workflow_state、browser_session 或 file_system; GUI/计算机控制模型更依赖每步 screenshot/screen_state。"
+  tools:
+    count_range: "8/10 cases tools.built_in_count=-1; known counts are 3 and 4 because several products expose dynamic browser/API actions rather than a fixed registry"
+    skeleton:
+      - "browser or computer navigation"
+      - "click, type, scroll, and form actions"
+      - "screenshot or vision observation"
+      - "DOM/state observation and structured extraction"
+      - "session, proxy, or cloud browser management"
+      - "human takeover or safety checkpoint"
+
+canonical_examples:
+  - case_id: "005"
+    name: "Browser Use"
+    why_canonical: "把浏览器状态转成结构化动作空间,代表开源 browser agent 框架"
+  - case_id: "006"
+    name: "Skyvern"
+    why_canonical: "弱化 CSS selector,用视觉状态和 workflow blocks 处理企业网页流程"
+  - case_id: "031"
+    name: "OpenAI Operator"
+    why_canonical: "把真实网页任务、托管浏览器和用户接管整合成消费级操作代理"
+  - case_id: "032"
+    name: "Anthropic Computer Use API"
+    why_canonical: "把截图反馈和 computer 工具暴露给开发者,代表通用 GUI 控制 API"
+  - case_id: "033"
+    name: "Stagehand"
+    why_canonical: "将 AI browser actions 嵌入 Playwright,保留工程可控性和结构化 extraction"
+
+variants_within_cluster:
+  - variant_name: "开发者浏览器自动化框架型"
+    cases: ["005", "006", "033", "034", "076"]
+    differentiator: "面向开发者把网页流程封装成 API、workflow 或可维护代码"
+    additional_constraints:
+      - "必须把动作结果、浏览器会话和结构化提取暴露给后续系统"
+  - variant_name: "通用 GUI/计算机控制型"
+    cases: ["023", "026", "031", "032", "100"]
+    differentiator: "把截图理解、点击、输入和自我修正作为模型或产品能力"
+    additional_constraints:
+      - "必须处理视觉 grounding、敏感动作接管和真实网站稳定性落差"
+
+anti_patterns:
+  - issue: "承诺任意网站都能自动完成,但忽略验证码、登录、Cloudflare 和反自动化边界"
+    consequence: "任务会在真实网站上卡住,用户会把范围限制误解成 agent 失败"
+    evidence_cases:
+      - case_id: "033"
+        quote: "Unable to Automate Cloudflare-blocked sites，Cloudflare 页面会出现空白浏览器和内部错误。"
+      - case_id: "034"
+        quote: "用户在浏览器 agent 讨论中把验证码、登录和防爬作为云端浏览器自动化的主要失败点。"
+      - case_id: "100"
+        quote: "HN Agent Q 讨论认为网页 agent 研究突破离真实网站高可靠执行仍有距离。"
+  - issue: "把浏览器基础设施当作稳定黑盒"
+    consequence: "CDP、headless、HTTP2、Selenium 或部署环境出错时,agent 会表现为挂死、空白页或不可解释失败"
+    evidence_cases:
+      - case_id: "005"
+        quote: "CDP connection instability causing indefinite hangs，远程浏览器会话会卡死。"
+      - case_id: "005"
+        quote: "BrowserSession 在 headless Linux 上 watchdog timeout，部署环境差异会导致超时。"
+      - case_id: "076"
+        quote: "WebAgent.get 出现 ERR_HTTP2_PROTOCOL_ERROR，网页访问层会直接失败。"
+      - case_id: "076"
+        quote: "Gradio Demo Connection errored out，演示和部署环境稳定性有问题。"
+  - issue: "让模型黑箱接管敏感 UI 动作,没有 sandbox、takeover 或安全提示"
+    consequence: "付款、账户、远程控制和 prompt injection 风险会阻碍产品进入真实业务流程"
+    evidence_cases:
+      - case_id: "031"
+        quote: "HN 讨论开源替代品时反复提到 Operator 对真实网站流程的可靠性和限制问题。"
+      - case_id: "032"
+        quote: "HN 讨论认为 Computer Use 很强但也暴露 prompt injection 到 C2 的安全路径。"
+  - issue: "只追求 AI 动作,不提供可观察的结构化状态和失败复盘"
+    consequence: "开发者无法判断是页面变化、模型误识别、浏览器栈还是目标网站防护导致失败"
+    evidence_cases:
+      - case_id: "100"
+        quote: "HN 讨论 MultiOn autonomous agent 时关注动作失败、网站变化和人工接管问题。"
+      - case_id: "033"
+        quote: "can't observe input type file，文件上传输入无法正确 observe。"
+
+edge_cases: []
+
+when_to_recommend:
+  user_signals:
+    - "用户说 '这个网站没有 API'、'只能点页面'、'要自动填表/下载/上传/提交'"
+    - "用户提到浏览器、网页后台、桌面 GUI、手机 app、截图、DOM、Playwright、CDP 或 Selenium"
+    - "用户说页面会变化、selector 不稳定、需要视觉理解或边看边操作"
+    - "用户需要 cloud browser、proxy、session、cookie、登录态或 human takeover"
+    - "用户想把网页流程封装成 API、自动化工作流或结构化数据提取"
+  task_signals:
+    - "目标系统是第三方 UI,没有稳定后端 API 或 API 不覆盖所需动作"
+    - "任务包含点击、输入、滚动、观察截图、提取页面内容、处理弹窗或文件控件"
+    - "需要在真实网页反馈中循环纠错,而不是一次性生成脚本"
+    - "输出需要结构化 extraction、截图、action log、session state 或失败复盘"
+    - "存在验证码、登录、付款、反自动化或敏感步骤时需要用户接管"
+
+  quality_metadata:
+    version: "v1_draft"
+    source: "codex_inferred_from_db_2026_05"
+    known_issues:
+      - "Some signals derived from defining_constraints rather than raw user_complaints quotes"
+      - "Multiple judgment points may be packed in single signal lines (separated by /)"
+      - "Missing per-signal evidence_cases backtrace to specific case_id + complaint quote"
+    iteration_plan: "Update signals based on real user matching failures after meta-agent v1 deployment, not now"
+    next_review_trigger: "After 10-20 real user runs through meta-agent reveal matching mismatches"
+
+when_NOT_to_recommend:
+  - "目标系统有稳定官方 API 或现成 CRM/ATS/PMS 集成,优先考虑 P-12 或 P-04"
+  - "用户要生成新网站/app 而不是操作已有网页,优先考虑 P-02"
+  - "用户要改本地代码仓库,优先考虑 P-01"
+  - "用户只是要网页资料检索和引用综合,不需要执行页面动作,优先考虑 P-05"
+  - "用户要求绕过验证码、防爬、Cloudflare 或账户风控,不要推荐本模式作为可靠方案"
+  - quality_metadata:
+      version: "v1_draft"
+      known_issues:
+        - "Each redirect is a single-line string, lacks structured redirect_reason and evidence_cases subfields"
+        - "Redirect targets verified to exist in P-01 to P-13 but redirect logic not validated by real cases"
+      iteration_plan: "Restructure to {condition, redirect_to, redirect_reason, evidence_cases} schema when refactoring based on real user feedback"

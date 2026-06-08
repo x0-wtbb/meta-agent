@@ -1,0 +1,159 @@
+pattern_id: P-04
+name: "客服流水线与人工升级"
+cluster_id: 4
+size: 8
+
+defining_constraints:
+  - constraint: "客服 agent 的回答直接面对客户,错误、幻觉或语气不当会损害品牌与支持成本,因此必须锚定知识库、流程、品牌语气和升级规则"
+    evidence_cases: ["008", "035", "036", "037", "038", "077", "078"]
+  - constraint: "真实客服请求经常需要查客户上下文、创建/更新工单、触发后台流程或转人工,只做 FAQ 问答无法完成闭环"
+    evidence_cases: ["008", "009", "035", "036", "037", "038", "077", "078"]
+  - constraint: "企业客服已经有 helpdesk、CRM、ticket history、customer context 和联络中心流程,agent 必须嵌进现有系统而不是独立聊天"
+    evidence_cases: ["008", "009", "035", "036", "037", "038", "077", "078"]
+  - constraint: "上线质量受知识库清洗、意图分类、流程设计、客户数据治理和坐席培训制约,不是模型上线后自动获得可靠客服能力"
+    evidence_cases: ["008", "035", "036", "038", "077", "078"]
+  - constraint: "客服场景是 event-driven 的业务流水线,容忍不了长时间开放探索,控制流必须偏 workflow、guardrails、analytics 和 handoff"
+    evidence_cases: ["008", "009", "035", "036", "037", "038", "077", "078"]
+
+typical_design_choices:
+  control_flow:
+    primary: "workflow"
+    primary_distribution: "workflow 8/8"
+    common_features: ["handoff", "analytics", "retrieval"]
+  trigger: "event_driven"
+  memory:
+    main_pattern: "conversation + customer_context/ticket_history + knowledge_base/vector_db"
+    notes: "所有案例都把对话与客户、工单或知识库上下文绑定; Kustomer 更强调 customer timeline, Zendesk/Forethought 更强调 ticket history, Intercom/Decagon/Sierra/Ada 更强调知识源与流程。"
+  tools:
+    count_range: "8/8 cases tools.built_in_count=-1; closed SaaS products expose integrations rather than public tool registries,主导工具类别如下"
+    skeleton:
+      - "knowledge base retrieval"
+      - "CRM or customer profile lookup"
+      - "ticket creation, update, routing, or triage"
+      - "workflow actions and enterprise integrations"
+      - "human handoff and escalation"
+      - "analytics, QA, and outcome reporting"
+
+canonical_examples:
+  - case_id: "008"
+    name: "Intercom Fin"
+    why_canonical: "把知识源、流程、升级规则和 outcome 计费放进客服系统内部"
+  - case_id: "035"
+    name: "Sierra"
+    why_canonical: "用 Agent OS 承载品牌语气、知识、动作、测试和部署"
+  - case_id: "036"
+    name: "Ada AI Agent"
+    why_canonical: "代表多渠道自动化解决流程和低代码客服运营配置"
+  - case_id: "037"
+    name: "Zendesk AI Agents"
+    why_canonical: "嵌入工单、宏、路由、知识库和报表体系,体现 helpdesk 原生形态"
+  - case_id: "078"
+    name: "Kustomer AI Agents"
+    why_canonical: "绑定 customer timeline,代表 CRM 上下文驱动客服 agent"
+
+variants_within_cluster:
+  - variant_name: "知识库自助解决型"
+    cases: ["008", "036", "038"]
+    differentiator: "围绕重复问题、知识检索、自助解决和转人工闭环"
+    additional_constraints:
+      - "知识覆盖率和意图分类决定自动化边界"
+  - variant_name: "企业集成 Agent OS 型"
+    cases: ["009", "035"]
+    differentiator: "强调定制集成、品牌控制、系统动作和平台迁移成本"
+    additional_constraints:
+      - "采购方会把生态锁定、集成深度和可替换性一起评估"
+  - variant_name: "Helpdesk/CRM 原生型"
+    cases: ["037", "078"]
+    differentiator: "依赖既有工单历史、客户 timeline 和平台工作流"
+    additional_constraints:
+      - "脱离 helpdesk 或 CRM 数据后 agent 的上下文优势会显著下降"
+  - variant_name: "联络中心坐席辅助型"
+    cases: ["077"]
+    differentiator: "把自动客服、实时坐席建议、对话总结和 QA 质检放在同一流程"
+    additional_constraints:
+      - "实时建议必须让坐席判断是否采用,不能把 agent assist 变成静默自动执行"
+
+anti_patterns:
+  - issue: "在知识库、流程和客户数据没有治理好的情况下直接上线自动客服"
+    consequence: "agent 会答错、幻觉、漏转人工或在边缘 case 上失控"
+    evidence_cases:
+      - case_id: "008"
+        quote: "用户担心 AI agent 会答错或幻觉，必须整理好知识库和升级规则。"
+      - case_id: "035"
+        quote: "同一讨论里用户担心客服 agent 需要大量知识清洗和流程配置才能真正可靠。"
+      - case_id: "036"
+        quote: "G2 用户反馈复杂问题仍会转人工，自动化覆盖率取决于知识库和流程设计。"
+      - case_id: "038"
+        quote: "G2 用户反馈 Forethought 需要整理知识和意图分类，前期训练与调优工作量不低。"
+      - case_id: "078"
+        quote: "G2 用户反馈自动化依赖干净的客户数据和流程设计，否则效果不稳定。"
+  - issue: "把客服 agent 做成只会回答的 bot,没有工单、后台动作和人工升级"
+    consequence: "客户在订阅、退款、账户等真实问题上被卡住,自动化反而增加挫败感"
+    evidence_cases:
+      - case_id: "009"
+        quote: "Reddit 用户说 Decagon bot 无法创建工单或连接真人客服，订阅问题被卡住。"
+      - case_id: "036"
+        quote: "G2 用户反馈复杂问题仍会转人工，自动化覆盖率取决于知识库和流程设计。"
+      - case_id: "038"
+        quote: "G2 用户反馈复杂或边缘 case 仍要人工介入，不能完全替代支持团队。"
+  - issue: "低估客服平台配置、训练和组织上线成本"
+    consequence: "支持运营团队会被流程维护、坐席培训和复杂设置拖慢上线"
+    evidence_cases:
+      - case_id: "036"
+        quote: "G2 用户反馈 Ada 配置和维护 bot 流程需要时间，不是开箱即用。"
+      - case_id: "037"
+        quote: "G2 Zendesk 用户反馈 AI/自动化能力强依赖设置，配置复杂会影响上线速度。"
+      - case_id: "077"
+        quote: "G2 用户反馈 Cresta 部署需要联络中心流程、知识库和坐席培训配合。"
+      - case_id: "078"
+        quote: "G2 用户反馈 Kustomer 功能多但配置复杂，团队需要时间适应。"
+  - issue: "忽略 SaaS 成本、模块附加费和生态锁定"
+    consequence: "即使自动化有效,小团队或采购方也可能因为费用和迁移风险推迟采用"
+    evidence_cases:
+      - case_id: "008"
+        quote: "用户反馈 Intercom/Fin 成本高，按 seat 和 resolution 计费让小团队有压力。"
+      - case_id: "009"
+        quote: "CX 讨论提醒 Decagon 生态锁定风险真实存在，迁移出客服平台会很痛。"
+      - case_id: "035"
+        quote: "CustomerSuccess 讨论把 Sierra/Decagon 的生态锁定和迁移成本列为采购顾虑。"
+      - case_id: "037"
+        quote: "G2 用户反馈 Zendesk 成本随 seat、模块和附加能力增长，对小团队压力大。"
+
+edge_cases: []
+
+when_to_recommend:
+  user_signals:
+    - "用户说 '减少客服工单'、'自动回答客户问题'、'提高 self-serve solve/deflection'"
+    - "用户提到 help center、知识库、Zendesk、Intercom、Kustomer、CRM、ticket history 或 contact center"
+    - "用户担心 agent 答错、幻觉、复杂问题要转人工或客户被卡住"
+    - "用户需要创建/更新工单、路由、升级、总结对话、QA 质检或坐席辅助"
+    - "用户关注 seat/resolution 计费、上线配置、知识清洗或客服平台锁定"
+  task_signals:
+    - "触发来自客户消息、工单、聊天、语音或事件,而不是用户主动问一次"
+    - "回答必须基于知识库、客户上下文、工单历史、CRM timeline 和升级规则"
+    - "任务有明确 handoff,复杂或边缘 case 需要人工客服接管"
+    - "输出可能是回复、工单动作、路由、conversation summary、analytics 或 QA 结果"
+    - "团队已有支持流程和客服平台,agent 需要嵌入其中"
+
+  quality_metadata:
+    version: "v1_draft"
+    source: "codex_inferred_from_db_2026_05"
+    known_issues:
+      - "Some signals derived from defining_constraints rather than raw user_complaints quotes"
+      - "Multiple judgment points may be packed in single signal lines (separated by /)"
+      - "Missing per-signal evidence_cases backtrace to specific case_id + complaint quote"
+    iteration_plan: "Update signals based on real user matching failures after meta-agent v1 deployment, not now"
+    next_review_trigger: "After 10-20 real user runs through meta-agent reveal matching mismatches"
+
+when_NOT_to_recommend:
+  - "用户要主动做销售外联、招聘排期或地产线索跟进,优先考虑 P-12"
+  - "用户要做内部知识库/RAG 应用平台,不是面向客户支持流程,优先考虑 P-06"
+  - "用户要法律、医疗、财务等专业判断辅助,优先考虑 P-11"
+  - "用户只是想要普通陪伴聊天或角色对话,优先考虑 P-13"
+  - "用户没有可靠知识库、客户数据或人工升级团队,不要推荐全自动客服形态"
+  - quality_metadata:
+      version: "v1_draft"
+      known_issues:
+        - "Each redirect is a single-line string, lacks structured redirect_reason and evidence_cases subfields"
+        - "Redirect targets verified to exist in P-01 to P-13 but redirect logic not validated by real cases"
+      iteration_plan: "Restructure to {condition, redirect_to, redirect_reason, evidence_cases} schema when refactoring based on real user feedback"

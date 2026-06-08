@@ -1,0 +1,140 @@
+pattern_id: P-10
+name: "早期自治循环与通用任务沙箱"
+cluster_id: 10
+size: 5
+
+defining_constraints:
+  - constraint: "这类 agent 的核心承诺是用户给一个开放目标后,系统自己拆任务、排队、执行、记忆和总结,所以必须围绕 autonomous loop 而不是单轮问答设计"
+    evidence_cases: ["007", "020", "025", "096", "097"]
+  - constraint: "早期自治循环容易空转、成本失控或长任务不稳定,必须设置 loop limit、goal constraints、spend/time caps 或人工复核"
+    evidence_cases: ["007", "020", "096"]
+  - constraint: "目标文本本身提供的上下文太少,agent 只能靠浏览器、文件系统、命令执行、向量记忆或 task queue 慢慢构造状态,记忆和上下文管理因此成为瓶颈"
+    evidence_cases: ["020", "025", "096", "097"]
+  - constraint: "工具面从搜索、代码、浏览器、文件、shell 到部署都可能参与开放任务,但工具加载、安装、沙箱和副作用边界会直接决定能否执行"
+    evidence_cases: ["007", "020", "096", "097"]
+  - constraint: "这些系统多处在原型或早期平台阶段,产品成熟度、模型能力和维护持续性不足以支撑无人值守生产助理定位"
+    evidence_cases: ["020", "025", "096", "097"]
+
+typical_design_choices:
+  control_flow:
+    primary: "react_loop"
+    primary_distribution: "react_loop 4/5, plan_then_execute 1/5"
+    common_features: ["autonomous_loop"]
+  trigger: "user_chat, sometimes scheduled"
+  memory:
+    main_pattern: "conversation + vector/file memory for task continuity"
+    notes: "AgentGPT 只有 conversation, BabyAGI/AutoGPT/SuperAGI 依赖 vector memory, Manus 更偏 conversation + file_system; 共同点是都试图用轻量记忆支撑开放目标的多步循环。"
+  tools:
+    count_range: "3/5 cases tools.built_in_count=-1; known counts are 7 and 29,主导工具类别如下"
+    skeleton:
+      - "task creation and prioritization"
+      - "autonomous execution loop"
+      - "browser/search or information retrieval"
+      - "file, shell, code, or deployment actions"
+      - "vector/task memory"
+      - "loop limits, goal constraints, or human review"
+
+canonical_examples:
+  - case_id: "096"
+    name: "AutoGPT Classic"
+    why_canonical: "把目标驱动自治循环推到大众视野,成为后续 agent 原型的共同参照"
+  - case_id: "025"
+    name: "BabyAGI"
+    why_canonical: "用极小 task queue/objective loop 展示任务创建、排序、执行和记忆范式"
+  - case_id: "020"
+    name: "AgentGPT"
+    why_canonical: "把 AutoGPT 式目标循环做成浏览器产品,让非开发者也能试用"
+  - case_id: "007"
+    name: "Manus"
+    why_canonical: "把浏览器、shell、文件、搜索和部署工具放进通用任务沙箱"
+
+variants_within_cluster:
+  - variant_name: "目标循环原型型"
+    cases: ["020", "025", "096"]
+    differentiator: "围绕目标、任务队列、循环限制、记忆和工具调用展示自治范式"
+    additional_constraints:
+      - "模型能力和外部状态反馈不足时,循环很容易空转或产生不可控成本"
+
+anti_patterns:
+  - issue: "把开放目标循环当成可以无限自动推进的无人值守助理"
+    consequence: "agent 会空转、反复拆任务、烧 token 或交付需要大量人工检查的结果"
+    evidence_cases:
+      - case_id: "020"
+        quote: "This agent has maxed out on loops，早期自治循环容易空转。"
+      - case_id: "096"
+        quote: "HN Auto-GPT production pitfalls 讨论指出早期自治 agent 容易空转、成本高且不可控。"
+      - case_id: "007"
+        quote: "用户体验讨论集中在等待名单、长任务不稳定和交付结果需要人工检查。"
+  - issue: "没有强制目标约束、花费上限和时间上限"
+    consequence: "开放式委派会变成成本和权限不可控的探索过程"
+    evidence_cases:
+      - case_id: "096"
+        quote: "GitHub issue 要求 enforceable goal constraints，包括 delegation scope、spend limits 和 time caps。"
+  - issue: "把工具加载、安装和运行环境当成次要问题"
+    consequence: "早期用户会在工具加载、安装报错或部署依赖上被阻断,无法评估 agent 本身"
+    evidence_cases:
+      - case_id: "020"
+        quote: "Error loading tools，工具加载和环境配置会直接阻塞任务执行。"
+      - case_id: "097"
+        quote: "Error new installation，新安装流程会报错。"
+  - issue: "把向量记忆当作自治循环的稳定长期状态"
+    consequence: "记忆查询失败或上下文不足会让任务连续性断裂,循环只能重新猜测状态"
+    evidence_cases:
+      - case_id: "097"
+        quote: "ThinkingTool vector similarity query blob size mismatch，记忆/向量查询会失败。"
+      - case_id: "025"
+        quote: "用户 issue 仍多为概念、集成和运行问题，说明旧版自治循环没有形成稳定产品体验。"
+  - issue: "用研究原型的热度包装生产级可靠性"
+    consequence: "用户会很快撞上模型能力、产品成熟度和维护持续性的边界"
+    evidence_cases:
+      - case_id: "025"
+        quote: "HN 讨论质疑 BabyAGI/AutoGPT 类循环离可靠执行真实任务还有距离。"
+      - case_id: "096"
+        quote: "HN Auto-GPT production pitfalls 讨论指出早期自治 agent 容易空转、成本高且不可控。"
+      - case_id: "007"
+        quote: "中文测评提到热度过后出现不受待见，主要问题是可用性、稳定性和结果复核。"
+
+edge_cases:
+  - case_id: "007"
+    name: "Manus"
+    note: "原始 category 更接近浏览器/操作系统操作,但它在本簇里的关键约束是开放目标、通用工具沙箱、长任务稳定性和交付物复核,不是单一网页自动化。"
+  - case_id: "097"
+    name: "SuperAGI"
+    note: "它看起来像开发框架,但核心设计仍继承早期 AutoGPT 式 GUI、task queue、tool marketplace 和 scheduler,所以更像早期自治循环平台化尝试。"
+
+when_to_recommend:
+  user_signals:
+    - "用户说 '给它一个目标让它自己跑'、'像 AutoGPT/BabyAGI 一样自动拆任务'"
+    - "用户想要通用任务沙箱,同时研究、浏览网页、写文件、执行命令和总结"
+    - "用户明确接受原型/探索性质,想测试 autonomous loop、task queue 或 tool marketplace"
+    - "用户提到 loop limit、goal constraints、spend limits、time caps 或人工检查点"
+    - "用户关注长任务等待、空转、工具加载、记忆连续性和结果复核"
+  task_signals:
+    - "任务是开放目标,没有固定业务系统或垂直 workflow"
+    - "需要任务创建、优先级排序、执行、记忆和循环总结"
+    - "执行环境应是 sandbox,避免直接暴露本机或生产系统"
+    - "适合研究、演示、原型验证或探索 agent loop 可行性"
+    - "必须能设置停止条件、预算、时间上限和人工复核"
+
+  quality_metadata:
+    version: "v1_draft"
+    source: "codex_inferred_from_db_2026_05"
+    known_issues:
+      - "Some signals derived from defining_constraints rather than raw user_complaints quotes"
+      - "Multiple judgment points may be packed in single signal lines (separated by /)"
+      - "Missing per-signal evidence_cases backtrace to specific case_id + complaint quote"
+    iteration_plan: "Update signals based on real user matching failures after meta-agent v1 deployment, not now"
+    next_review_trigger: "After 10-20 real user runs through meta-agent reveal matching mismatches"
+
+when_NOT_to_recommend:
+  - "用户需要可靠生产级客服、销售、数据、法律或代码工作流,优先选择对应垂直模式"
+  - "用户要本地仓库代码修改和 diff 审查,优先考虑 P-01"
+  - "用户要操作已有网页/GUI 流程,优先考虑 P-03"
+  - "用户要构建可维护开发框架或多 agent SDK,优先考虑 P-09"
+  - "用户无法接受空转、成本不可控或人工复核,不要推荐本模式"
+  - quality_metadata:
+      version: "v1_draft"
+      known_issues:
+        - "Each redirect is a single-line string, lacks structured redirect_reason and evidence_cases subfields"
+        - "Redirect targets verified to exist in P-01 to P-13 but redirect logic not validated by real cases"
+      iteration_plan: "Restructure to {condition, redirect_to, redirect_reason, evidence_cases} schema when refactoring based on real user feedback"

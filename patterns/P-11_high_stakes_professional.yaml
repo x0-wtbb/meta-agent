@@ -1,0 +1,155 @@
+pattern_id: P-11
+name: "高风险专业判断辅助"
+cluster_id: 11
+size: 8
+
+defining_constraints:
+  - constraint: "输出会影响法律、医疗、招聘或财务判断,错误后果不是普通 UX 损失,而是责任、合规、安全、公平或审计风险"
+    evidence_cases: ["021", "050", "066", "067", "070", "072", "073"]
+  - constraint: "AI 不能替代持证或负责的专业人员作最终决定,产品必须把律师、医生、招聘方、会计或财务负责人保留在审查链路中"
+    evidence_cases: ["021", "050", "065", "066", "067", "070", "072"]
+  - constraint: "正确性高度依赖领域材料和机构内部上下文,包括法律文档与判例、病人/临床信息、候选人与职位、ERP/关账历史、会计数据和财务模型"
+    evidence_cases: ["021", "050", "065", "066", "067", "070", "072", "073"]
+  - constraint: "用户工作发生在既有专业系统里,独立聊天框不足以承载任务,agent 需要贴近文档审查、Word 合同、医疗交接、面试流程、ERP 关账或财务建模流程"
+    evidence_cases: ["021", "050", "065", "066", "070", "072", "073"]
+  - constraint: "用户需要可追溯的依据、审查点或可解释理由,否则即使模型答案看似合理,专业人员也无法承担签字、治疗、录用或报表责任"
+    evidence_cases: ["021", "050", "067", "070", "072"]
+
+typical_design_choices:
+  control_flow:
+    primary: "workflow"
+    primary_distribution: "workflow 7/8, plan_then_execute 1/8"
+    common_features: []
+    common_features_notes: "簇内 features 字段差异大,无共同 feature >=50%; 最高频的是 human_review 3/8, retrieval/document_analysis/domain_guardrails/hitl 各为 2/8。"
+  trigger: "user_chat plus event-driven or scheduled professional workflow triggers"
+  memory:
+    main_pattern: "conversation + domain_context + authoritative records"
+    notes: "各案例的记忆载体差异很大:法律文档/检索库、合同上下文、病人或临床上下文、候选人档案、ERP/关账历史、会计数据和财务模型。共性不是同一种 memory 技术,而是必须绑定权威领域记录。"
+  tools:
+    count_range: "8/8 cases tools.built_in_count=-1; closed professional SaaS products expose domain workflows rather than public fixed tool registries,主导工具类别如下"
+    skeleton:
+      - "domain document ingestion and analysis"
+      - "authoritative retrieval or record lookup"
+      - "structured workflow steps with review checkpoints"
+      - "draft generation for professional review"
+      - "audit, citation, rationale, or evidence tracing"
+      - "handoff to responsible human or source system"
+
+canonical_examples:
+  - case_id: "050"
+    name: "CoCounsel"
+    why_canonical: "法律检索、文档分析和引用审查都要求律师承担最终责任"
+  - case_id: "066"
+    name: "Hippocratic AI"
+    why_canonical: "非诊断医疗语音流程把安全、隐私、同意和人工交接放在中心"
+  - case_id: "067"
+    name: "Glass Health"
+    why_canonical: "临床推理草稿能提效,但必须由医生审查后才能进入诊疗判断"
+  - case_id: "072"
+    name: "Numeric AI"
+    why_canonical: "财务关账和审计工作依赖 ERP 数据质量、流程映射和会计复核"
+  - case_id: "070"
+    name: "Mercor"
+    why_canonical: "AI 面试和匹配影响候选人机会,暴露黑箱评分、公平性和申诉约束"
+
+variants_within_cluster:
+  - variant_name: "法律文档与研究型"
+    cases: ["021", "050", "065"]
+    differentiator: "围绕法律检索、合同审查、条款起草和律师审阅"
+    additional_constraints:
+      - "法律文本必须可引用、可追溯,并且不能让用户误以为 AI 可以替代律师责任"
+  - variant_name: "医疗与临床辅助型"
+    cases: ["066", "067"]
+    differentiator: "围绕病人沟通、临床摘要或诊疗思路草稿"
+    additional_constraints:
+      - "医疗场景需要明确非诊断边界、隐私同意和危险情况人工交接"
+  - variant_name: "人才与财务判断型"
+    cases: ["070", "072", "073"]
+    differentiator: "围绕候选人评估、财务关账、会计数据和财务模型"
+    additional_constraints:
+      - "结果会影响录用机会或公司经营判断,必须处理数据质量、黑箱评分和审计责任"
+
+anti_patterns:
+  - issue: "把 AI 输出包装成可直接采纳的专业结论"
+    consequence: "律师、医生或会计仍需承担责任,一旦缺少复核会放大幻觉、误诊或错报风险"
+    evidence_cases:
+      - case_id: "021"
+        quote: "HN 法律科技讨论集中担心法律 AI 的幻觉、责任归属和律师复核成本。"
+      - case_id: "050"
+        quote: "HN CoCounsel 讨论质疑法律 AI 的引用可靠性和律师责任边界。"
+      - case_id: "065"
+        quote: "G2 用户反馈法律 AI 生成条款仍需律师逐条复核，不能直接接受。"
+      - case_id: "067"
+        quote: "Product Hunt 用户评论提醒临床输出必须由医生审查，不能直接作为诊断。"
+      - case_id: "072"
+        quote: "G2 用户反馈财务自动化结果仍需会计复核，不能盲信 AI 解释。"
+  - issue: "只生成流畅答案,但不给引用、依据、审查路径或可解释理由"
+    consequence: "专业人员无法判断是否能签字、提交、治疗、录用或过审"
+    evidence_cases:
+      - case_id: "050"
+        quote: "HN 基准讨论指出法律 agent 的评估不能只看答案，需要测试引用、推理和可复核性。"
+      - case_id: "067"
+        quote: "HN 医疗 AI 讨论认为 clinical reasoning agent 的主要风险是幻觉和责任边界。"
+      - case_id: "070"
+        quote: "Reddit 候选人讨论 AI interview 时担心黑箱评分、偏见和无法申诉。"
+      - case_id: "072"
+        quote: "G2 用户反馈财务自动化结果仍需会计复核，不能盲信 AI 解释。"
+  - issue: "忽略领域数据质量和系统映射,把脏数据或不完整上下文当成可靠输入"
+    consequence: "财务分析、候选人评估或临床建议会在源头偏掉,后续自动化越强错误越难发现"
+    evidence_cases:
+      - case_id: "067"
+        quote: "HN 医疗 AI 讨论认为 clinical reasoning agent 的主要风险是幻觉和责任边界。"
+      - case_id: "070"
+        quote: "HN 招聘 AI 讨论质疑自动面试是否能真实评估候选人能力。"
+      - case_id: "072"
+        quote: "G2 用户反馈 Numeric 上线需要清理会计流程和 ERP 数据映射。"
+      - case_id: "073"
+        quote: "Product Hunt 用户评论反映财务建模工具仍依赖准确的会计数据输入。"
+  - issue: "在医疗或招聘场景中没有清楚处理人工交接、隐私同意、偏见和申诉"
+    consequence: "用户会质疑安全性、公平性和责任边界,即使模型能力强也难以落地"
+    evidence_cases:
+      - case_id: "066"
+        quote: "HN 医疗 AI 讨论担心医疗语音 agent 的安全、责任和升级人工边界。"
+      - case_id: "066"
+        quote: "Reddit 医疗社区讨论对非人工医疗电话的信任、隐私和同意问题有明显担忧。"
+      - case_id: "070"
+        quote: "Reddit 候选人讨论 AI interview 时担心黑箱评分、偏见和无法申诉。"
+
+edge_cases: []
+
+when_to_recommend:
+  user_signals:
+    - "用户提到法律、合同、case law、医疗、临床、患者、AI interview、财务关账、审计或会计判断"
+    - "用户说 '必须律师/医生/会计/招聘负责人复核'、'不能直接作为最终判断'"
+    - "用户担心幻觉、引用可靠性、责任归属、偏见、申诉、隐私同意或审计轨迹"
+    - "用户需要嵌入 Word、EHR、ATS、ERP、legal database、close workflow 或 financial model"
+    - "用户要生成专业草稿、研究摘要、条款、诊疗思路、候选人评分或财务解释"
+  task_signals:
+    - "输出会影响法律责任、诊疗、录用机会、财务报表、审计或经营判断"
+    - "输入依赖权威领域材料: 法律文档、病历、候选人资料、ERP 数据、会计数据或财务模型"
+    - "必须保留 citation/evidence/audit trail、human review 和 handoff"
+    - "工作发生在既有专业系统中,不是开放聊天"
+    - "错误代价高,需要明确 scope limit 和专业责任边界"
+
+  quality_metadata:
+    version: "v1_draft"
+    source: "codex_inferred_from_db_2026_05"
+    known_issues:
+      - "Some signals derived from defining_constraints rather than raw user_complaints quotes"
+      - "Multiple judgment points may be packed in single signal lines (separated by /)"
+      - "Missing per-signal evidence_cases backtrace to specific case_id + complaint quote"
+    iteration_plan: "Update signals based on real user matching failures after meta-agent v1 deployment, not now"
+    next_review_trigger: "After 10-20 real user runs through meta-agent reveal matching mismatches"
+
+when_NOT_to_recommend:
+  - "用户只是要普通客服 FAQ、工单升级或联络中心流程,优先考虑 P-04"
+  - "用户要销售外联、招聘排期或地产线索运营,但不涉及最终高风险判断,优先考虑 P-12"
+  - "用户要一般数据分析/text-to-SQL,不涉及会计复核或审计责任,优先考虑 P-08"
+  - "用户要公开资料研究和引用综合,没有专业责任边界,优先考虑 P-05"
+  - "用户希望 AI 独立替代律师、医生、会计或录用决策者,不要推荐本模式作为全自动方案"
+  - quality_metadata:
+      version: "v1_draft"
+      known_issues:
+        - "Each redirect is a single-line string, lacks structured redirect_reason and evidence_cases subfields"
+        - "Redirect targets verified to exist in P-01 to P-13 but redirect logic not validated by real cases"
+      iteration_plan: "Restructure to {condition, redirect_to, redirect_reason, evidence_cases} schema when refactoring based on real user feedback"

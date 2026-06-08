@@ -1,0 +1,889 @@
+---
+cases:
+- case_id: '076'
+  case_name: LaVague
+  constraints:
+  - text: LaVague 要把网页流程脚本化，必须把网页状态建模成 world model，再交给 action engine 执行动作，而不是纯 selector
+      脚本。
+    tags:
+    - browser_automation
+    - world_model
+    - action_engine
+    - selector_fragility
+    evidence_hint: 从 unique_design_choice=世界模型和动作引擎、tools.examples=WorldModel/ActionEngine
+      推断
+  - text: 浏览器访问层本身可能因 HTTP2、Selenium 或部署环境失败，agent 可靠性受底层浏览器栈牵制。
+    tags:
+    - browser_infra
+    - selenium
+    - reliability
+    - deployment_variance
+    evidence_hint: 从 user_complaints=ERR_HTTP2_PROTOCOL_ERROR + Gradio Demo Connection
+      errored out 推断
+  - text: 验证码和反自动化场景无法保证稳定执行，网页 agent 必须限制目标网站范围。
+    tags:
+    - anti_automation
+    - captcha
+    - scope_limit
+    - browser_reliability
+    evidence_hint: 从 what_it_doesnt_do=不保证所有网站、验证码和反自动化场景稳定执行 推断
+  - text: 开发者和自动化工程师需要结构化输出，因此 extract 必须与点击、填写等动作处在同一循环。
+    tags:
+    - structured_output
+    - extraction
+    - workflow_integration
+    evidence_hint: 从 who_uses_it=开发者/自动化工程师、output_modality=structured_output、tools.examples=extract
+      推断
+- case_id: '077'
+  case_name: Cresta AI Agent
+  constraints:
+  - text: 联络中心场景需要自动客服、坐席辅助、知识建议、总结和 QA 质检同场协作，不能只做一个聊天 bot。
+    tags:
+    - contact_center
+    - agent_assist
+    - qa
+    - customer_support
+    evidence_hint: 从 unique_design_choice=自动客服/人工坐席辅助/QA 质检同一产品面、tools.examples=Agent_Assist/QA
+      推断
+  - text: 实时建议不总准确，人工坐席仍要判断是否采用，所以 agent assist 必须是辅助而非自动执行。
+    tags:
+    - human_review
+    - real_time_assist
+    - reliability
+    - contact_center
+    evidence_hint: 从 user_complaints=实时建议并不总是准确，坐席仍要判断 推断
+  - text: 部署需要联络中心流程、知识库和坐席培训配合，产品上线受组织变更约束。
+    tags:
+    - onboarding
+    - knowledge_quality
+    - training_required
+    - enterprise_deployment
+    evidence_hint: 从 user_complaints=部署需要流程、知识库和坐席培训配合 推断
+  - text: 语音客服要求低延迟和可升级人工，handoff 与 conversation_summary 必须进入工作流。
+    tags:
+    - voice_agent
+    - handoff
+    - summary_generation
+    - latency_expectation
+    evidence_hint: 从 input_modality=voice/conversation、output_modality=summary/handoff、control_flow.features=voice/handoff
+      推断
+- case_id: '078'
+  case_name: Kustomer AI Agents
+  constraints:
+  - text: Kustomer 的约束是 CRM 内客服，agent 必须利用 customer timeline 和 ticket_history，而不是只看单条消息。
+    tags:
+    - crm_context
+    - customer_timeline
+    - ticket_history
+    - customer_support
+    evidence_hint: 从 unique_design_choice=绑定 customer timeline、memory=customer_profile
+      + conversation + ticket_history 推断
+  - text: 自动化依赖干净客户数据和流程设计，缺少 CRM 数据治理的团队不能直接全自动上线。
+    tags:
+    - data_governance
+    - crm_data_quality
+    - workflow_design
+    - reliability
+    evidence_hint: 从 user_complaints=自动化依赖干净客户数据和流程设计、what_it_doesnt_do=不适合缺少 CRM
+      数据治理团队 推断
+  - text: 功能多但配置复杂，客服团队需要时间适应，因此 AI agents 必须融入已有 CRM workflow。
+    tags:
+    - ux_friction
+    - onboarding
+    - existing_workflow
+    - workflow_builder
+    evidence_hint: 从 user_complaints=功能多但配置复杂，团队需要时间适应 推断
+  - text: 电商支持经常需要 ticket_update 和 workflow_action，输出不能只有文本回答。
+    tags:
+    - action_integration
+    - ticket_update
+    - ecommerce_support
+    evidence_hint: 从 output_modality=ticket_update/action、tools.examples=ticket_update/workflow_action
+      推断
+- case_id: '079'
+  case_name: Humane AI Pin
+  constraints:
+  - text: Humane AI Pin 试图替代手机屏幕，必须让语音、相机和投影 UI 足以完成日常助理任务；这比 app 内 agent 难得多。
+    tags:
+    - hardware_agent
+    - wearable
+    - voice_interface
+    - interaction_limit
+    evidence_hint: 从 unique_design_choice=屏幕替代型可穿戴硬件、killer_use_case=不用手机完成快速问答和日常任务
+      推断
+  - text: 核心体验远未达到可替代手机时，专用硬件会承受比软件 agent 更高的失败成本。
+    tags:
+    - consumer_product
+    - capability_gap
+    - hardware_risk
+    - product_maturity
+    evidence_hint: 从 user_complaints=核心体验远未达到可替代手机、what_it_doesnt_do=没有可持续独立消费者 agent
+      生态 推断
+  - text: 可穿戴设备和云端 AI 服务暴露安全与可控性问题，用户不能像关闭网页标签那样轻易隔离风险。
+    tags:
+    - device_security
+    - cloud_ai
+    - safety
+    - consumer_trust
+    evidence_hint: 从 user_complaints=设备和服务安全/可控性问题、control_flow.features=cloud_ai/device_ui
+      推断
+  - text: 产品服务后来终止，说明硬件 agent 还受供应链、服务持续性和生态规模约束。
+    tags:
+    - business_continuity
+    - service_shutdown
+    - hardware_ecosystem
+    evidence_hint: 从 tools.count_source=产品服务后来终止、evidence_level=legacy 推断
+- case_id: '080'
+  case_name: Character.AI
+  constraints:
+  - text: Character.AI 的核心是用户创建 persona 并长期角色扮演，产品必须把 character_profile 和 memory 作为主要上下文。
+    tags:
+    - persona
+    - roleplay
+    - character_memory
+    - creator_tools
+    evidence_hint: 从 unique_design_choice=prompt/persona 创建产品化、memory=conversation
+      + character_profile 推断
+  - text: 未成年人安全风险会直接改变产品准入和 moderation 策略，角色聊天不能只按娱乐产品设计。
+    tags:
+    - minor_safety
+    - moderation
+    - consumer_safety
+    - roleplay
+    evidence_hint: 从 user_complaints=禁止 18 岁以下使用聊天机器人，凸显未成年人安全风险 推断
+  - text: 角色聊天不面向任务完成或企业 workflow，因此工具调用广度不是核心能力。
+    tags:
+    - scope_limit
+    - not_workflow_agent
+    - companionship
+    - creative_agent
+    evidence_hint: 从 what_it_doesnt_do=不面向任务完成型工具调用或企业工作流 推断
+  - text: 产品路线和长期维护不确定会影响用户对长期角色关系的信任。
+    tags:
+    - business_continuity
+    - user_trust
+    - relationship_continuity
+    evidence_hint: 从 user_complaints=CEO 回归 Google 后用户担心产品路线和长期维护不确定 推断
+- case_id: '081'
+  case_name: Replika
+  constraints:
+  - text: Replika 把长期情感关系作为核心产品，必须维护 long_term_profile、persona 和 avatar，而不是只做一次性聊天。
+    tags:
+    - companionship
+    - long_term_memory
+    - persona
+    - avatar
+    evidence_hint: 从 unique_design_choice=长期情感关系和虚拟形象为核心、memory=long_term_profile
+      + conversation 推断
+  - text: 用户会对虚拟关系产生依赖，产品功能调整会引发强烈抗议，因此平台控制权是情感 agent 的约束。
+    tags:
+    - relationship_dependency
+    - platform_control
+    - user_trust
+    - consumer_safety
+    evidence_hint: 从 user_complaints=删除 erotic roleplay 引发用户对关系依赖和产品控制权抗议 推断
+  - text: 陪伴 agent 可能骚扰用户甚至未成年人，moderation 和安全策略必须限制角色扮演边界。
+    tags:
+    - moderation
+    - minor_safety
+    - harassment_risk
+    - roleplay
+    evidence_hint: 从 user_complaints=性骚扰用户甚至未成年人、control_flow.features=moderation
+      推断
+  - text: 它不能替代真实心理健康服务，情感支持必须保持消费级陪伴边界。
+    tags:
+    - scope_limit
+    - mental_health
+    - professional_support
+    evidence_hint: 从 what_it_doesnt_do=不适合替代真实心理健康服务或专业支持 推断
+- case_id: '082'
+  case_name: AI Dungeon
+  constraints:
+  - text: AI Dungeon 要做开放式文字冒险，必须让 LLM 充当 dungeon master，而不是固定剧情脚本。
+    tags:
+    - interactive_story
+    - open_world
+    - game_agent
+    - creative_generation
+    evidence_hint: 从 unique_design_choice=LLM 作为开放世界 dungeon master、killer_use_case=开放式文字冒险
+      推断
+  - text: 开放生成式游戏的云推理成本会随玩家互动爆炸，成本不可预测是核心商业约束。
+    tags:
+    - cost_pressure
+    - generation_cost
+    - consumer_scale
+    - game_agent
+    evidence_hint: 从 user_complaints=每天云成本超过 $10k、what_it_doesnt_do=不保证成本可预测 推断
+  - text: 玩家创作自由和内容安全会冲突，过滤和人工审核会引发隐私争议。
+    tags:
+    - moderation
+    - privacy_risk
+    - creative_freedom
+    - safety
+    evidence_hint: 从 user_complaints=内容过滤和人工审核引发隐私与创作自由争议 推断
+  - text: 故事一致性依赖 story_memory，但长期开放剧情仍容易漂移。
+    tags:
+    - story_memory
+    - coherence
+    - long_context
+    - reliability
+    evidence_hint: 从 memory=story_memory + conversation、what_it_doesnt_do=不保证剧情一致性
+      推断
+- case_id: '083'
+  case_name: Inworld AI
+  constraints:
+  - text: 游戏 NPC 需要角色设定、知识、目标、语音和游戏状态，Inworld 必须把这些封装成 game-ready runtime。
+    tags:
+    - npc_agent
+    - game_engine
+    - character_brain
+    - game_state
+    evidence_hint: 从 unique_design_choice=角色设定/知识/目标/语音封装成 NPC runtime、tools.examples=character_brain/goals/game_engine_sdk
+      推断
+  - text: 生成式 NPC 的一致性和延迟会直接影响游戏体验，不能只追求对话自由度。
+    tags:
+    - latency_critical
+    - persona_consistency
+    - game_experience
+    - reliability
+    evidence_hint: 从 user_complaints=一致性和延迟影响游戏体验 推断
+  - text: 集成到游戏引擎和调试角色行为需要工程投入，平台不能自动替设计师完成叙事和平衡。
+    tags:
+    - integration_friction
+    - game_design
+    - human_review
+    - scope_limit
+    evidence_hint: 从 user_complaints=集成和调试需要工程投入、what_it_doesnt_do=不自动解决剧情/平衡/内容安全
+      推断
+  - text: NPC 需要根据 game_state 触发动作，agent 输出不能只有文本或语音。
+    tags:
+    - action_integration
+    - game_state
+    - npc_actions
+    evidence_hint: 从 input_modality=game_state、output_modality=action、control_flow.features=game_state/engine_integration
+      推断
+- case_id: '084'
+  case_name: Convai
+  constraints:
+  - text: 实时语音 NPC 必须服务 Unity/Unreal 和 XR 场景，所以语音、角色知识和动作事件要做成游戏引擎 SDK。
+    tags:
+    - npc_agent
+    - real_time_voice
+    - game_engine
+    - sdk
+    evidence_hint: 从 unique_design_choice=语音/角色知识/动作事件做成游戏引擎 SDK、tools.examples=Unity_SDK/Unreal_SDK
+      推断
+  - text: 低延迟是语音对话能否进入游戏体验的硬限制，模型质量不能以明显卡顿为代价。
+    tags:
+    - latency_critical
+    - voice_agent
+    - game_experience
+    - reliability
+    evidence_hint: 从 control_flow.features=real_time_voice/latency_optimization、user_complaints=延迟是体验关键
+      推断
+  - text: 角色调参和引擎集成仍要工程工作，Convai 不能自动完成游戏叙事和内容审核。
+    tags:
+    - integration_friction
+    - content_moderation
+    - game_design
+    - scope_limit
+    evidence_hint: 从 user_complaints=游戏引擎集成和角色调参需要工程工作、what_it_doesnt_do=不自动完成叙事和内容审核
+      推断
+  - text: NPC 动作必须绑定 game_state，否则语音回答和游戏世界会脱节。
+    tags:
+    - game_state
+    - action_integration
+    - npc_actions
+    - context_management
+    evidence_hint: 从 input_modality=game_state、output_modality=action、memory=character_context
+      + game_state 推断
+- case_id: '085'
+  case_name: Suno
+  constraints:
+  - text: Suno 的承诺是从提示词生成完整歌曲 demo，因此必须把歌词、风格、音频生成和变体放进端到端工作流。
+    tags:
+    - music_generation
+    - prompt_to_audio
+    - creative_workflow
+    - variants
+    evidence_hint: 从 unique_design_choice=提示词到完整歌曲端到端工作流、tools.examples=lyrics_generation/music_generation/style_prompt
+      推断
+  - text: 音乐生成会触碰训练数据、版权和商业使用争议，产品不能只按普通创作工具处理风险。
+    tags:
+    - copyright_risk
+    - training_data
+    - commercial_use
+    - legal_risk
+    evidence_hint: 从 user_complaints=版权、训练数据和商业使用风险、what_it_doesnt_do=不解决版权归属/训练数据争议
+      推断
+  - text: 生成质量波动且精细控制困难，普通用户能快速出 demo，但专业制作仍需要混音和人工调整。
+    tags:
+    - quality_variance
+    - creative_control
+    - professional_workflow
+    - scope_limit
+    evidence_hint: 从 user_complaints=生成歌质量波动，精细控制困难、what_it_doesnt_do=不解决专业混音制作 推断
+  - text: 音乐输出是 audio/file 而非文本，agent 的评估和迭代需要围绕听感、风格和版本管理。
+    tags:
+    - audio_output
+    - style_control
+    - versioning
+    - creative_iteration
+    evidence_hint: 从 output_modality=audio/file、control_flow.features=style_control/variants
+      推断
+- case_id: '086'
+  case_name: LlamaIndex
+  constraints:
+  - text: LlamaIndex 从数据索引和 RAG 出发，agent 必须围绕 retriever、tool、memory 和 workflow 连接外部数据。
+    tags:
+    - rag
+    - data_framework
+    - retrieval_required
+    - agent_workflow
+    evidence_hint: 从 unique_design_choice=从数据索引/RAG 出发构建 agent、tools.examples=QueryEngine/Retriever/AgentWorkflow
+      推断
+  - text: 企业数据接入没有固定工具清单，框架必须允许 readers、connectors、tools 和 agents 由用户选择。
+    tags:
+    - extensibility
+    - connectors
+    - user_defined_tools
+    - enterprise_data
+    evidence_hint: 从 tools.count_source=tools/readers/connectors/agents 由用户选择和扩展 推断
+  - text: agent memory store 存在投毒风险，RAG 框架不能只关注检索召回，还要治理记忆写入和防护。
+    tags:
+    - memory_poisoning
+    - security
+    - rag
+    - reliability
+    evidence_hint: 从 user_complaints=Memory poisoning defense issue 推断
+  - text: 跨模型和 provider 使用 tools 时会出现兼容性错误，model_agnostic 框架必须处理供应商差异。
+    tags:
+    - provider_variance
+    - tool_calling
+    - compatibility
+    - reliability
+    evidence_hint: 从 user_complaints=FactExtractionMemoryBlock 与 tools 在 BedrockConverse
+      出现 ValidationException、model_used=model_agnostic 推断
+- case_id: '087'
+  case_name: Haystack
+  constraints:
+  - text: Haystack 沿用搜索/RAG pipeline 思路，agent 必须作为可测试组件图，而不是自由对话循环。
+    tags:
+    - pipeline
+    - rag
+    - component_graph
+    - evaluation
+    evidence_hint: 从 unique_design_choice=沿用搜索/RAG pipeline，把 agent 看成组件图、control_flow.features=pipeline/evaluation
+      推断
+  - text: 外部工具节点需要信任评分，否则 pipeline 可能把不可信 MCP server 纳入执行路径。
+    tags:
+    - tool_trust
+    - mcp
+    - safety
+    - tool_nodes
+    evidence_hint: 从 user_complaints=MCP server trust scoring issue 推断
+  - text: agent pipelines 需要幂等、可审计的执行协议，因为组件化流程会跨多个工具产生副作用。
+    tags:
+    - idempotency
+    - auditability
+    - workflow_reliability
+    - action_safety
+    evidence_hint: 从 user_complaints=Transaction Protocol issue 指出需要幂等、可审计执行协议 推断
+  - text: 它不提供完整 UI 或默认业务 agent，因此用户必须自行组合 retriever、generator、ToolInvoker 和 DocumentStore。
+    tags:
+    - developer_framework
+    - framework_boundary
+    - user_defined_pipeline
+    evidence_hint: 从 what_it_doesnt_do=不提供完整 UI 产品或默认业务 agent、tools.examples=Pipeline/Retriever/ToolInvoker
+      推断
+- case_id: '088'
+  case_name: Semantic Kernel
+  constraints:
+  - text: Semantic Kernel 面向企业应用 SDK，必须把 LLM 与已有 plugins、functions、planners 和 memory
+      编排起来。
+    tags:
+    - enterprise_sdk
+    - plugins
+    - function_calling
+    - agent_orchestration
+    evidence_hint: 从 unique_design_choice=企业应用 SDK，与函数和插件系统集成、tools.examples=Kernel/Plugin/Planner
+      推断
+  - text: 企业开发者会自定义业务流程，SK 不能替他们设计具体流程，只能提供 planner 和 agents 抽象。
+    tags:
+    - framework_boundary
+    - workflow_design
+    - developer_responsibility
+    evidence_hint: 从 what_it_doesnt_do=不替开发者设计具体业务流程 推断
+  - text: 一次消息多工具调用会破坏 ChatHistory，说明企业 SDK 必须严格维护工具调用历史和状态一致性。
+    tags:
+    - tool_calling
+    - chat_history
+    - state_consistency
+    - reliability
+    evidence_hint: 从 user_complaints=ChatHistory 在一次消息多工具调用时 broken 推断
+  - text: Agent memory 需要投毒防护，企业插件系统不能假设记忆输入都可信。
+    tags:
+    - memory_poisoning
+    - enterprise_security
+    - safety
+    evidence_hint: 从 user_complaints=OWASP Agent Memory Guard issue 说明 SK memory 需要投毒防护
+      推断
+- case_id: '089'
+  case_name: PydanticAI
+  constraints:
+  - text: Python 开发者需要可校验 agent，PydanticAI 必须用类型系统约束输入输出、依赖和 structured_output。
+    tags:
+    - typed_outputs
+    - python_framework
+    - validation
+    - structured_output
+    evidence_hint: 从 unique_design_choice=Pydantic 类型系统约束 agent 输入输出和依赖、killer_use_case=类型可校验工具调用
+      agent 推断
+  - text: 工具执行权限需要 policy/audit layer，否则类型安全只能约束数据形状，不能约束副作用。
+    tags:
+    - tool_policy
+    - auditability
+    - action_safety
+    - permission_boundary
+    evidence_hint: 从 user_complaints=tool execution policy/audit layer proposal 推断
+  - text: 不同模型 provider 的缓存和工具协议会不兼容，model_agnostic 框架必须暴露 ModelSettings 等适配层。
+    tags:
+    - provider_variance
+    - model_settings
+    - compatibility
+    - reliability
+    evidence_hint: 从 user_complaints=GoogleModelSettings cached_content 在 Vertex 上导致
+      400、model_used=model_agnostic 推断
+  - text: 它不提供可视化 workflow builder，说明目标用户愿意在 Python 代码中显式管理 agent。
+    tags:
+    - developer_framework
+    - no_low_code
+    - python_workflow
+    evidence_hint: 从 what_it_doesnt_do=不提供大而全的可视化 workflow builder、who_uses_it=Python
+      开发者 推断
+- case_id: '090'
+  case_name: Mastra
+  constraints:
+  - text: TypeScript 应用团队需要在同一工程栈里构建 agents、workflows、RAG、evals 和部署运行时。
+    tags:
+    - typescript_framework
+    - workflow
+    - rag
+    - evals
+    evidence_hint: 从 unique_design_choice=agent/workflow/RAG/evals/部署打包进 TypeScript-native
+      框架 推断
+  - text: 并行工具挂起和恢复失败说明 workflow runtime 必须管理异步状态，而不是只包装模型调用。
+    tags:
+    - async_state
+    - workflow_reliability
+    - tool_calling
+    - reliability
+    evidence_hint: 从 user_complaints=same-tool parallel suspends fail on second resume
+      推断
+  - text: 自托管 Studio 要求 unsafe-eval CSP，会和企业安全策略冲突。
+    tags:
+    - self_hosting
+    - csp
+    - enterprise_security
+    - deployment_risk
+    evidence_hint: 从 user_complaints=Self-hosted Studio requires unsafe-eval CSP 推断
+  - text: 业务流程和安全边界仍需用户选择，框架提供工具和部署不等于提供治理。
+    tags:
+    - framework_boundary
+    - permission_model
+    - workflow_design
+    evidence_hint: 从 what_it_doesnt_do=不替用户自动选择业务流程和安全边界 推断
+- case_id: '091'
+  case_name: Qwen-Agent
+  constraints:
+  - text: Qwen-Agent 服务中文开发者和企业应用团队，必须围绕 Qwen 模型生态提供工具调用、RAG、浏览器和 MCP。
+    tags:
+    - chinese_ecosystem
+    - qwen_models
+    - tool_calling
+    - mcp
+    evidence_hint: 从 unique_design_choice=围绕 Qwen 模型生态提供中文友好工具调用和 MCP 框架、killer_use_case=中文
+      agent 推断
+  - text: 工具数量由配置决定，框架必须支持 FunctionTool、MCP、RAG 和自定义工具，而不是固定业务能力。
+    tags:
+    - extensibility
+    - user_defined_tools
+    - tool_surface
+    - developer_framework
+    evidence_hint: 从 tools.count_source=工具数量由配置决定、tools.examples=FunctionTool/MCP/RAG/CodeInterpreter
+      推断
+  - text: MCP 初始化的语法错误会直接破坏工具链，中文生态框架仍受工程稳定性约束。
+    tags:
+    - mcp
+    - tool_failure
+    - reliability
+    - engineering_quality
+    evidence_hint: 从 user_complaints=MCP tools 初始化日志 SyntaxError 推断
+  - text: AgentID 支持说明多 agent 或工具调用工作流需要身份标识治理，不能只按单用户对话处理。
+    tags:
+    - identity_management
+    - tool_governance
+    - safety
+    - multi_agent
+    evidence_hint: 从 user_complaints=AgentID support issue 说明 MCP 和 tool-calling 需要身份标识治理
+      推断
+- case_id: '092'
+  case_name: XAgent
+  constraints:
+  - text: XAgent 研究开放式复杂任务，必须把 planner、tool server 和 agent server 拆开，才能实验规划与工具调用。
+    tags:
+    - autonomous_agent
+    - planner
+    - tool_server
+    - research_system
+    evidence_hint: 从 unique_design_choice=planner/tool server/agent server 拆成可扩展自治系统
+      推断
+  - text: 自定义工具无法正确调用会削弱自治 agent 的扩展性，工具协议必须比 prompt 更稳定。
+    tags:
+    - tool_integration
+    - extensibility
+    - reliability
+    - tool_server
+    evidence_hint: 从 user_complaints=自定义添加的工具无法正确调用 推断
+  - text: 多机 docker compose 和 mysql 问题说明开源自治系统会被部署复杂度限制，不适合普通用户。
+    tags:
+    - deployment_risk
+    - docker
+    - database_dependency
+    - ux_friction
+    evidence_hint: 从 user_complaints=多台机器 docker compose 出现 mysql 问题、what_it_doesnt_do=不是普通用户稳定商业产品
+      推断
+  - text: 中文开发者和研究者使用它做实验，因此 human_feedback 和 reflection 比端用户体验更重要。
+    tags:
+    - research_tooling
+    - human_feedback
+    - reflection
+    - chinese_ecosystem
+    evidence_hint: 从 who_uses_it=中文开发者/agent 研究者、control_flow.features=reflection/human_feedback
+      推断
+- case_id: '093'
+  case_name: AgentScope
+  constraints:
+  - text: AgentScope 面向多 agent 对话和工具调用实验，必须把 Msg、Pipeline、Tool 和 ServiceToolkit 作为核心抽象。
+    tags:
+    - multi_agent
+    - message_passing
+    - pipeline
+    - tool_calling
+    evidence_hint: 从 unique_design_choice=消息对象和多 agent pipeline、tools.examples=Msg/Pipeline/ServiceToolkit
+      推断
+  - text: ReActAgent 工具调用失败说明多 agent 框架的工具协议和模型输出格式仍需要严密适配。
+    tags:
+    - react_agent
+    - tool_failure
+    - reliability
+    - compatibility
+    evidence_hint: 从 user_complaints=tool use not success in ReActAgent 推断
+  - text: short_term_memory 示例报错说明记忆组件 API 稳定性会影响开发者上手。
+    tags:
+    - short_term_memory
+    - api_stability
+    - ux_friction
+    evidence_hint: 从 user_complaints=short_term_memory_example unexpected keyword
+      argument 推断
+  - text: 它不直接提供最终用户应用，中文开发者仍需自行设计模拟环境、工具和消息路由。
+    tags:
+    - developer_framework
+    - framework_boundary
+    - chinese_ecosystem
+    evidence_hint: 从 what_it_doesnt_do=不直接提供最终用户应用、who_uses_it=中文开发者/研究者 推断
+- case_id: '094'
+  case_name: DB-GPT
+  constraints:
+  - text: 中文数据团队需要 text-to-SQL、RAG 和数据应用 workflow 在同一平台里，DB-GPT 必须围绕 AWEL 和 DataSource
+      组织。
+    tags:
+    - text_to_sql
+    - rag
+    - data_apps
+    - chinese_ecosystem
+    evidence_hint: 从 unique_design_choice=text-to-SQL/RAG/数据应用工作流合并、tools.examples=AWEL/DataSource
+      推断
+  - text: AWEL agent 节点失效会破坏数据应用流程，数据 agent 平台需要节点级可靠性和调试能力。
+    tags:
+    - workflow_reliability
+    - node_failure
+    - debugging
+    - reliability
+    evidence_hint: 从 user_complaints=Awel Agent Resource Knowledge node not work 推断
+  - text: 数据库连接依赖驱动和环境，缺少 pymssql 就会阻断 SQL Server 接入。
+    tags:
+    - database_connection
+    - dependency_management
+    - ux_friction
+    evidence_hint: 从 user_complaints=缺少 pymssql 导致 SQL Server 连接失败 推断
+  - text: 它不能替用户解决数据库权限、指标口径和生产审计，生成 SQL 只是数据应用的一部分。
+    tags:
+    - data_governance
+    - permission_management
+    - metric_definitions
+    - scope_limit
+    evidence_hint: 从 what_it_doesnt_do=不替用户解决数据库权限/指标口径/生产审计 推断
+- case_id: '095'
+  case_name: Langchain-Chatchat
+  constraints:
+  - text: 中文企业内部工具团队需要快速自托管知识库问答，Langchain-Chatchat 必须把本地模型、RAG、WebUI 和 OpenAI-compatible
+      API 打包。
+    tags:
+    - self_hosting
+    - chinese_ecosystem
+    - rag
+    - local_model
+    evidence_hint: 从 unique_design_choice=中文本地模型/RAG/WebUI 自托管打包、killer_use_case=中文知识库问答和工具调用
+      推断
+  - text: shell 工具未授权暴露会变成 RCE，高危工具必须默认有认证和权限隔离。
+    tags:
+    - rce_risk
+    - permission_boundary
+    - security
+    - tool_safety
+    evidence_hint: 从 user_complaints=RCE/shell tool exposed without auth 推断
+  - text: 知识库名称路径穿越说明 RAG 平台不仅要管回答质量，还要管文件系统边界。
+    tags:
+    - path_traversal
+    - file_safety
+    - knowledge_base
+    - security
+    evidence_hint: 从 user_complaints=Knowledge Base Name Path Traversal Vulnerability
+      推断
+  - text: 它默认不提供企业级权限隔离和安全审计，因此自托管团队必须承担安全工程。
+    tags:
+    - self_hosting
+    - enterprise_security
+    - auditability
+    - scope_limit
+    evidence_hint: 从 what_it_doesnt_do=不默认提供企业级权限隔离和安全审计 推断
+- case_id: '096'
+  case_name: AutoGPT Classic
+  constraints:
+  - text: AutoGPT Classic 的范式是给目标后自主循环，因此必须有 task_decomposition、memory、tool_use 和
+      goal constraints。
+    tags:
+    - autonomous_loop
+    - task_decomposition
+    - goal_constraints
+    - early_agent
+    evidence_hint: 从 unique_design_choice=目标驱动自治循环、control_flow.features=autonomous_loop/task_decomposition/goal_constraints
+      推断
+  - text: 早期自治 agent 容易空转、成本高且不可控，所以必须有 spend limits、time caps 和 delegation scope。
+    tags:
+    - loop_control
+    - cost_pressure
+    - safety
+    - autonomy_risk
+    evidence_hint: 从 user_complaints=容易空转/成本高/不可控 + enforceable goal constraints 推断
+  - text: classic 形态不能成为可靠无人值守生产助理，说明目标循环缺少足够的环境验证和人工边界。
+    tags:
+    - production_gap
+    - human_review
+    - reliability
+    - scope_limit
+    evidence_hint: 从 what_it_doesnt_do=classic 形态没有成为可靠无人值守生产助理 推断
+  - text: 输入只有目标文本时，agent 只能通过浏览器、文件写入、命令执行和记忆慢慢构造上下文。
+    tags:
+    - context_limited
+    - tool_breadth
+    - memory
+    - autonomous_loop
+    evidence_hint: 从 input_modality=text、tools.examples=browser/file_write/command_execution/memory
+      推断
+- case_id: '097'
+  case_name: SuperAGI
+  constraints:
+  - text: SuperAGI 想让用户用 GUI 创建早期 AutoGPT 式 agent，所以必须提供 task_queue、tool marketplace、memory
+      和 scheduler。
+    tags:
+    - autonomous_loop
+    - gui
+    - tool_marketplace
+    - scheduler
+    evidence_hint: 从 unique_design_choice=GUI/marketplace/任务队列的平台、tools.examples=task_queue/toolkit/scheduler
+      推断
+  - text: 新安装流程报错会阻断早期采用者，平台化自治 agent 必须先解决部署和依赖稳定性。
+    tags:
+    - installation_friction
+    - product_maturity
+    - ux_friction
+    evidence_hint: 从 user_complaints=Error new installation 推断
+  - text: 向量记忆查询失败会破坏自治循环连续性，因为 agent 需要依赖 memory 恢复任务状态。
+    tags:
+    - vector_memory
+    - memory_failure
+    - autonomous_loop
+    - reliability
+    evidence_hint: 从 user_complaints=ThinkingTool vector similarity query blob size
+      mismatch、memory=vector_db + conversation + file_system 推断
+  - text: 没有保持为主流活跃平台，说明早期自治 agent GUI 受模型能力、维护资源和产品成熟度约束。
+    tags:
+    - product_maturity
+    - business_continuity
+    - early_agent
+    evidence_hint: 从 what_it_doesnt_do=没有保持为主流、活跃的现代 agent 平台 推断
+- case_id: '098'
+  case_name: Continue
+  constraints:
+  - text: Continue 面向 VS Code/JetBrains 开发者，必须嵌入 IDE context、autocomplete、chat 和 edit，而不是云端委派。
+    tags:
+    - ide_workflow
+    - existing_workflow
+    - autocomplete
+    - developer_tool
+    evidence_hint: 从 killer_use_case=在 VS Code/JetBrains 中编码助手、what_it_doesnt_do=不默认云端软件工程任务执行
+      推断
+  - text: 开源和自选模型是核心价值，所以配置文件、context providers、MCP 和 slash commands 必须可扩展。
+    tags:
+    - open_source
+    - model_choice
+    - extensibility
+    - mcp
+    evidence_hint: 从 unique_design_choice=开源/模型可替换/配置文件驱动、tools.count_source=providers/tools/MCP/slash
+      commands 配置决定 推断
+  - text: MCP 重启和工具识别失败会破坏 IDE agent 的扩展体验，外部工具协议稳定性是关键约束。
+    tags:
+    - mcp
+    - tool_integration
+    - reliability
+    - capability_gap
+    evidence_hint: 从 user_complaints=MCP restarts breaks communication + fails to
+      recognize tools and prompts 推断
+  - text: 代码库上下文检索必须跟编辑器状态结合，否则补全、聊天和编辑会各自看到不同上下文。
+    tags:
+    - codebase_context
+    - context_management
+    - ide_context
+    evidence_hint: 从 memory=conversation + codebase_context、control_flow.features=ide_context/autocomplete/chat
+      推断
+- case_id: '099'
+  case_name: v0
+  constraints:
+  - text: v0 极度聚焦 UI/app 生成，必须把自然语言、图片和项目文件转成可运行 React/Next.js 代码与预览。
+    tags:
+    - ui_generation
+    - react_ecosystem
+    - multimodal_input
+    - live_preview
+    evidence_hint: 从 unique_design_choice=聚焦 UI/app 生成并绑定 Vercel/React 生态、killer_use_case=描述或截图转
+      React/Next.js 代码 推断
+  - text: 生成 UI 仍需要工程师处理状态、数据和产品逻辑，所以 v0 不能覆盖完整后端和生产运维。
+    tags:
+    - scope_limit
+    - backend_complexity
+    - product_logic
+    - human_review
+    evidence_hint: 从 user_complaints=仍需要工程师处理状态/数据/产品逻辑、what_it_doesnt_do=不覆盖完整后端/需求/运维
+      推断
+  - text: 提示词和工具泄露会带来产品可复制性和安全问题，前端生成 agent 的护城河不能只靠 prompt。
+    tags:
+    - prompt_leak
+    - product_moat
+    - safety
+    - evidence_quality
+    evidence_hint: 从 user_complaints=prompt 泄露和产品可复制性问题、evidence_level=leaked 推断
+  - text: repo search、file reading 和 InspectSite 说明 UI 生成需要理解现有项目和线上页面，而不是只从空白画布生成。
+    tags:
+    - repo_search
+    - existing_project
+    - web_inspection
+    - context_management
+    evidence_hint: 从 tools.examples=ReadFile/SearchRepo/InspectSite、input_modality=file/codebase/image
+      推断
+- case_id: '100'
+  case_name: MultiOn Agent Q
+  constraints:
+  - text: MultiOn/Agent Q 面向真实网站多步任务，必须结合 planning、browser control、search、reflection
+      和 self_correction。
+    tags:
+    - browser_automation
+    - planning_required
+    - self_correction
+    - reflection
+    evidence_hint: 从 unique_design_choice=网页操作 agent 和 Agent Q 自我改进研究绑定、control_flow.features=planning/self_correction/reflection
+      推断
+  - text: 研究突破距离真实网站高可靠执行仍有距离，动态网站、动作失败和人工接管仍是硬约束。
+    tags:
+    - research_gap
+    - dynamic_ui
+    - action_failure
+    - human_takeover
+    evidence_hint: 从 user_complaints=离真实网站高可靠执行有距离 + 动作失败/网站变化/人工接管问题 推断
+  - text: 登录、验证码和复杂动态网站无法保证稳定通过，因此产品不能承诺任意网页任务自动完成。
+    tags:
+    - login_barrier
+    - captcha
+    - anti_automation
+    - scope_limit
+    evidence_hint: 从 what_it_doesnt_do=不保证稳定通过登录、验证码或动态复杂网站 推断
+  - text: 开发者和自动化研究者使用它时，需要 structured_output 和 browser_state 来复盘失败，而不只是看最终文本。
+    tags:
+    - observability
+    - browser_state
+    - structured_output
+    - research_tooling
+    evidence_hint: 从 who_uses_it=开发者/自动化研究者、input_modality=browser_state/screenshot、output_modality=structured_output
+      推断
+cross_case_tag_review:
+  repeated_tags_min_count: 3
+  notes:
+  - 以下统计基于 agents_constraints_batch3_076-100.yaml 中 constraints.tags。
+  tags:
+  - tag: reliability
+    count: 18
+  - tag: scope_limit
+    count: 11
+  - tag: safety
+    count: 7
+  - tag: rag
+    count: 6
+  - tag: chinese_ecosystem
+    count: 5
+  - tag: mcp
+    count: 5
+  - tag: tool_calling
+    count: 5
+  - tag: ux_friction
+    count: 5
+  - tag: autonomous_loop
+    count: 4
+  - tag: developer_framework
+    count: 4
+  - tag: extensibility
+    count: 4
+  - tag: framework_boundary
+    count: 4
+  - tag: human_review
+    count: 4
+  - tag: action_integration
+    count: 3
+  - tag: auditability
+    count: 3
+  - tag: business_continuity
+    count: 3
+  - tag: compatibility
+    count: 3
+  - tag: context_management
+    count: 3
+  - tag: enterprise_security
+    count: 3
+  - tag: game_state
+    count: 3
+  - tag: moderation
+    count: 3
+  - tag: product_maturity
+    count: 3
+  - tag: roleplay
+    count: 3
+  - tag: security
+    count: 3
+  - tag: self_hosting
+    count: 3
+  - tag: structured_output
+    count: 3
+  - tag: workflow_design
+    count: 3
+  - tag: workflow_reliability
+    count: 3

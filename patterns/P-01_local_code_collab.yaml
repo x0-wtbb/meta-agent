@@ -1,0 +1,137 @@
+pattern_id: P-01
+name: "本地代码协作与 IDE/CLI 上下文"
+cluster_id: 1
+size: 6
+
+defining_constraints:
+  - constraint: "目标用户是专业开发者,已经在 IDE/CLI/git 中完成主要工作,任何要求切换到独立产品界面的方案都会增加迁移成本"
+    evidence_cases: ["001", "002", "003", "004", "098"]
+  - constraint: "任务经常跨多文件、多轮修改和项目约定,模型需要理解仓库结构,但完整代码库无法稳定塞进上下文"
+    evidence_cases: ["001", "002", "003", "004", "098"]
+  - constraint: "agent 会直接读写代码、运行命令或调用本地工具,错误编辑和工具失败会污染工作区,因此必须让用户能审查、打断或回滚关键动作"
+    evidence_cases: ["001", "002", "003", "004", "098"]
+  - constraint: "不同团队的项目规则、工具链、模型偏好和外部服务差异很大,固定能力集很快会不够用,需要允许规则文件、MCP、插件或自定义 provider 进入工作流"
+    evidence_cases: ["001", "002", "004", "098"]
+  - constraint: "长上下文代码任务会持续消耗 token、快请求额度或 API 费用,开发者会把成本可预期性当作是否日常使用的门槛"
+    evidence_cases: ["001", "002", "004", "044"]
+
+typical_design_choices:
+  control_flow:
+    primary: "hybrid"
+    primary_distribution: "hybrid 3/6, react_loop 2/6, plan_then_execute 1/6"
+    common_features: ["mcp", "planning"]
+  trigger: "user_chat in editor or terminal"
+  memory:
+    main_pattern: "conversation + file_system/codebase_context + project_rules"
+    notes: "Cursor、Claude Code、Aider、Cline、Continue 都围绕项目文件和代码上下文组织记忆; Phind 更偏会话式编程问答,本地项目记忆较弱。"
+  tools:
+    count_range: "13-23 known built-in tools; some cases expose dynamic tool sets"
+    skeleton:
+      - "file operations (read/write/edit)"
+      - "codebase search and symbol/context retrieval"
+      - "shell execution"
+      - "version control and diff review"
+      - "test, lint, and validation runner"
+      - "extension bridge such as MCP or custom providers"
+
+canonical_examples:
+  - case_id: "003"
+    name: "Aider"
+    why_canonical: "CLI + git-aware + repo context compression,代表本地代码协作的极简开源形态"
+  - case_id: "001"
+    name: "Cursor"
+    why_canonical: "IDE 商业版,代表完整 GUI、索引、diff 与 chat 融合形态"
+  - case_id: "002"
+    name: "Claude Code"
+    why_canonical: "终端内长任务代理,突出计划、权限确认、本地 shell 与文件操作"
+  - case_id: "098"
+    name: "Continue"
+    why_canonical: "开源 IDE 扩展形态,突出自定义模型、MCP 与团队规则集成"
+
+variants_within_cluster:
+  - variant_name: "CLI 终端协作型"
+    cases: ["002", "003"]
+    differentiator: "主要在终端中读写文件、运行命令和提交 diff"
+    additional_constraints:
+      - "终端用户希望保留既有 shell/git 工作流,但仍需要对危险操作保持确认权"
+  - variant_name: "IDE 集成型"
+    cases: ["001", "004", "098"]
+    differentiator: "把 chat、diff、代码上下文、规则和外部工具嵌入编辑器"
+    additional_constraints:
+      - "团队项目差异大,需要在 IDE 内接入项目规则、MCP、模型 provider 和代码索引"
+
+anti_patterns:
+  - issue: "把代码编辑结果直接落盘,但不给用户足够清晰的 diff、回滚或失败恢复路径"
+    consequence: "一旦改错文件、扩大修改范围或 SEARCH/REPLACE 失败,用户会失去对工作区的信任"
+    evidence_cases:
+      - case_id: "001"
+        quote: "用户反馈 Agent 有时会改错文件或扩大编辑范围，需要反复审 diff。"
+      - case_id: "003"
+        quote: "SEARCH/REPLACE block failed to match，复杂补丁会因为上下文不匹配而应用失败。"
+      - case_id: "004"
+        quote: "Fix File Editing Tool Reliability，用户集中反馈 replace_in_file/write_to_file 和 diff 失败。"
+  - issue: "把长任务切成大量不可预期的工具调用和权限确认,却不解释进度与成本"
+    consequence: "开发者会觉得任务被打断、费用失控,从而只在低风险场景试用"
+    evidence_cases:
+      - case_id: "001"
+        quote: "用户抱怨新版计费和 fast request 用量难预测，Agent 任务很快消耗额度。"
+      - case_id: "002"
+        quote: "用户抱怨长任务 token 成本高，命令行会话很快撞到用量或预算上限。"
+      - case_id: "004"
+        quote: "Token Usage Analytics and Cost Tracking，用户需要更清楚地看见 token 与成本。"
+  - issue: "代码上下文选择不稳定,旧上下文被压缩或挤出后没有让用户理解模型看到了什么"
+    consequence: "模型在大仓库中容易遗漏关键文件或沿着错误假设继续修改"
+    evidence_cases:
+      - case_id: "003"
+        quote: "用户请求自动压缩和淘汰旧上下文，说明大仓库会话容易被上下文挤爆。"
+      - case_id: "098"
+        quote: "Continue fails to recognize tools and prompts from mcp server。"
+  - issue: "扩展桥接层不够稳,工具或 MCP 连接失败时 agent 仍像已经接入一样继续推理"
+    consequence: "用户会把失败归因于 agent 不可靠,而不是单个集成点出错"
+    evidence_cases:
+      - case_id: "002"
+        quote: "用户反馈权限确认、TodoWrite 任务推进和工具调用失败会打断长任务。"
+      - case_id: "098"
+        quote: "MCP restarts breaks communication，MCP 重启会破坏通信。"
+
+edge_cases:
+  - case_id: "044"
+    name: "Phind"
+    note: "它的 category 更像研究/搜索,但约束模式来自开发者编程问答:需要代码语境、来源覆盖和版本准确性。它不直接编辑本地仓库,所以是本簇的边缘成员。"
+
+when_to_recommend:
+  user_signals:
+    - "用户说 '在 VS Code/JetBrains/终端里改代码'、'不要离开 IDE/CLI'、'和 git 流程配合'"
+    - "用户说 '帮我改这个仓库/多个文件/这个 issue'、'修 bug'、'实现功能'、'跑测试再改'"
+    - "用户担心 '改错文件'、'扩大修改范围'、'需要审 diff'、'要能回滚'"
+    - "用户提到 '大仓库上下文不够'、'需要理解项目规则/代码结构/已有实现'"
+    - "用户想接入 MCP、自选模型、项目规则、本地命令、lint/test 或 shell 工具"
+  task_signals:
+    - "输入主要是 repo、文件、错误日志、git diff、issue、测试失败或代码片段"
+    - "输出应是 patch、diff、commit、代码解释、测试结果或 IDE/CLI 内可审查修改"
+    - "任务需要搜索代码、读写文件、运行测试/lint、保持 git 可追踪"
+    - "用户已有开发工作流,迁移到独立云端产品会降低效率"
+    - "任务需要对上下文和成本保持可见,不能黑箱长时间自动运行"
+
+  quality_metadata:
+    version: "v1_draft"
+    source: "codex_inferred_from_db_2026_05"
+    known_issues:
+      - "Some signals derived from defining_constraints rather than raw user_complaints quotes"
+      - "Multiple judgment points may be packed in single signal lines (separated by /)"
+      - "Missing per-signal evidence_cases backtrace to specific case_id + complaint quote"
+    iteration_plan: "Update signals based on real user matching failures after meta-agent v1 deployment, not now"
+    next_review_trigger: "After 10-20 real user runs through meta-agent reveal matching mismatches"
+
+when_NOT_to_recommend:
+  - "用户要在浏览器里从零生成、预览和部署完整 app 或提交 PR,优先考虑 P-02"
+  - "用户要操作第三方网页/GUI、填表、下载、绕过动态页面,优先考虑 P-03"
+  - "用户要构建可复用 agent SDK、多 agent 编排或工具框架,优先考虑 P-09"
+  - "用户只是要带来源的资料检索/编程问答,不需要改本地仓库,优先考虑 P-05"
+  - "用户明确要求完全无人值守的云端长期软件工程委派,且接受 workspace 托管,优先考虑 P-02"
+  - quality_metadata:
+      version: "v1_draft"
+      known_issues:
+        - "Each redirect is a single-line string, lacks structured redirect_reason and evidence_cases subfields"
+        - "Redirect targets verified to exist in P-01 to P-13 but redirect logic not validated by real cases"
+      iteration_plan: "Restructure to {condition, redirect_to, redirect_reason, evidence_cases} schema when refactoring based on real user feedback"

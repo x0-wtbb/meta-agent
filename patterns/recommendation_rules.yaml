@@ -1,0 +1,319 @@
+# ==============================================================================
+# Recommendation Rules v1_draft
+# Generated: 2026-05-31
+# Source: aggregated from patterns/P-01 to P-13 (when_to_recommend, when_NOT_to_recommend)
+# 
+# QUALITY STATUS: v1_draft_from_codex
+# Not validated against real user inputs yet.
+#
+# Known limitations:
+#   - Signals partially derived from defining_constraints (not pure user_complaints)
+#   - Multi-judgment-point signals not split into atomic conditions
+#   - Missing evidence_cases backtrace for individual signals
+#   - when_NOT_to_recommend lacks redirect_reason / evidence_cases substructure
+#
+# Iteration strategy: 
+#   DO NOT rewrite signals now.
+#   Instead, after meta-agent v1 runs 10-20 real user inputs,
+#   trace each matching failure back to the responsible signal,
+#   patch that specific signal with real user language.
+#
+# Expected v2 trigger: real-user-driven, not LLM-redrafted.
+# ==============================================================================
+
+metadata:
+  version: "v1_draft"
+  generated_from: "patterns/P-01 to P-13"
+  generation_date: "2026-05-31"
+  quality_status: "v1_draft_from_codex"
+  validation_status: "not_yet_tested_with_real_users"
+  
+recommendation_rules:
+- pattern_id: P-01
+  name: 本地代码协作与 IDE/CLI 上下文
+  source_file: patterns/P-01_local_code_collab.yaml
+  when_to_recommend:
+    user_signals:
+    - 用户说 '在 VS Code/JetBrains/终端里改代码'、'不要离开 IDE/CLI'、'和 git 流程配合'
+    - 用户说 '帮我改这个仓库/多个文件/这个 issue'、'修 bug'、'实现功能'、'跑测试再改'
+    - 用户担心 '改错文件'、'扩大修改范围'、'需要审 diff'、'要能回滚'
+    - 用户提到 '大仓库上下文不够'、'需要理解项目规则/代码结构/已有实现'
+    - 用户想接入 MCP、自选模型、项目规则、本地命令、lint/test 或 shell 工具
+    task_signals:
+    - 输入主要是 repo、文件、错误日志、git diff、issue、测试失败或代码片段
+    - 输出应是 patch、diff、commit、代码解释、测试结果或 IDE/CLI 内可审查修改
+    - 任务需要搜索代码、读写文件、运行测试/lint、保持 git 可追踪
+    - 用户已有开发工作流,迁移到独立云端产品会降低效率
+    - 任务需要对上下文和成本保持可见,不能黑箱长时间自动运行
+  when_NOT_to_recommend:
+  - 用户要在浏览器里从零生成、预览和部署完整 app 或提交 PR,优先考虑 P-02
+  - 用户要操作第三方网页/GUI、填表、下载、绕过动态页面,优先考虑 P-03
+  - 用户要构建可复用 agent SDK、多 agent 编排或工具框架,优先考虑 P-09
+  - 用户只是要带来源的资料检索/编程问答,不需要改本地仓库,优先考虑 P-05
+  - 用户明确要求完全无人值守的云端长期软件工程委派,且接受 workspace 托管,优先考虑 P-02
+- pattern_id: P-02
+  name: 云端/浏览器应用生成与 PR 交付
+  source_file: patterns/P-02_cloud_app_generation.yaml
+  when_to_recommend:
+    user_signals:
+    - 用户说 '从一句话生成 app/MVP/网页/UI'、'给我一个能跑的原型'
+    - 用户强调 '浏览器里就能预览/运行/部署'、'不想配置本地环境'
+    - 用户说 '帮我处理 GitHub issue/提交 PR/云端跑完整任务'
+    - 用户接受 agent 在 cloud workspace、webcontainer 或 sandbox 中改文件和运行命令
+    - 用户想让系统覆盖需求拆解、编码、预览、测试、部署或 PR 交付
+    task_signals:
+    - 任务目标是从需求到可运行软件结果,而不是只改现有仓库里的一小段代码
+    - 需要 package install、数据库、live preview、deploy、browser validation 或 PR handoff
+    - 用户愿意把执行环境交给云端/浏览器 sandbox,换取异步交付
+    - 项目处于原型、MVP、UI/app 生成或 issue-to-PR 阶段
+    - 需要展示运行结果或部署链接来判断是否完成
+  when_NOT_to_recommend:
+  - 用户主要在本地 IDE/CLI 中维护已有大仓库,要求逐步审 diff,优先考虑 P-01
+  - 用户目标是操作已有第三方网站或后台流程,不是生成应用,优先考虑 P-03
+  - 用户要构建 agent 框架/SDK/编排运行时,不是要一个生成器产品,优先考虑 P-09
+  - 用户核心任务是数据库查询、指标分析或 text-to-SQL,优先考虑 P-08
+  - 用户要求生产级后端、权限、SRE、合规和长期维护都自动完成,不要推荐本模式作为单独答案
+- pattern_id: P-03
+  name: 无 API 浏览器与 GUI 操作代理
+  source_file: patterns/P-03_browser_gui_automation.yaml
+  when_to_recommend:
+    user_signals:
+    - 用户说 '这个网站没有 API'、'只能点页面'、'要自动填表/下载/上传/提交'
+    - 用户提到浏览器、网页后台、桌面 GUI、手机 app、截图、DOM、Playwright、CDP 或 Selenium
+    - 用户说页面会变化、selector 不稳定、需要视觉理解或边看边操作
+    - 用户需要 cloud browser、proxy、session、cookie、登录态或 human takeover
+    - 用户想把网页流程封装成 API、自动化工作流或结构化数据提取
+    task_signals:
+    - 目标系统是第三方 UI,没有稳定后端 API 或 API 不覆盖所需动作
+    - 任务包含点击、输入、滚动、观察截图、提取页面内容、处理弹窗或文件控件
+    - 需要在真实网页反馈中循环纠错,而不是一次性生成脚本
+    - 输出需要结构化 extraction、截图、action log、session state 或失败复盘
+    - 存在验证码、登录、付款、反自动化或敏感步骤时需要用户接管
+  when_NOT_to_recommend:
+  - 目标系统有稳定官方 API 或现成 CRM/ATS/PMS 集成,优先考虑 P-12 或 P-04
+  - 用户要生成新网站/app 而不是操作已有网页,优先考虑 P-02
+  - 用户要改本地代码仓库,优先考虑 P-01
+  - 用户只是要网页资料检索和引用综合,不需要执行页面动作,优先考虑 P-05
+  - 用户要求绕过验证码、防爬、Cloudflare 或账户风控,不要推荐本模式作为可靠方案
+- pattern_id: P-04
+  name: 客服流水线与人工升级
+  source_file: patterns/P-04_customer_support_pipeline.yaml
+  when_to_recommend:
+    user_signals:
+    - 用户说 '减少客服工单'、'自动回答客户问题'、'提高 self-serve solve/deflection'
+    - 用户提到 help center、知识库、Zendesk、Intercom、Kustomer、CRM、ticket history 或 contact
+      center
+    - 用户担心 agent 答错、幻觉、复杂问题要转人工或客户被卡住
+    - 用户需要创建/更新工单、路由、升级、总结对话、QA 质检或坐席辅助
+    - 用户关注 seat/resolution 计费、上线配置、知识清洗或客服平台锁定
+    task_signals:
+    - 触发来自客户消息、工单、聊天、语音或事件,而不是用户主动问一次
+    - 回答必须基于知识库、客户上下文、工单历史、CRM timeline 和升级规则
+    - 任务有明确 handoff,复杂或边缘 case 需要人工客服接管
+    - 输出可能是回复、工单动作、路由、conversation summary、analytics 或 QA 结果
+    - 团队已有支持流程和客服平台,agent 需要嵌入其中
+  when_NOT_to_recommend:
+  - 用户要主动做销售外联、招聘排期或地产线索跟进,优先考虑 P-12
+  - 用户要做内部知识库/RAG 应用平台,不是面向客户支持流程,优先考虑 P-06
+  - 用户要法律、医疗、财务等专业判断辅助,优先考虑 P-11
+  - 用户只是想要普通陪伴聊天或角色对话,优先考虑 P-13
+  - 用户没有可靠知识库、客户数据或人工升级团队,不要推荐全自动客服形态
+- pattern_id: P-05
+  name: 研究检索、证据综合与引用核查
+  source_file: patterns/P-05_research_retrieval.yaml
+  when_to_recommend:
+    user_signals:
+    - 用户说 '帮我查资料/找来源/带引用/给出处/做 deep research'
+    - 用户想要论文综述、证据表、Consensus、PDF 解释、文献筛选或研究报告
+    - 用户担心引用不支撑答案、来源会编造、检索覆盖不全或需要 fact check
+    - 用户需要把搜索结果综合成答案、报告、Sparkpage、表格或可导出的资料
+    - 用户问的是当前网页、论文、政策、市场、产品或技术资料,模型记忆可能过期
+    task_signals:
+    - 任务核心是 retrieval、source ranking、citation、answer synthesis 或 evidence extraction
+    - 输入是问题、主题、PDF、论文集合、网页范围或研究方向
+    - 输出必须可追溯到来源,并允许用户打开原文核查
+    - 任务需要筛选、比较、总结多个来源,不是单个答案
+    - 用户愿意保留人工事实核查和专业判断边界
+  when_NOT_to_recommend:
+  - 用户要改本地代码仓库或运行测试,优先考虑 P-01
+  - 用户要法律、医疗、财务等可签字专业判断,优先考虑 P-11
+  - 用户要分析自己的数据库/CSV 并生成 SQL 或图表,优先考虑 P-08
+  - 用户要搭建企业内部 RAG/知识库应用,优先考虑 P-06
+  - 用户要操作网页表单或自动执行浏览器动作,优先考虑 P-03
+- pattern_id: P-06
+  name: RAG/知识库与低代码应用平台
+  source_file: patterns/P-06_rag_lowcode_platform.yaml
+  when_to_recommend:
+    user_signals:
+    - 用户说 '搭一个内部 AI 应用/bot/workflow'、'接知识库/RAG/插件/模型 provider'
+    - 用户提到 Dify、Coze、Notion workspace、LlamaIndex、Haystack、Langchain-Chatchat 或自托管知识库
+    - 用户想用低代码节点、workflow、API 发布、多渠道 bot 或插件市场组合能力
+    - 用户担心插件升级、向量库连接、权限边界、memory poisoning 或自托管安全
+    - 用户要让团队基于内部文档、页面、数据库或业务工具构建可复用 agent
+    task_signals:
+    - 任务是平台/应用搭建,不是一次性问答或单个业务流程
+    - 需要文档 ingestion、vector DB、retriever、workflow nodes、tools、API/channel publishing
+    - 目标用户可能是内部工具团队、运营、产品经理或开发者
+    - 需要接多模型 provider、多插件、多数据源,工具清单会动态变化
+    - 必须处理 workspace 权限、知识库质量、版本兼容和自托管部署
+  when_NOT_to_recommend:
+  - 用户只是要面向公网的资料搜索和引用答案,优先考虑 P-05
+  - 用户要本地 IDE/CLI 编程助手,优先考虑 P-01
+  - 用户要客服工单闭环和客户升级,优先考虑 P-04
+  - 用户要 text-to-SQL、BI 或数据分析工作台,优先考虑 P-08
+  - 用户要底层多 agent SDK、状态图或工具编排框架,优先考虑 P-09
+- pattern_id: P-07
+  name: 写作与营销内容控制流
+  source_file: patterns/P-07_writing_marketing_content.yaml
+  when_to_recommend:
+    user_signals:
+    - 用户说 '写/改/润色/重写文案、文章、邮件、小说、章节或 campaign 内容'
+    - 用户提到品牌语气、GTM workflow、campaign 参数、ICP、预测分数、A/B test 或审批
+    - 用户担心输出通用、重复、事实不准、品牌跑调或需要人工编辑
+    - 用户想在编辑器里 inline generation、rewrite、comments、autocomplete 或 hotkey 触发
+    - 用户需要 story bible、角色设定、章节上下文或长篇创意写作辅助
+    task_signals:
+    - 任务核心产物是可编辑文本、内容变体、品牌文案、故事草稿或营销素材
+    - 输入是文档上下文、品牌资产、campaign brief、故事设定或目标受众
+    - 输出需要进入人工编辑、approval、发布或实验验证流程
+    - 质量标准包括语气、原创性、事实、转化效果和一致性
+    - 目标是提升内容生产流程,不是执行外部系统动作
+  when_NOT_to_recommend:
+  - 用户需要带来源的事实研究、论文综述或引用核查,优先考虑 P-05
+  - 用户要自动发送销售外联、CRM 跟进或招聘/地产运营动作,优先考虑 P-12
+  - 用户要客服实时对话和工单处理,优先考虑 P-04
+  - 用户要生成代码、网页或 app,优先考虑 P-01 或 P-02
+  - 用户要法律、医疗、财务等专业可复核输出,优先考虑 P-11
+- pattern_id: P-08
+  name: 数据分析、Text-to-SQL 与 BI 工作台
+  source_file: patterns/P-08_data_analysis_sql.yaml
+  when_to_recommend:
+    user_signals:
+    - 用户说 '用自然语言问数据库/CSV/Excel/DataFrame'、'帮我写 SQL/Python 分析'
+    - 用户提到 schema、metadata、semantic layer、text-to-SQL、BI、notebook、chart 或 dashboard
+    - 用户担心复杂 schema 上 SQL 会错、统计不可复现、需要懂 schema 才能判断对错
+    - 用户要把查询、图表、数据清洗、文件输出或 notebook cell 接进现有分析流程
+    - 用户关注数据库权限、团队协作、连接驱动、SQL Server 或部署推理环境
+    task_signals:
+    - 输入是表、schema、CSV、notebook、数据库连接、指标问题或业务数据
+    - 输出是 SQL、Python、图表、解释、数据表、BI 结果或可运行查询
+    - 任务需要执行和验证,不能只给自然语言结论
+    - 需要保留 file_context、notebook_context、database_schema 或 training memory
+    - 必须处理权限、审计、注入防护、指标口径和数据治理
+  when_NOT_to_recommend:
+  - 用户要搭建通用 RAG/知识库应用,不是数据分析或 SQL,优先考虑 P-06
+  - 用户要公网资料检索、论文证据或引用综合,优先考虑 P-05
+  - 用户要销售/招聘/地产 CRM 运营动作,优先考虑 P-12
+  - 用户要财务关账、审计责任或会计判断辅助,优先考虑 P-11
+  - 用户要生成完整 app 或 UI,优先考虑 P-02
+- pattern_id: P-09
+  name: 多 agent 与工具编排框架
+  source_file: patterns/P-09_multi_agent_framework.yaml
+  when_to_recommend:
+    user_signals:
+    - 用户说 '我要构建 agent 框架/SDK/运行时'、'需要 multi-agent orchestration'
+    - 用户提到 tools/function calling/MCP/plugin、state graph、handoff、team、role、message
+      passing 或 workflow runtime
+    - 用户关心 tracing、audit、policy、typed output、dependency injection、checkpoint、interrupt/resume
+    - 用户要把自定义工具、模型 provider、memory、RAG、evals 和部署接入自己的应用
+    - 用户是开发者/平台团队,愿意在代码里显式定义 agent、状态和工具
+    task_signals:
+    - 任务产物是框架、SDK、orchestration layer、agent runtime 或开发者 API
+    - 工具由用户动态接入,不需要固定业务工具清单
+    - 需要管理多 agent 协作、工具调用、副作用、权限、状态和可观测性
+    - 调用方式主要是 api_call 或应用内集成,不是终端用户 UI
+    - 项目更关注抽象边界和可扩展性,而不是一个垂直业务成品
+  when_NOT_to_recommend:
+  - 用户要直接可用的内部知识库/低代码平台,优先考虑 P-06
+  - 用户要本地代码协作助手,优先考虑 P-01
+  - 用户要云端生成 app 或 PR 交付,优先考虑 P-02
+  - 用户要客服、销售、招聘、地产等业务成品流程,优先考虑 P-04 或 P-12
+  - 用户只是想体验早期 AutoGPT 式开放目标循环,优先考虑 P-10
+- pattern_id: P-10
+  name: 早期自治循环与通用任务沙箱
+  source_file: patterns/P-10_early_autonomous_loop.yaml
+  when_to_recommend:
+    user_signals:
+    - 用户说 '给它一个目标让它自己跑'、'像 AutoGPT/BabyAGI 一样自动拆任务'
+    - 用户想要通用任务沙箱,同时研究、浏览网页、写文件、执行命令和总结
+    - 用户明确接受原型/探索性质,想测试 autonomous loop、task queue 或 tool marketplace
+    - 用户提到 loop limit、goal constraints、spend limits、time caps 或人工检查点
+    - 用户关注长任务等待、空转、工具加载、记忆连续性和结果复核
+    task_signals:
+    - 任务是开放目标,没有固定业务系统或垂直 workflow
+    - 需要任务创建、优先级排序、执行、记忆和循环总结
+    - 执行环境应是 sandbox,避免直接暴露本机或生产系统
+    - 适合研究、演示、原型验证或探索 agent loop 可行性
+    - 必须能设置停止条件、预算、时间上限和人工复核
+  when_NOT_to_recommend:
+  - 用户需要可靠生产级客服、销售、数据、法律或代码工作流,优先选择对应垂直模式
+  - 用户要本地仓库代码修改和 diff 审查,优先考虑 P-01
+  - 用户要操作已有网页/GUI 流程,优先考虑 P-03
+  - 用户要构建可维护开发框架或多 agent SDK,优先考虑 P-09
+  - 用户无法接受空转、成本不可控或人工复核,不要推荐本模式
+- pattern_id: P-11
+  name: 高风险专业判断辅助
+  source_file: patterns/P-11_high_stakes_professional.yaml
+  when_to_recommend:
+    user_signals:
+    - 用户提到法律、合同、case law、医疗、临床、患者、AI interview、财务关账、审计或会计判断
+    - 用户说 '必须律师/医生/会计/招聘负责人复核'、'不能直接作为最终判断'
+    - 用户担心幻觉、引用可靠性、责任归属、偏见、申诉、隐私同意或审计轨迹
+    - 用户需要嵌入 Word、EHR、ATS、ERP、legal database、close workflow 或 financial model
+    - 用户要生成专业草稿、研究摘要、条款、诊疗思路、候选人评分或财务解释
+    task_signals:
+    - 输出会影响法律责任、诊疗、录用机会、财务报表、审计或经营判断
+    - '输入依赖权威领域材料: 法律文档、病历、候选人资料、ERP 数据、会计数据或财务模型'
+    - 必须保留 citation/evidence/audit trail、human review 和 handoff
+    - 工作发生在既有专业系统中,不是开放聊天
+    - 错误代价高,需要明确 scope limit 和专业责任边界
+  when_NOT_to_recommend:
+  - 用户只是要普通客服 FAQ、工单升级或联络中心流程,优先考虑 P-04
+  - 用户要销售外联、招聘排期或地产线索运营,但不涉及最终高风险判断,优先考虑 P-12
+  - 用户要一般数据分析/text-to-SQL,不涉及会计复核或审计责任,优先考虑 P-08
+  - 用户要公开资料研究和引用综合,没有专业责任边界,优先考虑 P-05
+  - 用户希望 AI 独立替代律师、医生、会计或录用决策者,不要推荐本模式作为全自动方案
+- pattern_id: P-12
+  name: 销售、招聘与地产运营动作代理
+  source_file: patterns/P-12_sales_recruitment_action.yaml
+  when_to_recommend:
+    user_signals:
+    - 用户说 'AI SDR'、'自动找线索/外联/跟进'、'更新 CRM'、'做 lead enrichment'
+    - 用户提到候选人聊天、筛选、排期、ATS、短信、calendar 或招聘自动化
+    - 用户提到地产租赁、PMS/CRM、房源价格、tour scheduling、租户支持或 ISA 跟进
+    - 用户担心 spam、品牌受损、线索质量、CRM 数据质量、话术机械或人工确认
+    - 用户要把邮件、短信、语音、日历、CRM/ATS/PMS 动作串成 event/scheduled workflow
+    task_signals:
+    - 任务是对外运营动作,触发来自线索、候选人、客户/租客事件或定时任务
+    - 需要 CRM/lead_history/candidate_profile/ATS/PMS/property_context 作为记忆
+    - 输出可能是外联消息、资格筛选、CRM 更新、排期、appointment 或 handoff
+    - 需要人工确认高风险动作和复杂问题升级
+    - 效果依赖 ICP、话术、数据质量、字段映射和流程配置
+  when_NOT_to_recommend:
+  - 用户要处理入站客服和工单问题,优先考虑 P-04
+  - 用户只要营销文案/品牌内容生成,不执行外联动作,优先考虑 P-07
+  - 用户要最终候选人评分、公平性申诉或高风险录用判断,优先考虑 P-11
+  - 用户要通用跨应用个人自动化但没有垂直业务对象,优先考虑 P-06 或 P-10
+  - 用户要操作第三方网页后台而不是通过 CRM/ATS/PMS 集成,优先考虑 P-03
+- pattern_id: P-13
+  name: 消费陪伴、可穿戴与实时创意角色
+  source_file: patterns/P-13_consumer_companion.yaml
+  when_to_recommend:
+    user_signals:
+    - 用户说 'AI 朋友/陪伴/角色/persona/roleplay'、'长期记忆'、'情感支持'
+    - 用户提到可穿戴、语音设备、常开录音、会议记忆、相机、投影 UI 或 phone-free assistant
+    - 用户想做游戏 NPC、实时语音角色、互动故事、世界记忆或游戏引擎集成
+    - 用户要音乐/歌曲/歌词/风格变体等端到端创意生成
+    - 用户担心未成年人安全、隐私同意、内容过滤、关系依赖、延迟或角色一致性
+    task_signals:
+    - 核心体验是消费级互动、陪伴、创意或沉浸式实时反馈,不是企业工作流
+    - 需要 persona/profile/story/game/project memory 或 long-term personal memory
+    - 主要输入输出包含 voice、chat、audio、character、game state、wearable sensor 或 creative variants
+    - 需要 moderation、privacy controls、age boundary、consent 或内容安全策略
+    - 体验指标包括延迟、一致性、情感连续性、创意质量和用户控制权
+  when_NOT_to_recommend:
+  - 用户要企业生产力、客服、销售、代码、数据或专业工作流,优先选择 P-01 到 P-12 的对应模式
+  - 用户要心理健康、医疗诊断或专业咨询替代品,优先考虑 P-11 并强制人工专业边界
+  - 用户要求可穿戴/硬件完全替代手机完成复杂工作流,不要推荐本模式作为可靠生产方案
+  - 用户处理企业私密知识库或合规数据,优先考虑 P-06 或 P-11
+  - 用户要稳定外部系统动作或 CRM/ATS/PMS 运营,优先考虑 P-12

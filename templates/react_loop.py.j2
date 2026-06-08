@@ -1,0 +1,366 @@
+"""
+Standalone Anthropic ReAct loop starter.
+
+Rendering contract: SYSTEM_PROMPT, PATTERN_ID, MODEL_NAME, and
+TOOLS_DEFINITION render as Python literals; TOOL_IMPLEMENTATIONS and
+ANTI_PATTERN_GUARDS render as Python code blocks.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import os
+import time
+from dataclasses import dataclass, field
+from typing import Any, Callable, Literal
+
+from anthropic import Anthropic, APIConnectionError, APIError, AuthenticationError
+
+
+# Pattern:
+PATTERN_ID = {{ PATTERN_ID }}
+
+# Original user need:
+# {{ USE_CASE_DESCRIPTION }}
+
+SYSTEM_PROMPT = {{ SYSTEM_PROMPT }}
+TOOL_SCHEMAS: list[dict[str, Any]] = {{ TOOLS_DEFINITION }}
+DEFAULT_MODEL = os.environ.get("ANTHROPIC_MODEL", {{ MODEL_NAME }})
+DEFAULT_MAX_STEPS = {{ MAX_STEPS }}
+logger = logging.getLogger(__name__)
+
+
+@dataclass
+class LoopConfig:
+    model: str = DEFAULT_MODEL
+    max_steps: int = DEFAULT_MAX_STEPS  # AP-10: hard autonomous loop limit.
+    max_tokens: int = 2048
+    temperature: float = 0.2
+    api_retries: int = 2
+    fallback_model: str | None = None
+    allow_parallel_tool_calls: bool = True
+    max_tool_calls_per_step: int = 8
+    trim_history_after: int = 40
+    max_runtime_seconds: int = 600
+    no_progress_limit: int = 2
+    dry_run: bool = True  # AP-02: preview/diff before write-like tools.
+    require_confirmation_for_risky_tools: bool = True  # AP-01.
+    confirmation_callback: Callable[["ToolRequest", str], bool] | None = None
+    max_cost_usd: float | None = None  # AP-03.
+    input_cost_per_million_usd: float = 3.0
+    output_cost_per_million_usd: float = 15.0
+    max_tool_result_chars: int = 12000
+
+
+@dataclass
+class ToolRequest:
+    id: str
+    name: str
+    arguments: dict[str, Any]
+    raw: Any = None
+
+
+@dataclass
+class ToolResult:
+    tool_call_id: str
+    name: str
+    content: str
+    is_error: bool = False
+    elapsed_ms: int = 0
+
+
+@dataclass
+class StepTrace:
+    step: int
+    stop_reason: str | None = None
+    assistant_text: str = ""
+    input_tokens: int = 0
+    output_tokens: int = 0
+    tool_requests: list[ToolRequest] = field(default_factory=list)
+    tool_results: list[ToolResult] = field(default_factory=list)
+    error: str | None = None
+
+
+@dataclass
+class Usage:
+    input_tokens: int = 0
+    output_tokens: int = 0
+    estimated_cost_usd: float = 0.0
+
+    def add(self, input_tokens: int, output_tokens: int, config: LoopConfig) -> None:
+        self.input_tokens += input_tokens
+        self.output_tokens += output_tokens
+        self.estimated_cost_usd = (
+            self.input_tokens / 1_000_000 * config.input_cost_per_million_usd
+            + self.output_tokens / 1_000_000 * config.output_cost_per_million_usd
+        )
+
+    def within_budget(self, config: LoopConfig) -> bool:
+        return config.max_cost_usd is None or self.estimated_cost_usd <= config.max_cost_usd
+
+
+@dataclass
+class LoopResult:
+    status: Literal["completed", "max_steps", "api_error", "cost_limit", "runtime_limit", "loop_breaker"]
+    text: str
+    messages: list[dict[str, Any]]
+    trace: list[StepTrace]
+    usage: Usage
+
+
+{{ TOOL_IMPLEMENTATIONS }}
+
+
+try:
+    dispatch_tool
+except NameError:
+
+    def dispatch_tool(name: str, arguments: dict[str, Any]) -> Any:
+        raise NotImplementedError(f"Tool implementation missing for {name!r}")
+
+
+def custom_anti_pattern_guards(
+    request: ToolRequest,
+    config: LoopConfig,
+    tool_schema: dict[str, Any] | None,
+) -> ToolResult | None:
+    {{ ANTI_PATTERN_GUARDS }}
+    return None
+
+
+class ReactAgent:
+    def __init__(
+        self,
+        *,
+        system_prompt: str = SYSTEM_PROMPT,
+        tool_schemas: list[dict[str, Any]] | None = None,
+        tool_dispatcher: Callable[[str, dict[str, Any]], Any] = dispatch_tool,
+        config: LoopConfig | None = None,
+    ) -> None:
+        self.config = config or LoopConfig()
+        self.system_prompt = system_prompt
+        self.tool_schemas = tool_schemas if tool_schemas is not None else TOOL_SCHEMAS
+        self.dispatch_tool = tool_dispatcher
+        self.client = Anthropic(api_key=os.environ.get("ANTHROPIC_API_KEY"))
+        self.usage = Usage()
+
+    def run(self, user_input: str, *, history: list[dict[str, Any]] | None = None) -> LoopResult:
+        if not user_input.strip():
+            return LoopResult("completed", "", history or [], [], self.usage)
+
+        started_at = time.monotonic()
+        messages = list(history or []) + [{"role": "user", "content": user_input}]
+        trace: list[StepTrace] = []
+        last_text = ""
+        previous_tools: str | None = None
+        repeated_tools = 0
+
+        logger.info("react_start %s", self._run_log_payload())
+        for step_id in range(1, self.config.max_steps + 1):
+            stopped = self._budget_or_runtime_stop(started_at)
+            if stopped:
+                return self._partial(stopped, last_text, messages, trace)
+
+            step = StepTrace(step=step_id)
+            messages = self.trim_messages(messages)
+            try:
+                response = self._call_model(messages)
+            except Exception as exc:
+                step.error = str(exc)
+                trace.append(step)
+                self._log_step(step, None, None)
+                return LoopResult("api_error", self.api_fallback(exc, last_text), messages, trace, self.usage)
+
+            step.input_tokens, step.output_tokens = self._response_usage(response)
+            self.usage.add(step.input_tokens, step.output_tokens, self.config)
+            assistant_text, tool_requests, stop_reason = self._parse_response(response)
+            step.assistant_text = assistant_text
+            step.tool_requests = tool_requests
+            step.stop_reason = stop_reason
+            if assistant_text:
+                last_text = assistant_text
+            messages.append({"role": "assistant", "content": response.content})
+            self._log_step(step, None, None)
+
+            if not tool_requests:
+                trace.append(step)
+                return LoopResult("completed", last_text, messages, trace, self.usage)
+
+            repeated_tools, previous_tools = self._update_loop_breaker(tool_requests, previous_tools, repeated_tools)
+            if repeated_tools >= self.config.no_progress_limit:
+                trace.append(step)
+                return self._partial("loop_breaker", last_text, messages, trace)
+
+            if not self.config.allow_parallel_tool_calls:
+                tool_requests = tool_requests[:1]
+            tool_requests = tool_requests[: self.config.max_tool_calls_per_step]
+
+            results: list[ToolResult] = []
+            for request in tool_requests:
+                guarded = self._guard_tool_request(request)
+                result = guarded if guarded is not None else self._execute_tool(request)
+                result.content = self._truncate(result.content)
+                results.append(result)
+                self._log_step(step, request.name, result)
+            step.tool_results = results
+            messages.extend(self._tool_result_messages(results))
+            trace.append(step)
+
+        return self._partial("max_steps", last_text, messages, trace)
+
+    def _call_model(self, messages: list[dict[str, Any]]) -> Any:
+        last_error: Exception | None = None
+        for attempt in range(self.config.api_retries + 1):
+            try:
+                return self._create_message(self.config.model, messages)
+            except AuthenticationError:
+                raise
+            except (APIConnectionError, APIError) as exc:
+                last_error = exc
+                if attempt >= self.config.api_retries:
+                    break
+                time.sleep(min(2**attempt, 8))
+        if self.config.fallback_model:
+            logger.warning("react_api_fallback_model %s", {"fallback_model": self.config.fallback_model})
+            return self._create_message(self.config.fallback_model, messages)
+        if last_error is not None:
+            raise last_error
+        raise RuntimeError("Anthropic API call failed without an exception")
+
+    def _create_message(self, model: str, messages: list[dict[str, Any]]) -> Any:
+        return self.client.messages.create(
+            model=model,
+            max_tokens=self.config.max_tokens,
+            temperature=self.config.temperature,
+            system=self.system_prompt,
+            tools=self.tool_schemas,
+            messages=messages,
+        )
+
+    def _parse_response(self, response: Any) -> tuple[str, list[ToolRequest], str | None]:
+        text_parts: list[str] = []
+        tools: list[ToolRequest] = []
+        for block in response.content:
+            if block.type == "text":
+                text_parts.append(block.text)
+            elif block.type == "tool_use":
+                tools.append(ToolRequest(block.id, block.name, dict(block.input), block))
+        return "".join(text_parts), tools, response.stop_reason
+
+    def _execute_tool(self, request: ToolRequest) -> ToolResult:
+        start = time.perf_counter()
+        try:
+            content = self.dispatch_tool(request.name, request.arguments)
+            if not isinstance(content, str):
+                content = json.dumps(content, ensure_ascii=False, default=str)
+            return ToolResult(request.id, request.name, content, False, self._elapsed_ms(start))
+        except Exception as exc:
+            return ToolResult(request.id, request.name, f"[tool error] {exc}", True, self._elapsed_ms(start))
+
+    def _guard_tool_request(self, request: ToolRequest) -> ToolResult | None:
+        schema = self._tool_schema(request.name)
+        custom = custom_anti_pattern_guards(request, self.config, schema)
+        if custom is not None:
+            return custom
+
+        flags = self._tool_flags(schema)
+        is_write = flags.get("writes") or flags.get("write") or request.name.startswith(("write_", "update_", "delete_"))
+        is_risky = flags.get("destructive") or flags.get("irreversible") or flags.get("requires_confirmation")
+        if is_write and self.config.dry_run:
+            if flags.get("dry_run_supported") or "dry_run" in self._tool_input_properties(schema):
+                request.arguments.setdefault("dry_run", True)
+            else:
+                return ToolResult(request.id, request.name, "[dry-run required] Add preview/diff support.", True, 0)
+        if is_risky and self.config.require_confirmation_for_risky_tools:
+            reason = "Confirm target system, object id, action type, and irreversible consequence."
+            if self.config.confirmation_callback is None:
+                return ToolResult(request.id, request.name, f"[confirmation required] {reason}", True, 0)
+            if not self.config.confirmation_callback(request, reason):
+                return ToolResult(request.id, request.name, "[confirmation denied] Tool was not executed.", True, 0)
+        return None
+
+    @staticmethod
+    def _tool_result_messages(results: list[ToolResult]) -> list[dict[str, Any]]:
+        return [{
+            "role": "user",
+            "content": [{
+                "type": "tool_result",
+                "tool_use_id": result.tool_call_id,
+                "content": result.content,
+                "is_error": result.is_error,
+            } for result in results],
+        }]
+
+    def trim_messages(self, messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        return messages if len(messages) <= self.config.trim_history_after else messages[-self.config.trim_history_after :]
+
+    def _partial(self, status: Literal["max_steps", "cost_limit", "runtime_limit", "loop_breaker"], text: str, messages: list[dict[str, Any]], trace: list[StepTrace]) -> LoopResult:
+        logger.warning("react_partial_result %s", {"status": status, "usage": self.usage.__dict__})
+        return LoopResult(status, text or f"[partial result: stopped by {status}]", messages, trace, self.usage)
+
+    def _budget_or_runtime_stop(self, started_at: float) -> Literal["cost_limit", "runtime_limit"] | None:
+        if time.monotonic() - started_at > self.config.max_runtime_seconds:
+            return "runtime_limit"
+        if not self.usage.within_budget(self.config):
+            return "cost_limit"
+        return None
+
+    def _response_usage(self, response: Any) -> tuple[int, int]:
+        try:
+            return response.usage.input_tokens, response.usage.output_tokens
+        except Exception:
+            return 0, 0
+
+    def _log_step(self, trace: StepTrace, tool_called: str | None, tool_result: ToolResult | None) -> None:
+        payload = {
+            "step_id": trace.step,
+            "input_tokens": trace.input_tokens,
+            "output_tokens": trace.output_tokens,
+            "tool_called": tool_called,
+            "tool_result": None if tool_result is None else self._tool_summary(tool_result),
+            "estimated_cost_usd": round(self.usage.estimated_cost_usd, 6),
+        }
+        logger.info("react_step %s", payload)
+
+    def _run_log_payload(self) -> dict[str, Any]:
+        return {
+            "pattern_id": PATTERN_ID,
+            "model": self.config.model,
+            "max_steps": self.config.max_steps,
+            "dry_run": self.config.dry_run,
+            "max_cost_usd": self.config.max_cost_usd,
+        }
+
+    def _tool_schema(self, name: str) -> dict[str, Any] | None:
+        return next((schema for schema in self.tool_schemas if schema.get("name") == name), None)
+
+    @staticmethod
+    def _tool_flags(schema: dict[str, Any] | None) -> dict[str, Any]:
+        return {} if not schema else {**schema.get("metadata", {}), **schema.get("x_agent", {})}
+
+    @staticmethod
+    def _tool_input_properties(schema: dict[str, Any] | None) -> dict[str, Any]:
+        return {} if not schema else schema.get("input_schema", {}).get("properties", {})
+
+    @staticmethod
+    def _update_loop_breaker(requests: list[ToolRequest], previous: str | None, repeated: int) -> tuple[int, str]:
+        current = json.dumps([(r.name, r.arguments) for r in requests], sort_keys=True, default=str)
+        return (repeated + 1 if current == previous else 0), current
+
+    def _truncate(self, content: str) -> str:
+        return content if len(content) <= self.config.max_tool_result_chars else content[: self.config.max_tool_result_chars] + "\n[truncated]"
+
+    @staticmethod
+    def _tool_summary(result: ToolResult) -> dict[str, Any]:
+        return {"name": result.name, "is_error": result.is_error, "elapsed_ms": result.elapsed_ms, "preview": result.content[:300]}
+
+    @staticmethod
+    def _elapsed_ms(start: float) -> int:
+        return int((time.perf_counter() - start) * 1000)
+
+    @staticmethod
+    def api_fallback(exc: Exception, last_text: str) -> str:
+        if isinstance(exc, AuthenticationError):
+            return "[authentication failed] Check ANTHROPIC_API_KEY."
+        return f"{last_text}\n\n[LLM API failed after retries.]" if last_text else f"[LLM API error after retries: {exc}]"

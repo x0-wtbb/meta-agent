@@ -1,0 +1,151 @@
+pattern_id: P-07
+name: "写作与营销内容控制流"
+cluster_id: 7
+size: 6
+
+defining_constraints:
+  - constraint: "写作和营销内容必须贴合文档、故事、品牌语气、campaign 或 GTM 上下文,开放式通用生成容易产出通用、重复或跑调文本"
+    evidence_cases: ["014", "046", "047", "054", "055", "056"]
+  - constraint: "文本输出不能直接视为最终稿,语气、事实、原创性、品牌风险和转化效果都需要人工编辑、审批或真实实验验证"
+    evidence_cases: ["014", "046", "047", "054", "055", "056"]
+  - constraint: "通用 ChatGPT 已经能写作,专门产品必须通过嵌入编辑器、hotkey、story engine、brand voice、GTM workflow 或预测评分证明差异化"
+    evidence_cases: ["014", "046", "047", "054", "055", "056"]
+  - constraint: "工具边界必须收敛在内容生产、改写、反馈、模板、品牌资产和营销流程上,不能把自己包装成通用浏览器、代码或外部系统动作代理"
+    evidence_cases: ["014", "046", "047", "054", "055"]
+  - constraint: "写作工具面向作家、小团队和市场团队时,价格、套餐限制和长期生成质量稳定性会直接影响留存"
+    evidence_cases: ["014", "047", "054", "055"]
+
+typical_design_choices:
+  control_flow:
+    primary: "workflow"
+    primary_distribution: "workflow 5/6, hybrid 1/6"
+    common_features: []
+    common_features_notes: "簇内 features 字段差异大,无共同 feature >=50%; 最高频的是 brand_voice、approval、rewrite,各为 2/6。"
+  trigger: "user_chat, hotkey, or event_driven campaign workflow"
+  memory:
+    main_pattern: "document/story context + brand knowledge/campaign context + conversation"
+    notes: "编辑器工具更依赖 document_context; 小说工具依赖 story_bible; 营销/GTM 工具依赖 brand_knowledge、workflow_state 和 campaign_context。"
+  tools:
+    count_range: "6/6 cases tools.built_in_count=-1; closed writing SaaS products expose product actions rather than public fixed tool registries,主导工具类别如下"
+    skeleton:
+      - "content generation and rewrite"
+      - "inline editor assistance or hotkey invocation"
+      - "brand voice and knowledge grounding"
+      - "story, document, or campaign context"
+      - "approval and human editing workflow"
+      - "variant generation, scoring, or testing support"
+
+canonical_examples:
+  - case_id: "014"
+    name: "Jasper Agents"
+    why_canonical: "围绕品牌知识和营销流程约束生成,代表品牌内容平台形态"
+  - case_id: "046"
+    name: "Lex"
+    why_canonical: "把 AI 嵌进最小化写作编辑器,代表文档现场辅助"
+  - case_id: "047"
+    name: "Sudowrite"
+    why_canonical: "针对长篇虚构写作维护 story context,代表创意写作子形态"
+  - case_id: "055"
+    name: "Copy.ai GTM AI"
+    why_canonical: "从单点文案生成转向 GTM workflow,代表营销流程化"
+  - case_id: "056"
+    name: "Anyword"
+    why_canonical: "把生成文案和预测表现评分绑定,代表效果导向营销文案"
+
+variants_within_cluster:
+  - variant_name: "品牌/GTM 流程型"
+    cases: ["014", "055", "056"]
+    differentiator: "围绕品牌语气、campaign、GTM workflow、审批和表现评分组织"
+    additional_constraints:
+      - "品牌资产质量、审批链路和真实投放数据决定输出能否进入发布环节"
+  - variant_name: "编辑器内写作辅助型"
+    cases: ["046", "054"]
+    differentiator: "在文档或网页写作现场提供 inline generation、rewrite、autocomplete 或 browser assistant"
+    additional_constraints:
+      - "必须比复制到通用聊天工具更顺手,否则差异化不足"
+  - variant_name: "长篇创意写作型"
+    cases: ["047"]
+    differentiator: "维护 story_bible、角色和章节上下文,辅助作者构思和改写"
+    additional_constraints:
+      - "作者控制权、原创性和长篇连贯性比短期生成速度更重要"
+
+anti_patterns:
+  - issue: "把通用文本生成当成品牌或创作成品"
+    consequence: "输出会显得重复、同质化或脱离品牌,用户需要大量人工改写"
+    evidence_cases:
+      - case_id: "014"
+        quote: "用户反馈输出容易显得通用或重复，品牌语气需要持续调校。"
+      - case_id: "047"
+        quote: "HN 早期讨论把 Sudowrite 视为 GPT-3 写作工具，担心输出同质化和作者控制权。"
+      - case_id: "054"
+        quote: "Product Hunt 用户评论提到输出仍会显得通用，需要人工改写。"
+      - case_id: "055"
+        quote: "G2 用户反馈 Copy.ai 的输出质量需要人工编辑，不能直接发布。"
+  - issue: "跳过事实、语气、品牌或转化效果的人工验证"
+    consequence: "内容可能事实错误、跑调或预测表现失真,发布后损害信任或营销结果"
+    evidence_cases:
+      - case_id: "046"
+        quote: "Product Hunt 评论页用户反馈写作工具仍需要人工把关语气和事实。"
+      - case_id: "054"
+        quote: "Product Hunt 用户评论提到输出仍会显得通用，需要人工改写。"
+      - case_id: "055"
+        quote: "G2 用户反馈 Copy.ai 的输出质量需要人工编辑，不能直接发布。"
+      - case_id: "056"
+        quote: "G2 用户反馈预测分数有参考价值，但最终转化仍需真实 A/B test 验证。"
+  - issue: "没有足够编辑器、故事或营销流程差异化,只卖通用写作能力"
+    consequence: "用户会直接拿它和 ChatGPT 比,价格和留存压力变大"
+    evidence_cases:
+      - case_id: "046"
+        quote: "HN 融资讨论中用户质疑 AI 写作工具能否比通用 ChatGPT 提供足够差异化。"
+      - case_id: "014"
+        quote: "社区评论经常把 Jasper 的价格和小团队性价比列为主要顾虑。"
+      - case_id: "047"
+        quote: "Product Hunt 用户评论页反映价格和生成质量稳定性会影响长期使用。"
+      - case_id: "055"
+        quote: "G2 用户反馈价格和套餐限制是小团队采用的阻力。"
+  - issue: "低估品牌语气、campaign 参数和订阅体验的配置摩擦"
+    consequence: "即使文本生成可用,市场团队也会被设置成本和计费体验劝退"
+    evidence_cases:
+      - case_id: "056"
+        quote: "G2 用户反馈学习品牌语气和设置 campaign 参数需要时间。"
+      - case_id: "054"
+        quote: "Trustpilot 用户评论中反复出现订阅、取消和计费体验问题。"
+
+edge_cases: []
+
+when_to_recommend:
+  user_signals:
+    - "用户说 '写/改/润色/重写文案、文章、邮件、小说、章节或 campaign 内容'"
+    - "用户提到品牌语气、GTM workflow、campaign 参数、ICP、预测分数、A/B test 或审批"
+    - "用户担心输出通用、重复、事实不准、品牌跑调或需要人工编辑"
+    - "用户想在编辑器里 inline generation、rewrite、comments、autocomplete 或 hotkey 触发"
+    - "用户需要 story bible、角色设定、章节上下文或长篇创意写作辅助"
+  task_signals:
+    - "任务核心产物是可编辑文本、内容变体、品牌文案、故事草稿或营销素材"
+    - "输入是文档上下文、品牌资产、campaign brief、故事设定或目标受众"
+    - "输出需要进入人工编辑、approval、发布或实验验证流程"
+    - "质量标准包括语气、原创性、事实、转化效果和一致性"
+    - "目标是提升内容生产流程,不是执行外部系统动作"
+
+  quality_metadata:
+    version: "v1_draft"
+    source: "codex_inferred_from_db_2026_05"
+    known_issues:
+      - "Some signals derived from defining_constraints rather than raw user_complaints quotes"
+      - "Multiple judgment points may be packed in single signal lines (separated by /)"
+      - "Missing per-signal evidence_cases backtrace to specific case_id + complaint quote"
+    iteration_plan: "Update signals based on real user matching failures after meta-agent v1 deployment, not now"
+    next_review_trigger: "After 10-20 real user runs through meta-agent reveal matching mismatches"
+
+when_NOT_to_recommend:
+  - "用户需要带来源的事实研究、论文综述或引用核查,优先考虑 P-05"
+  - "用户要自动发送销售外联、CRM 跟进或招聘/地产运营动作,优先考虑 P-12"
+  - "用户要客服实时对话和工单处理,优先考虑 P-04"
+  - "用户要生成代码、网页或 app,优先考虑 P-01 或 P-02"
+  - "用户要法律、医疗、财务等专业可复核输出,优先考虑 P-11"
+  - quality_metadata:
+      version: "v1_draft"
+      known_issues:
+        - "Each redirect is a single-line string, lacks structured redirect_reason and evidence_cases subfields"
+        - "Redirect targets verified to exist in P-01 to P-13 but redirect logic not validated by real cases"
+      iteration_plan: "Restructure to {condition, redirect_to, redirect_reason, evidence_cases} schema when refactoring based on real user feedback"
