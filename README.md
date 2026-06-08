@@ -187,4 +187,4 @@ Those may be useful later, but the current goal is narrower: help people choose 
 
 ## License
 
-No license has been added yet.
+MIT License. See `LICENSE`.
