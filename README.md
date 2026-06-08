@@ -56,6 +56,18 @@ python advisor.py "We need an invoice review agent. It extracts invoice fields f
 
 This prints the same human-readable architecture summary and exits.
 
+For scripts, print only the selected specification JSON:
+
+```bash
+python advisor.py --quiet "We need an invoice review agent..."
+```
+
+For debugging, include the advisor's internal analysis and candidate combinations:
+
+```bash
+python advisor.py --verbose "We need an invoice review agent..."
+```
+
 ## Model Provider
 
 DeepSeek is the default provider. You can override the default model with:

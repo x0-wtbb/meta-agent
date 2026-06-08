@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import argparse
 import json, os, sys
 import textwrap
 from datetime import datetime
@@ -15,8 +16,22 @@ DEEPSEEK_MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat")
 ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-4-5")
 MAX_TOKENS = int(os.environ.get("ADVISOR_MAX_TOKENS", os.environ.get("DEEPSEEK_MAX_TOKENS", os.environ.get("ANTHROPIC_MAX_TOKENS", "3000"))))
 
-def read_need():
-    return " ".join(sys.argv[1:]).strip() if len(sys.argv) > 1 else (sys.stdin.read().strip() if not sys.stdin.isatty() else input().strip())
+def parse_args():
+    parser = argparse.ArgumentParser(description="Recommend an agent architecture from a natural-language requirement.")
+    parser.add_argument("--quiet", action="store_true", help="Print only the selected specification JSON for scripted use.")
+    parser.add_argument("--verbose", action="store_true", help="Print the readable summary plus internal advisor analysis.")
+    parser.add_argument("requirement", nargs="*", help="Requirement text. Omit for interactive mode.")
+    args = parser.parse_args()
+    if args.quiet and args.verbose:
+        parser.error("--quiet and --verbose cannot be used together")
+    return args
+
+def read_need(args=None):
+    if args and args.requirement:
+        return " ".join(args.requirement).strip()
+    if not sys.stdin.isatty():
+        return sys.stdin.read().strip()
+    return input().strip()
 
 def load_yaml(path):
     return yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -589,7 +604,7 @@ def build_accumulated_context(requirement, clarifications):
     answers = "\n\n".join(f"Q: {item['question']}\nA: {item['answer']}" for item in clarifications)
     return f"Original requirement:\n{requirement}\n\nAdditional clarifications:\n{answers}"
 
-def interactive_session():
+def interactive_session(verbose=False):
     print("Describe the agent you want to build:")
     requirement = input("> ").strip()
     if not requirement:
@@ -604,6 +619,8 @@ def interactive_session():
         if complete:
             spec = result.get("final_specification") or result.get("tentative_specification")
             display_final_spec(spec, result)
+            if verbose:
+                display_verbose_internals(result)
             saved_paths = save_spec_if_user_wants(result, spec, requirement)
             if saved_paths:
                 display_final_spec(spec, result, saved_paths)
@@ -622,12 +639,16 @@ def interactive_session():
         if not questions:
             print("\nNo new clarifying questions returned. Accepting the current best guess.")
             display_final_spec(spec, result)
+            if verbose:
+                display_verbose_internals(result)
             saved_paths = save_spec_if_user_wants(result, spec, requirement)
             if saved_paths:
                 display_final_spec(spec, result, saved_paths)
             break
 
         render_refinement_needed(result, spec)
+        if verbose:
+            display_verbose_internals(result)
         round_answers = []
         for i, question in enumerate(questions, 1):
             answer = ask_clarifying_question(question, i, len(questions))
@@ -637,16 +658,37 @@ def interactive_session():
         if not round_answers:
             print("\nNo answers provided. Accepting the tentative specification.")
             display_final_spec(spec, result)
+            if verbose:
+                display_verbose_internals(result)
             saved_paths = save_spec_if_user_wants(result, spec, requirement)
             if saved_paths:
                 display_final_spec(spec, result, saved_paths)
             break
         clarifications.extend(round_answers)
 
-def display_advisor_result(result):
+def selected_spec(result):
+    return result.get("final_specification") or result.get("tentative_specification") or {}
+
+def display_verbose_internals(result):
+    print("\n" + BORDER)
+    print("  ADVISOR INTERNALS")
+    print(BORDER)
+    for key in ["architectural_analysis", "candidate_combinations", "completeness_judgment", "clarifying_questions"]:
+        print(f"\n  {key}:")
+        text = json.dumps(result.get(key), ensure_ascii=False, indent=2)
+        for line in text.splitlines():
+            print(f"    {line}")
+    print(BORDER)
+
+def display_advisor_result(result, quiet=False, verbose=False):
+    if quiet:
+        print(json.dumps(selected_spec(result), ensure_ascii=False, indent=2))
+        return
     complete = bool((result.get("completeness_judgment") or {}).get("is_complete_enough"))
     if complete:
         display_final_spec(result.get("final_specification") or result.get("tentative_specification"), result)
+        if verbose:
+            display_verbose_internals(result)
         return
     spec = result.get("tentative_specification") or result.get("final_specification")
     render_refinement_needed(result, spec)
@@ -667,12 +709,19 @@ def display_advisor_result(result):
         elif question.get("why_high_info_gain"):
             print("\n  Why this matters:")
             display_wrapped(question["why_high_info_gain"], "    ")
+    if verbose:
+        display_verbose_internals(result)
 
 def main():
-    if len(sys.argv) > 1 or not sys.stdin.isatty():
-        display_advisor_result(run_advisor(read_need()))
+    args = parse_args()
+    scripted = bool(args.requirement) or not sys.stdin.isatty()
+    if scripted:
+        display_advisor_result(run_advisor(read_need(args)), quiet=args.quiet, verbose=args.verbose)
         return
-    interactive_session()
+    if args.quiet:
+        print("ERROR: --quiet requires a requirement argument or piped stdin.", file=sys.stderr)
+        sys.exit(1)
+    interactive_session(verbose=args.verbose)
 
 if __name__ == "__main__":
     main()
