@@ -385,6 +385,12 @@ def question_module(question):
             return module
     return None
 
+def question_key(question):
+    module = question_module(question)
+    if module:
+        return item_id(module, module.get("name", ""))
+    return question.get("question", "") if isinstance(question, dict) else str(question)
+
 def render_refinement_needed(result, spec):
     print("\n" + BORDER)
     print("  REFINEMENT NEEDED")
@@ -604,9 +610,17 @@ def interactive_session():
             break
 
         spec = result.get("tentative_specification") or result.get("final_specification")
-        questions = result.get("clarifying_questions") or []
+        answered = {item.get("key") or question_key({"question": item.get("question", "")}) for item in clarifications}
+        questions = []
+        seen_questions = set()
+        for question in result.get("clarifying_questions") or []:
+            key = question_key(question)
+            if key in answered or key in seen_questions:
+                continue
+            seen_questions.add(key)
+            questions.append(question)
         if not questions:
-            print("\nNo clarifying questions returned. Accepting the tentative specification.")
+            print("\nNo new clarifying questions returned. Accepting the current best guess.")
             display_final_spec(spec, result)
             saved_paths = save_spec_if_user_wants(result, spec, requirement)
             if saved_paths:
@@ -618,7 +632,7 @@ def interactive_session():
         for i, question in enumerate(questions, 1):
             answer = ask_clarifying_question(question, i, len(questions))
             if answer:
-                round_answers.append({"question": question.get("question", ""), "answer": answer})
+                round_answers.append({"question": question.get("question", ""), "answer": answer, "key": question_key(question)})
 
         if not round_answers:
             print("\nNo answers provided. Accepting the tentative specification.")
